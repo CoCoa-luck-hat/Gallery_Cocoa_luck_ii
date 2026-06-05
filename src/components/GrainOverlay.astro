@@ -1,0 +1,52 @@
+---
+---
+<div class="grain-container" aria-hidden="true"></div>
+
+<style>
+  .grain-container {
+    position: fixed;
+    top: -50%;
+    left: -50%;
+    right: -50%;
+    bottom: -50%;
+    width: 200%;
+    height: 200%;
+    background: transparent url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E") repeat;
+    opacity: 0.025; /* Very subtle so it doesn't wash out the deep black */
+    pointer-events: none;
+    z-index: 9999;
+    animation: grain-animation 8s steps(10) infinite;
+    will-change: transform;
+    transform: translate3d(0, 0, 0);
+  }
+
+  @keyframes grain-animation {
+    0%, 100% { transform: translate3d(0, 0, 0); }
+    10% { transform: translate3d(-5%, -10%, 0); }
+    20% { transform: translate3d(-15%, 5%, 0); }
+    30% { transform: translate3d(7%, -25%, 0); }
+    40% { transform: translate3d(-5%, 25%, 0); }
+    50% { transform: translate3d(-15%, 10%, 0); }
+    60% { transform: translate3d(15%, 0%, 0); }
+    70% { transform: translate3d(0%, 15%, 0); }
+    80% { transform: translate3d(3%, 35%, 0); }
+    90% { transform: translate3d(-10%, 10%, 0); }
+  }
+
+  /* Optimize performance: Disable animation on low power or reduced motion */
+  @media (prefers-reduced-motion: reduce) {
+    .grain-container {
+      animation: none;
+      opacity: 0.015;
+    }
+  }
+
+  /* Reduce grain animation on mobile for GPU performance */
+  @media (max-width: 768px) {
+    .grain-container {
+      animation-duration: 12s;
+      animation-timing-function: steps(5);
+      opacity: 0.015;
+    }
+  }
+</style>

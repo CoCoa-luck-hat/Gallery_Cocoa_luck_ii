@@ -1,0 +1,190 @@
+---
+interface Props {
+  src: string;
+  alt: string;
+  title: string;
+  series: string;
+  cursorText?: string;
+  aspectRatio?: string; // e.g., '16/9', '4/5', '1/1'
+  instagramUrl?: string; // Optional IG URL
+}
+
+const { src, alt, title, series, cursorText = "VIEW", aspectRatio = "auto", instagramUrl } = Astro.props;
+---
+<div 
+  class="photo-card-outer double-bezel-outer gallery-item" 
+  data-cursor-text={cursorText}
+  style={`aspect-ratio: ${aspectRatio};`}
+>
+  <div class="photo-card-inner double-bezel-inner">
+    <div class="photo-card-image-wrap distort-on-scroll" style="width: 100%; height: 100%; overflow: hidden; border-radius: inherit;">
+      <img 
+        src={src} 
+        alt={alt} 
+        class="photo-card-image" 
+        loading="lazy" 
+        decoding="async"
+      />
+    </div>
+    
+    <!-- Dark Vignette Overlay -->
+    <div class="photo-card-vignette"></div>
+
+    {instagramUrl && (
+      <a 
+        href={instagramUrl} 
+        target="_blank" 
+        rel="noopener noreferrer" 
+        class="photocard-ig-link"
+        data-cursor-text="IG ↗"
+        aria-label="View post on Instagram"
+        onclick="event.stopPropagation(); if(window.vhsAudio) window.vhsAudio.playMechanicalClick();"
+      >
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
+          <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
+          <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
+        </svg>
+      </a>
+    )}
+
+    <!-- Micro Metadata Card (Slides up on hover) -->
+    <div class="photo-card-info">
+      <span class="eyebrow-label">{series}</span>
+      <h4 class="photo-card-title">{title}</h4>
+    </div>
+  </div>
+</div>
+
+
+
+<style>
+  /* Premium Card Containment */
+  .photo-card-outer {
+    position: relative;
+    width: 100%;
+    overflow: visible;
+    background: rgba(255, 255, 255, 0.01);
+    border: 1px solid rgba(255, 255, 255, 0.03);
+    border-radius: 20px;
+    padding: 6px;
+    transition: border-color 0.6s var(--ease-premium), background-color 0.6s var(--ease-premium);
+  }
+
+  .photo-card-outer:hover {
+    border-color: rgba(255, 255, 255, 0.1);
+    background-color: rgba(255, 255, 255, 0.04);
+  }
+
+  .photo-card-inner {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    border-radius: calc(20px - 6px);
+    overflow: hidden;
+    background: var(--color-black);
+  }
+
+  .photo-card-image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.9s var(--ease-premium), filter 0.9s var(--ease-premium);
+    will-change: transform, filter;
+    /* Polaroid chemical bath initial developer state: blurry, low contrast, monochrome green-ish */
+    filter: blur(3px) contrast(0.75) brightness(0.8) grayscale(0.85) sepia(0.25) hue-rotate(85deg);
+  }
+
+  .photo-card-outer:hover .photo-card-image {
+    transform: scale(1.04);
+    /* Developed State: high-fidelity, clear color and contrast */
+    filter: blur(0px) contrast(1.08) brightness(1.0) grayscale(0) sepia(0) hue-rotate(0deg);
+  }
+
+  /* Dark cinematic vignette overlay */
+  .photo-card-vignette {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    background: radial-gradient(circle, transparent 30%, rgba(0, 0, 0, 0.8) 100%);
+    opacity: 0.85;
+    pointer-events: none;
+    transition: opacity 0.6s var(--ease-premium);
+  }
+
+  .photo-card-outer:hover .photo-card-vignette {
+    opacity: 0.65;
+  }
+
+  /* Micro metadata card slide-up info */
+  .photo-card-info {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    padding: 24px;
+    z-index: 2;
+    transform: translateY(10px);
+    opacity: 0;
+    transition: transform 0.6s var(--ease-premium), opacity 0.6s var(--ease-premium);
+    pointer-events: none;
+  }
+
+  .photo-card-outer:hover .photo-card-info {
+    transform: translateY(0);
+    opacity: 1;
+  }
+
+  .photo-card-title {
+    font-family: var(--font-serif-cormorant);
+    font-size: 20px;
+    font-style: italic;
+    color: var(--color-white);
+    text-transform: capitalize;
+    margin-top: 4px;
+    letter-spacing: 0.02em;
+  }
+
+  .photo-card-info .eyebrow-label {
+    margin-bottom: 0;
+  }
+
+  /* Instagram Link Button */
+  .photocard-ig-link {
+    position: absolute;
+    top: 18px;
+    right: 18px;
+    z-index: 5;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: rgba(0, 0, 0, 0.45);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    color: var(--color-white);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    opacity: 0;
+    transform: translateY(-8px);
+    transition: all 0.4s var(--ease-premium);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+  }
+
+  .photocard-ig-link svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  .photo-card-outer:hover .photocard-ig-link {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .photocard-ig-link:hover {
+    border-color: rgba(255, 255, 255, 0.4);
+    background: rgba(255, 255, 255, 0.2);
+    transform: scale(1.08);
+  }
+</style>

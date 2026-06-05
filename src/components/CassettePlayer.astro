@@ -1,0 +1,1808 @@
+---
+// src/components/CassettePlayer.astro
+// Analog Horror Cassette Tape Deck — blood drips, forensic evidence labels, glitch counter, VU surges.
+---
+
+<section class="tape-deck-section" id="cassetteDeckSection">
+  <!-- Dynamic Ambient Glow behind the deck -->
+  <div class="deck-ambient-glow" id="deckAmbientGlow"></div>
+  
+  <div class="deck-container embedded-deck-panel">
+    <!-- Viewfinder corner HUD brackets -->
+    <div class="deck-corner top-left"></div>
+    <div class="deck-corner top-right"></div>
+    <div class="deck-corner bottom-left"></div>
+    <div class="deck-corner bottom-right"></div>
+    
+    <!-- Top HUD status bar -->
+    <div class="deck-header font-sans-space">
+      <div class="system-title">
+        <span class="telemetry-dot"></span>
+        <span class="hud-mono-text">⚠ EVIDENCE DECK // DO NOT MONITOR</span>
+      </div>
+      <div class="system-telemetry hud-mono-text">
+        <span>CASE-08</span>
+        <span class="separator">//</span>
+        <span id="deckStatusLabel">STANDBY</span>
+      </div>
+    </div>
+
+    <!-- Main Deck Grid Layout -->
+    <div class="deck-main-grid">
+      
+      <!-- Left Panel: Glass Cassette Bay -->
+      <div class="deck-left">
+        <div class="cassette-pocket-outer">
+          <!-- Blood Smear on panel edge -->
+          <div class="blood-smear-edge"></div>
+          <div class="cassette-pocket-window" id="cassetteWindow" data-theme="red">
+            <!-- Ambient Interior Backlight -->
+            <div class="cassette-backlight" id="tapeBacklight"></div>
+            
+            <!-- Glass Cassette Tape Body -->
+            <div class="cassette-body" id="cassetteTapeBody">
+              <!-- Blood Drip Streaks on tape -->
+              <div class="blood-drip drip-1"></div>
+              <div class="blood-drip drip-2"></div>
+              <div class="blood-drip drip-3"></div>
+
+              <!-- Top Metadata Strip -->
+              <div class="sticker-top font-sans-space">
+                <span>⚠ SEALED EVIDENCE</span>
+                <span>C-90 // CLASSIFIED</span>
+              </div>
+              
+              <!-- Clean Minimalist Label -->
+              <div class="cassette-label-strip">
+                <!-- Blood splatter dots on label -->
+                <div class="blood-splatter splat-1"></div>
+                <div class="blood-splatter splat-2"></div>
+                <div class="blood-splatter splat-3"></div>
+                <div class="blood-splatter splat-4"></div>
+                <div class="blood-splatter splat-5"></div>
+                <div class="tape-cursive-label" id="tapeCursiveLabel">Midnight Signal</div>
+              </div>
+
+              <!-- Spindle & Tape Reels Area -->
+              <div class="cassette-spindles-area">
+                <!-- Left Spool -->
+                <div class="spool-wrap left-spool">
+                  <div class="tape-roll" id="leftTapeRoll" style="transform: scale(0.95);"></div>
+                  <!-- Wireframe Cog SVG -->
+                  <svg class="spindle-cog" viewBox="0 0 100 100">
+                    <circle cx="50" cy="50" r="46" fill="none" stroke="rgba(255,255,255,0.15)" stroke-width="1" />
+                    <circle cx="50" cy="50" r="16" fill="none" stroke="rgba(255,255,255,0.4)" stroke-width="1" />
+                    <!-- 6 Teeth -->
+                    <path d="M 50 10 L 50 22 M 50 78 L 50 90 M 10 50 L 22 50 M 78 50 L 90 50 M 22 22 L 32 32 M 68 68 L 78 78" stroke="rgba(255,255,255,0.5)" stroke-width="2" stroke-linecap="round" />
+                    <circle cx="50" cy="50" r="8" fill="rgba(0,0,0,0.8)" stroke="rgba(255,255,255,0.2)" stroke-width="1" />
+                  </svg>
+                </div>
+
+                <!-- Right Spool -->
+                <div class="spool-wrap right-spool">
+                  <div class="tape-roll" id="rightTapeRoll" style="transform: scale(0.85);"></div>
+                  <!-- Wireframe Cog SVG -->
+                  <svg class="spindle-cog" viewBox="0 0 100 100">
+                    <circle cx="50" cy="50" r="46" fill="none" stroke="rgba(255,255,255,0.15)" stroke-width="1" />
+                    <circle cx="50" cy="50" r="16" fill="none" stroke="rgba(255,255,255,0.4)" stroke-width="1" />
+                    <!-- 6 Teeth -->
+                    <path d="M 50 10 L 50 22 M 50 78 L 50 90 M 10 50 L 22 50 M 78 50 L 90 50 M 22 22 L 32 32 M 68 68 L 78 78" stroke="rgba(255,255,255,0.5)" stroke-width="2" stroke-linecap="round" />
+                    <circle cx="50" cy="50" r="8" fill="rgba(0,0,0,0.8)" stroke="rgba(255,255,255,0.2)" stroke-width="1" />
+                  </svg>
+                </div>
+              </div>
+
+              <!-- Tape window lower boundary line -->
+              <div class="tape-bottom-line">
+                <span class="magnetic-ribbon"></span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Panel: Telemetry, Meters, Pitch and Buttons -->
+      <div class="deck-right">
+        
+        <div class="telemetry-meters-grid">
+          
+          <!-- VU Meters -->
+          <div class="vu-meters-panel">
+            <span class="panel-eyebrow font-sans-space">⚠ SIGNAL DISTORTION METER</span>
+            <div class="vu-channels">
+              <!-- Left channel -->
+              <div class="vu-channel-wrap">
+                <span class="chan-label font-sans-space">L</span>
+                <div class="vu-bars" id="vuBarsLeft">
+                  <span class="vu-seg"></span>
+                  <span class="vu-seg"></span>
+                  <span class="vu-seg"></span>
+                  <span class="vu-seg"></span>
+                  <span class="vu-seg"></span>
+                  <span class="vu-seg"></span>
+                  <span class="vu-seg"></span>
+                  <span class="vu-seg"></span>
+                  <span class="vu-seg"></span>
+                  <span class="vu-seg"></span>
+                  <span class="vu-seg accent-dot"></span>
+                  <span class="vu-seg accent-dot"></span>
+                </div>
+              </div>
+              <!-- Right channel -->
+              <div class="vu-channel-wrap">
+                <span class="chan-label font-sans-space">R</span>
+                <div class="vu-bars" id="vuBarsRight">
+                  <span class="vu-seg"></span>
+                  <span class="vu-seg"></span>
+                  <span class="vu-seg"></span>
+                  <span class="vu-seg"></span>
+                  <span class="vu-seg"></span>
+                  <span class="vu-seg"></span>
+                  <span class="vu-seg"></span>
+                  <span class="vu-seg"></span>
+                  <span class="vu-seg"></span>
+                  <span class="vu-seg"></span>
+                  <span class="vu-seg accent-dot"></span>
+                  <span class="vu-seg accent-dot"></span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Digital LED Readout & Indicators -->
+          <div class="status-panel-inner font-sans-space">
+            <span class="panel-eyebrow">ELAPSED TIME</span>
+            <div class="led-counter" id="ledCounter">PLAY 0:00:00</div>
+            
+            <div class="indicators-row">
+              <div class="ind-led-wrap" id="playLedWrap">
+                <span class="led-dot green" id="playLed"></span>
+                <span>PLAY</span>
+              </div>
+              <div class="ind-led-wrap" id="stopLedWrap">
+                <span class="led-dot red active" id="stopLed"></span>
+                <span>STOP</span>
+              </div>
+              <div class="ind-led-wrap">
+                <span class="led-dot active-glow" id="syncLed"></span>
+                <span>LOCK</span>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Toggle Button for Mobile Calibration -->
+        <button class="calibration-toggle-btn font-sans-space" id="calibrationToggleBtn" aria-label="Toggle Advanced Calibration" data-magnetic>
+          <span>▼ ⚠ CALIBRATION PANEL // PITCH & TRACKING</span>
+        </button>
+
+        <!-- Tracking Adjust Control -->
+        <div class="pitch-container">
+          <div class="pitch-label-row font-sans-space">
+            <span>TRACKING // SIGNAL ADJUST</span>
+            <span class="pitch-val-readout" id="trackingValLabel">BALANCED (0.00)</span>
+          </div>
+          <div class="pitch-slider-wrapper">
+            <input type="range" id="trackingSlider" min="-1.00" max="1.00" step="0.01" value="0.00" aria-label="Signal Tracking Control" />
+          </div>
+        </div>
+
+        <!-- Pitch Adjust Control -->
+        <div class="pitch-container">
+          <div class="pitch-label-row font-sans-space">
+            <span>SPEED MODULATOR</span>
+            <span class="pitch-val-readout" id="pitchValLabel">±0.0% (1.00x)</span>
+          </div>
+          <div class="pitch-slider-wrapper">
+            <input type="range" id="pitchSlider" min="0.85" max="1.15" step="0.01" value="1.00" aria-label="Tape Pitch Control" />
+          </div>
+          <div class="pitch-center-detent font-sans-space" id="pitchResetBtn" role="button" tabindex="0" data-magnetic>
+            RESET SPEED DETENT
+          </div>
+        </div>
+
+        <!-- Mechanical Keys -->
+        <div class="mechanical-keys">
+          <button class="deck-btn glass-capsule" id="deckBtnRew" aria-label="Rewind" data-magnetic>
+            <span>REW</span>
+          </button>
+          <button class="deck-btn glass-capsule" id="deckBtnPlay" aria-label="Play" data-magnetic>
+            <span>PLAY</span>
+          </button>
+          <button class="deck-btn glass-capsule" id="deckBtnStop" aria-label="Stop" data-magnetic>
+            <span>STOP</span>
+          </button>
+          <button class="deck-btn glass-capsule" id="deckBtnEject" aria-label="Eject" data-magnetic>
+            <span>EJECT</span>
+          </button>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Fine divider line -->
+    <hr class="deck-divider" />
+
+    <!-- Cassette Storage Case Rack -->
+    <div class="rack-section">
+      <div class="rack-header font-sans-space">
+        <span>⚠ EVIDENCE TAPE ARCHIVE</span>
+        <span class="rack-instruction">// DRAG SPECIMEN TO DECK BAY</span>
+      </div>
+      <div class="cassette-rack-grid">
+        
+        <!-- Case 1: Blood Red -->
+        <div class="tape-case-card active" id="tapeCase0" role="button" tabindex="0" data-index="0" data-magnetic draggable="true">
+          <div class="spine-glow red-glow"></div>
+          <div class="tape-case-inner">
+            <div class="tape-meta font-sans-space">TAPE 01 // RESTRICTED</div>
+            <div class="tape-title">Midnight Signal</div>
+            <div class="tape-desc">Sub-bass pressure drone</div>
+          </div>
+        </div>
+
+        <!-- Case 2: Geiger Green -->
+        <div class="tape-case-card" id="tapeCase1" role="button" tabindex="0" data-index="1" data-magnetic draggable="true">
+          <div class="spine-glow green-glow"></div>
+          <div class="tape-case-inner">
+            <div class="tape-meta font-sans-space">TAPE 02 // CONTAMINATED</div>
+            <div class="tape-title">Cursed Frequency</div>
+            <div class="tape-desc">Ghost radio sweep</div>
+          </div>
+        </div>
+
+        <!-- Case 3: Spectral Violet -->
+        <div class="tape-case-card" id="tapeCase2" role="button" tabindex="0" data-index="2" data-magnetic draggable="true">
+          <div class="spine-glow violet-glow"></div>
+          <div class="tape-case-inner">
+            <div class="tape-meta font-sans-space">TAPE 03 // PARANORMAL</div>
+            <div class="tape-title">Restless Echoes</div>
+            <div class="tape-desc">Detuned organ chords</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<script>
+  let counterInterval: any = null;
+  let vuInterval: any = null;
+  let glitchInterval: any = null;
+  let elapsedMs = 0;
+
+  // Horror glitch messages for the LED counter
+  const GLITCH_MSGS = [
+    '[ERROR]', '[HELP]', '[RUN]', '6:66:66', 
+    'D0NT L00K', '??:??:??', 'HE SEES', 'L0ST',
+    'N0 EXIT', 'PLAY B4CK', '0:00:00', '|||||||'
+  ];
+
+  function initCassettePlayer() {
+    const section = document.getElementById('cassetteDeckSection');
+    if (!section) return;
+
+    // Buttons
+    const btnPlay = document.getElementById('deckBtnPlay');
+    const btnStop = document.getElementById('deckBtnStop');
+    const btnRew = document.getElementById('deckBtnRew');
+    const btnEject = document.getElementById('deckBtnEject');
+
+    // Pocket/Tape Elements
+    const cassetteWindow = document.getElementById('cassetteWindow');
+    const cassetteTapeBody = document.getElementById('cassetteTapeBody');
+    const tapeCursiveLabel = document.getElementById('tapeCursiveLabel');
+    const tapeBacklight = document.getElementById('tapeBacklight');
+    const leftTapeRoll = document.getElementById('leftTapeRoll');
+    const rightTapeRoll = document.getElementById('rightTapeRoll');
+
+    // Rack Tapes
+    const tapeCases = [
+      document.getElementById('tapeCase0'),
+      document.getElementById('tapeCase1'),
+      document.getElementById('tapeCase2')
+    ];
+
+    const tapeInfo = [
+      { label: "Midnight Signal", theme: "red" },
+      { label: "Cursed Frequency", theme: "green" },
+      { label: "Restless Echoes", theme: "violet" }
+    ];
+
+    // Readout / Indicators
+    const ledCounter = document.getElementById('ledCounter');
+    const playLed = document.getElementById('playLed');
+    const stopLed = document.getElementById('stopLed');
+    const syncLed = document.getElementById('syncLed');
+    const deckStatusLabel = document.getElementById('deckStatusLabel');
+
+    // Calibration Panel Toggle
+    const calibrationToggleBtn = document.getElementById('calibrationToggleBtn');
+    const deckRight = section?.querySelector('.deck-right');
+
+    // Tracking
+    const trackingSlider = document.getElementById('trackingSlider') as HTMLInputElement;
+    const trackingValLabel = document.getElementById('trackingValLabel');
+
+    // Pitch
+    const pitchSlider = document.getElementById('pitchSlider') as HTMLInputElement;
+    const pitchValLabel = document.getElementById('pitchValLabel');
+    const pitchResetBtn = document.getElementById('pitchResetBtn');
+
+    // 1. Sync visual states
+    function updatePlayStateVisuals(isPlaying: boolean) {
+      if (isPlaying) {
+        section?.classList.add('is-playing');
+        playLed?.classList.add('active');
+        stopLed?.classList.remove('active');
+        deckStatusLabel && (deckStatusLabel.textContent = '⚠ SIGNAL DETECTED');
+        startCounters();
+        startVUMeters();
+        startGlitchTimer();
+      } else {
+        section?.classList.remove('is-playing');
+        playLed?.classList.remove('active');
+        stopLed?.classList.add('active');
+        deckStatusLabel && (deckStatusLabel.textContent = 'SIGNAL SUSPENDED');
+        stopCounters();
+        stopVUMeters();
+        stopGlitchTimer();
+      }
+    }
+
+    let glitchTimeoutId: any = null;
+    let glitchOrigText = '';
+
+    function triggerImmediateGlitch(durationMs = 1000) {
+      if (!ledCounter) return;
+      
+      if (glitchTimeoutId) {
+        clearTimeout(glitchTimeoutId);
+      } else {
+        glitchOrigText = ledCounter.textContent || '';
+      }
+
+      const msg = GLITCH_MSGS[Math.floor(Math.random() * GLITCH_MSGS.length)];
+      ledCounter.classList.add('glitching');
+      ledCounter.textContent = msg;
+      
+      if ((window as any).vhsAudio) {
+        (window as any).vhsAudio.playTelemetryStatic();
+      }
+
+      glitchTimeoutId = setTimeout(() => {
+        if (ledCounter) {
+          ledCounter.classList.remove('glitching');
+          if (counterInterval) {
+            ledCounter.textContent = formatVhsTime(elapsedMs);
+          } else {
+            ledCounter.textContent = glitchOrigText || formatVhsTime(elapsedMs);
+          }
+        }
+        glitchTimeoutId = null;
+      }, durationMs);
+    }
+
+    function updateTapeSelectionVisuals(index: number) {
+      tapeCases.forEach((tCase, idx) => {
+        if (idx === index) {
+          tCase?.classList.add('active');
+        } else {
+          tCase?.classList.remove('active');
+        }
+      });
+
+      if (cassetteTapeBody) {
+        cassetteTapeBody.classList.add('ejected');
+        syncLed?.classList.add('active');
+        if (deckStatusLabel) deckStatusLabel.textContent = '⚠ LOADING SPECIMEN...';
+
+        // Trigger immediate glitch for 1 second when changing tape
+        triggerImmediateGlitch(1000);
+
+        setTimeout(() => {
+          const info = tapeInfo[index];
+          if (tapeCursiveLabel) tapeCursiveLabel.textContent = info.label;
+          
+          cassetteWindow?.setAttribute('data-theme', info.theme);
+          tapeBacklight?.setAttribute('data-theme', info.theme);
+
+          // Update blood drip colors based on tape theme
+          section?.setAttribute('data-tape-theme', info.theme);
+
+          if (leftTapeRoll && rightTapeRoll) {
+            if (index === 0) {
+              leftTapeRoll.style.transform = 'scale(0.95)';
+              rightTapeRoll.style.transform = 'scale(0.85)';
+            } else if (index === 1) {
+              leftTapeRoll.style.transform = 'scale(1.15)';
+              rightTapeRoll.style.transform = 'scale(0.60)';
+            } else {
+              leftTapeRoll.style.transform = 'scale(0.60)';
+              rightTapeRoll.style.transform = 'scale(1.15)';
+            }
+          }
+
+          cassetteTapeBody.classList.remove('ejected');
+          syncLed?.classList.remove('active');
+          if (deckStatusLabel) {
+            const isSoundEnabled = (window as any).vhsAudio ? (window as any).vhsAudio.isSoundEnabled() : false;
+            deckStatusLabel.textContent = isSoundEnabled ? '⚠ SIGNAL DETECTED' : 'SIGNAL SUSPENDED';
+          }
+        }, 900);
+      }
+    }
+
+    // Format millisecond duration to standard VCR timecode format
+    function formatVhsTime(ms: number): string {
+      const centis = Math.floor((ms % 1000) / 10).toString().padStart(2, '0');
+      const secs = Math.floor((ms / 1000) % 60).toString().padStart(2, '0');
+      const mins = Math.floor((ms / 60000) % 60).toString().padStart(2, '0');
+      return `PLAY 0:${mins}:${secs}:${centis}`;
+    }
+
+    function startCounters() {
+      if (counterInterval) clearInterval(counterInterval);
+      
+      let lastTime = Date.now();
+      counterInterval = setInterval(() => {
+        const now = Date.now();
+        const speed = pitchSlider ? parseFloat(pitchSlider.value) : 1.0;
+        
+        // Accumulate time scaled by speed
+        elapsedMs += (now - lastTime) * speed;
+        lastTime = now;
+
+        if (ledCounter && !ledCounter.classList.contains('glitching')) {
+          ledCounter.textContent = formatVhsTime(elapsedMs);
+        }
+
+        // Drift roll sizes
+        if (leftTapeRoll && rightTapeRoll) {
+          const lScale = parseFloat(leftTapeRoll.style.transform.replace('scale(', '').replace(')', '')) || 0.9;
+          const rScale = parseFloat(rightTapeRoll.style.transform.replace('scale(', '').replace(')', '')) || 0.9;
+          
+          if (lScale > 0.55) {
+            leftTapeRoll.style.transform = `scale(${(lScale - 0.00004 * speed).toFixed(5)})`;
+          }
+          if (rScale < 1.2) {
+            rightTapeRoll.style.transform = `scale(${(rScale + 0.00004 * speed).toFixed(5)})`;
+          }
+        }
+      }, 33);
+    }
+
+    function stopCounters() {
+      if (counterInterval) {
+        clearInterval(counterInterval);
+        counterInterval = null;
+      }
+    }
+
+    // ===== HORROR GLITCH TIMER =====
+    function startGlitchTimer() {
+      if (glitchInterval) clearInterval(glitchInterval);
+      glitchInterval = setInterval(() => {
+        // ~20% chance of a glitch per tick
+        if (Math.random() < 0.20 && ledCounter) {
+          triggerImmediateGlitch(1000);
+        }
+      }, 3000 + Math.random() * 4000);
+    }
+
+    function stopGlitchTimer() {
+      if (glitchInterval) {
+        clearInterval(glitchInterval);
+        glitchInterval = null;
+      }
+      if (glitchTimeoutId) {
+        clearTimeout(glitchTimeoutId);
+        glitchTimeoutId = null;
+      }
+    }
+
+    // ===== VU METERS with Horror Surges =====
+    const leftSegs = document.querySelectorAll('#vuBarsLeft .vu-seg');
+    const rightSegs = document.querySelectorAll('#vuBarsRight .vu-seg');
+
+    function startVUMeters() {
+      if (vuInterval) clearInterval(vuInterval);
+
+      vuInterval = setInterval(() => {
+        const speed = pitchSlider ? parseFloat(pitchSlider.value) : 1.0;
+        const peakFactor = 0.6 + (speed - 0.85) * 1.0;
+
+        // ~8% chance of a full red-alert surge per tick
+        const isSurge = Math.random() < 0.08;
+
+        const leftPeak = isSurge ? 12 : Math.min(Math.floor((Math.random() * 9 + 2) * peakFactor), 12);
+        const rightPeak = isSurge ? 12 : Math.min(Math.floor((Math.random() * 9 + 2) * peakFactor), 12);
+
+        leftSegs.forEach((seg, idx) => {
+          if (idx < leftPeak) {
+            seg.classList.add('lit');
+            if (isSurge) seg.classList.add('surge');
+          } else {
+            seg.classList.remove('lit');
+            seg.classList.remove('surge');
+          }
+        });
+
+        rightSegs.forEach((seg, idx) => {
+          if (idx < rightPeak) {
+            seg.classList.add('lit');
+            if (isSurge) seg.classList.add('surge');
+          } else {
+            seg.classList.remove('lit');
+            seg.classList.remove('surge');
+          }
+        });
+
+        // Clear surge class after 100ms for flash effect
+        if (isSurge) {
+          setTimeout(() => {
+            leftSegs.forEach(seg => seg.classList.remove('surge'));
+            rightSegs.forEach(seg => seg.classList.remove('surge'));
+          }, 100);
+        }
+      }, 66);
+    }
+
+    function stopVUMeters() {
+      if (vuInterval) {
+        clearInterval(vuInterval);
+        vuInterval = null;
+      }
+      leftSegs.forEach(seg => { seg.classList.remove('lit'); seg.classList.remove('surge'); });
+      rightSegs.forEach(seg => { seg.classList.remove('lit'); seg.classList.remove('surge'); });
+    }
+
+    function handlePitchChange(val: number) {
+      const percent = ((val - 1.0) * 100).toFixed(1);
+      const percentSign = val >= 1.0 ? '+' : '';
+      if (pitchValLabel) {
+        pitchValLabel.textContent = `${percentSign}${percent}% (${val.toFixed(2)}x)`;
+      }
+
+      section?.style.setProperty('--pitch-speed', val.toString());
+
+      if ((window as any).vhsAudio) {
+        (window as any).vhsAudio.setPitch(val);
+      }
+    }
+
+    function handleTrackingChange(val: number) {
+      const absVal = Math.abs(val);
+      if (trackingValLabel) {
+        if (val === 0) {
+          trackingValLabel.textContent = `BALANCED (0.00)`;
+        } else {
+          const dir = val > 0 ? 'F' : 'R';
+          trackingValLabel.textContent = `${dir} ${val.toFixed(2)}`;
+        }
+      }
+
+      if (absVal > 0.01) {
+        document.documentElement.classList.add('tracking-active');
+      } else {
+        document.documentElement.classList.remove('tracking-active');
+      }
+
+      (window as any).vhsTrackingDeviation = absVal;
+      document.documentElement.style.setProperty('--tracking-deviation', absVal.toString());
+      document.documentElement.style.setProperty('--tracking-skew', (val * 1.5).toFixed(2) + 'deg');
+      document.documentElement.style.setProperty('--tracking-chromatic', (val * 8).toFixed(1) + 'px');
+      document.documentElement.style.setProperty('--tracking-blur', (absVal * 3).toFixed(1) + 'px');
+
+      if ((window as any).vhsAudio) {
+        (window as any).vhsAudio.setTrackingDeviation(absVal);
+      }
+    }
+
+    if (trackingSlider) {
+      trackingSlider.addEventListener('input', (e) => {
+        const val = parseFloat((e.target as HTMLInputElement).value);
+        handleTrackingChange(val);
+      });
+
+      const resetTracking = () => {
+        const startVal = parseFloat(trackingSlider.value);
+        const obj = { val: startVal };
+        
+        if ((window as any).gsap) {
+          (window as any).gsap.to(obj, {
+            val: 0,
+            duration: 0.5,
+            ease: "power2.out",
+            onUpdate: () => {
+              trackingSlider.value = obj.val.toFixed(2);
+              handleTrackingChange(obj.val);
+            }
+          });
+        } else {
+          trackingSlider.value = "0.00";
+          handleTrackingChange(0.00);
+        }
+      };
+
+      trackingSlider.addEventListener('mouseup', resetTracking);
+      trackingSlider.addEventListener('touchend', resetTracking);
+    }
+
+    if (pitchSlider) {
+      pitchSlider.addEventListener('input', (e) => {
+        const val = parseFloat((e.target as HTMLInputElement).value);
+        handlePitchChange(val);
+      });
+    }
+
+    if (pitchResetBtn && pitchSlider) {
+      const resetAction = () => {
+        pitchSlider.value = "1.00";
+        handlePitchChange(1.00);
+        if ((window as any).vhsAudio) {
+          (window as any).vhsAudio.playRelayClick();
+        }
+      };
+      pitchResetBtn.addEventListener('click', resetAction);
+      pitchResetBtn.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          resetAction();
+        }
+      });
+    }
+
+    if (calibrationToggleBtn && deckRight) {
+      const toggleAction = () => {
+        deckRight.classList.toggle('calibration-open');
+        const span = calibrationToggleBtn.querySelector('span');
+        if (span) {
+          const arrow = deckRight.classList.contains('calibration-open') ? '▲' : '▼';
+          span.textContent = `${arrow} ⚠ CALIBRATION PANEL // PITCH & TRACKING`;
+        }
+        if ((window as any).vhsAudio) {
+          (window as any).vhsAudio.playMechanicalClick();
+        }
+      };
+      calibrationToggleBtn.addEventListener('click', toggleAction);
+    }
+
+    btnPlay?.addEventListener('click', () => {
+      if ((window as any).vhsAudio) {
+        const isSoundEnabled = (window as any).vhsAudio.isSoundEnabled();
+        if (!isSoundEnabled) {
+          (window as any).vhsAudio.toggleSound();
+        } else {
+          (window as any).vhsAudio.playMechanicalClick();
+        }
+      }
+    });
+
+    btnStop?.addEventListener('click', () => {
+      if ((window as any).vhsAudio) {
+        const isSoundEnabled = (window as any).vhsAudio.isSoundEnabled();
+        if (isSoundEnabled) {
+          (window as any).vhsAudio.toggleSound();
+        } else {
+          (window as any).vhsAudio.playMechanicalRelease();
+        }
+      }
+    });
+
+    btnRew?.addEventListener('click', () => {
+      elapsedMs = 0;
+      if (ledCounter) ledCounter.textContent = 'PLAY 0:00:00:00';
+      if ((window as any).vhsAudio) {
+        (window as any).vhsAudio.playMechanicalClick();
+      }
+      syncLed?.classList.add('active');
+      setTimeout(() => syncLed?.classList.remove('active'), 500);
+    });
+
+    btnEject?.addEventListener('click', () => {
+      if ((window as any).vhsAudio) {
+        if ((window as any).vhsAudio.isSoundEnabled()) {
+          (window as any).vhsAudio.toggleSound();
+        } else {
+          (window as any).vhsAudio.playMechanicalRelease();
+        }
+      }
+
+      if (cassetteTapeBody) {
+        cassetteTapeBody.classList.add('ejected');
+        deckStatusLabel && (deckStatusLabel.textContent = 'BAY EMPTY');
+        setTimeout(() => {
+          cassetteTapeBody.classList.remove('ejected');
+          deckStatusLabel && (deckStatusLabel.textContent = 'STANDBY');
+        }, 1800);
+      }
+    });
+
+    tapeCases.forEach((tCase, idx) => {
+      if (!tCase) return;
+      const selectAction = () => {
+        if ((window as any).vhsAudio) {
+          (window as any).vhsAudio.changeTape(idx);
+        }
+      };
+
+      tCase.addEventListener('click', selectAction);
+      tCase.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          selectAction();
+        }
+      });
+    });
+
+    // ===== DRAG AND DROP FUNCTIONALITY =====
+    tapeCases.forEach((tCase, idx) => {
+      if (!tCase) return;
+      
+      tCase.addEventListener('dragstart', (e: DragEvent) => {
+        if (e.dataTransfer) {
+          e.dataTransfer.setData('text/plain', idx.toString());
+          e.dataTransfer.effectAllowed = 'copy';
+        }
+        tCase.classList.add('dragging');
+      });
+
+      tCase.addEventListener('dragend', () => {
+        tCase.classList.remove('dragging');
+      });
+    });
+
+    if (cassetteWindow) {
+      cassetteWindow.addEventListener('dragover', (e: DragEvent) => {
+        e.preventDefault(); // Required to allow drop!
+        if (e.dataTransfer) {
+          e.dataTransfer.dropEffect = 'copy';
+        }
+        cassetteWindow.classList.add('pocket-dragover');
+      });
+
+      cassetteWindow.addEventListener('dragleave', () => {
+        cassetteWindow.classList.remove('pocket-dragover');
+      });
+
+      cassetteWindow.addEventListener('drop', (e: DragEvent) => {
+        e.preventDefault();
+        cassetteWindow.classList.remove('pocket-dragover');
+        
+        if (e.dataTransfer) {
+          const indexStr = e.dataTransfer.getData('text/plain');
+          const index = parseInt(indexStr);
+          if (!isNaN(index) && index >= 0 && index < tapeInfo.length) {
+            if ((window as any).vhsAudio) {
+              (window as any).vhsAudio.changeTape(index);
+            }
+          }
+        }
+      });
+    }
+
+    const handleSoundToggle = (e: any) => {
+      updatePlayStateVisuals(e.detail.enabled);
+    };
+
+    const handleTapeChange = (e: any) => {
+      updateTapeSelectionVisuals(e.detail.tape);
+    };
+
+    document.addEventListener('vhs-sound-toggle', handleSoundToggle);
+    document.addEventListener('vhs-tape-changed', handleTapeChange);
+
+    // Initial Sync
+    if ((window as any).vhsAudio) {
+      updatePlayStateVisuals((window as any).vhsAudio.isSoundEnabled());
+      
+      const audioTape = (window as any).vhsAudio.currentTape;
+      const info = tapeInfo[audioTape];
+      if (tapeCursiveLabel) tapeCursiveLabel.textContent = info.label;
+      cassetteWindow?.setAttribute('data-theme', info.theme);
+      tapeBacklight?.setAttribute('data-theme', info.theme);
+      section?.setAttribute('data-tape-theme', info.theme);
+      
+      tapeCases.forEach((cCard, cIdx) => {
+        if (cIdx === audioTape) {
+          cCard?.classList.add('active');
+        } else {
+          cCard?.classList.remove('active');
+        }
+      });
+
+      if (pitchSlider) {
+        pitchSlider.value = (window as any).vhsAudio.pitchMultiplier.toString();
+        handlePitchChange((window as any).vhsAudio.pitchMultiplier);
+      }
+    }
+
+    (window as any)._cleanupCassetteDeck = () => {
+      document.removeEventListener('vhs-sound-toggle', handleSoundToggle);
+      document.removeEventListener('vhs-tape-changed', handleTapeChange);
+      stopCounters();
+      stopVUMeters();
+      stopGlitchTimer();
+    };
+  }
+
+  document.addEventListener('astro:page-load', () => {
+    initCassettePlayer();
+  });
+
+  document.addEventListener('astro:before-preparation', () => {
+    if (typeof (window as any)._cleanupCassetteDeck === 'function') {
+      (window as any)._cleanupCassetteDeck();
+    }
+  });
+</script>
+
+<style>
+  /* ====================================
+     ANALOG HORROR CASSETTE DECK THEME
+     ==================================== */
+
+  /* Horror Color Palette */
+  :root {
+    --horror-red: #cc0000;
+    --horror-red-dark: #8b0000;
+    --horror-red-dried: #4a0000;
+    --horror-green: #00ff44;
+    --horror-green-dark: #005511;
+    --horror-violet: #8855ff;
+    --horror-violet-dark: #3a1a7a;
+  }
+
+  .tape-deck-section {
+    padding: 120px 0;
+    width: 100%;
+    position: relative;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background-color: var(--color-black);
+    border-top: 1px dashed rgba(255, 255, 255, 0.05);
+  }
+
+  .calibration-toggle-btn {
+    display: none;
+  }
+
+
+
+  .deck-container {
+    width: min(92%, 1100px);
+    height: auto;
+    position: relative;
+    z-index: 1;
+  }
+
+  .embedded-deck-panel {
+    padding: 40px;
+    background: transparent;
+    border: none;
+    box-shadow: none;
+  }
+
+  /* Viewfinder Corner HUD brackets */
+  .deck-corner {
+    position: absolute;
+    width: 24px;
+    height: 24px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    pointer-events: none;
+    transition: border-color 0.8s var(--ease-premium);
+  }
+
+  .deck-corner.top-left { top: 0; left: 0; border-right: none; border-bottom: none; }
+  .deck-corner.top-right { top: 0; right: 0; border-left: none; border-bottom: none; }
+  .deck-corner.bottom-left { bottom: 0; left: 0; border-right: none; border-top: none; }
+  .deck-corner.bottom-right { bottom: 0; right: 0; border-left: none; border-top: none; }
+
+  [data-tape-theme="red"] .deck-corner { border-color: rgba(204, 0, 0, 0.35); }
+  [data-tape-theme="green"] .deck-corner { border-color: rgba(0, 255, 68, 0.25); }
+  [data-tape-theme="violet"] .deck-corner { border-color: rgba(136, 85, 255, 0.25); }
+
+  /* Dynamic Ambient Glow */
+  .deck-ambient-glow {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 75%;
+    height: 75%;
+    border-radius: 50%;
+    filter: blur(120px);
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.12;
+    background-color: var(--horror-red);
+    transition: background-color 0.8s var(--ease-premium), opacity 0.8s var(--ease-premium);
+  }
+
+  [data-tape-theme="red"] .deck-ambient-glow {
+    background-color: var(--horror-red);
+    opacity: 0.12;
+  }
+  [data-tape-theme="green"] .deck-ambient-glow {
+    background-color: var(--horror-green);
+    opacity: 0.07;
+  }
+  [data-tape-theme="violet"] .deck-ambient-glow {
+    background-color: var(--horror-violet);
+    opacity: 0.08;
+  }
+
+  .deck-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-bottom: 24px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+    margin-bottom: 36px;
+  }
+
+  .hud-mono-text {
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    color: var(--horror-red);
+    opacity: 0.85;
+  }
+
+  .system-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .telemetry-dot {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background-color: var(--horror-red);
+    animation: pulse-red 2s ease-in-out infinite;
+    box-shadow: 0 0 8px var(--horror-red);
+  }
+
+  @keyframes pulse-red {
+    0%, 100% { opacity: 0.4; }
+    50% { opacity: 1; }
+  }
+
+  .separator {
+    color: rgba(255, 255, 255, 0.15);
+    margin: 0 6px;
+  }
+
+  .deck-main-grid {
+    display: grid;
+    grid-template-columns: 1.15fr 1fr;
+    gap: 48px;
+    align-items: center;
+  }
+
+  /* ===== LEFT BAY: Cassette with Blood Effects ===== */
+  .cassette-pocket-outer {
+    background: rgba(0, 0, 0, 0.6);
+    border: 1px solid rgba(255, 255, 255, 0.03);
+    border-radius: 12px;
+    padding: 24px;
+    width: 100%;
+    aspect-ratio: 1.62 / 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: inset 0 8px 30px rgba(0, 0, 0, 0.9);
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* Blood Smear on Panel Edge */
+  .blood-smear-edge {
+    position: absolute;
+    bottom: 0;
+    left: 20%;
+    width: 60%;
+    height: 3px;
+    background: linear-gradient(90deg, 
+      transparent, 
+      var(--horror-red-dark) 15%, 
+      var(--horror-red) 30%, 
+      var(--horror-red-dark) 50%,
+      var(--horror-red-dried) 70%,
+      transparent
+    );
+    opacity: 0.5;
+    border-radius: 2px;
+    filter: blur(0.5px);
+  }
+
+  .cassette-pocket-window {
+    width: 100%;
+    height: 100%;
+    border-radius: 8px;
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    background: rgba(255, 255, 255, 0.01);
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* Curated Ambient Backlights — Horror Palette */
+  .cassette-backlight {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transition: background-color 0.8s var(--ease-premium), opacity 0.8s var(--ease-premium);
+    pointer-events: none;
+  }
+
+  .is-playing .cassette-backlight {
+    opacity: 0.10;
+  }
+
+  .cassette-pocket-window[data-theme="red"] .cassette-backlight { background-color: var(--horror-red); }
+  .cassette-pocket-window[data-theme="green"] .cassette-backlight { background-color: var(--horror-green); }
+  .cassette-pocket-window[data-theme="violet"] .cassette-backlight { background-color: var(--horror-violet); }
+
+  /* Glass Cassette Body */
+  .cassette-body {
+    position: absolute;
+    inset: 12px;
+    background: rgba(255, 255, 255, 0.02);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    border-radius: 6px;
+    backdrop-filter: blur(8px);
+    box-shadow: 
+      inset 0 1px 0 rgba(255, 255, 255, 0.05),
+      0 12px 36px rgba(0, 0, 0, 0.7);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 14px;
+    transition: transform 0.8s cubic-bezier(0.76, 0, 0.24, 1), opacity 0.8s ease;
+    will-change: transform, opacity;
+    overflow: hidden;
+  }
+
+  .cassette-body.ejected {
+    transform: translateY(120%) rotateX(-10deg);
+    opacity: 0;
+  }
+
+  /* ===== BLOOD DRIP STREAKS ===== */
+  .blood-drip {
+    position: absolute;
+    width: 2px;
+    border-radius: 0 0 4px 4px;
+    pointer-events: none;
+    z-index: 5;
+    opacity: 0.55;
+  }
+
+  .blood-drip.drip-1 {
+    top: 0;
+    left: 18%;
+    height: 45%;
+    background: linear-gradient(to bottom, var(--horror-red-dark), var(--horror-red-dried) 70%, transparent);
+  }
+
+  .blood-drip.drip-2 {
+    top: 0;
+    right: 25%;
+    height: 30%;
+    width: 1.5px;
+    background: linear-gradient(to bottom, var(--horror-red), var(--horror-red-dark) 60%, transparent);
+  }
+
+  .blood-drip.drip-3 {
+    top: 5%;
+    left: 72%;
+    height: 55%;
+    width: 1px;
+    background: linear-gradient(to bottom, var(--horror-red-dark) 10%, var(--horror-red-dried) 40%, transparent);
+    opacity: 0.35;
+  }
+
+  /* Dynamic drip colors based on tape theme */
+  [data-tape-theme="green"] .blood-drip.drip-1 {
+    background: linear-gradient(to bottom, var(--horror-green-dark), rgba(0,85,17,0.3) 70%, transparent);
+  }
+  [data-tape-theme="green"] .blood-drip.drip-2 {
+    background: linear-gradient(to bottom, var(--horror-green), var(--horror-green-dark) 60%, transparent);
+  }
+  [data-tape-theme="green"] .blood-drip.drip-3 {
+    background: linear-gradient(to bottom, var(--horror-green-dark) 10%, rgba(0,85,17,0.2) 40%, transparent);
+  }
+
+  [data-tape-theme="violet"] .blood-drip.drip-1 {
+    background: linear-gradient(to bottom, var(--horror-violet-dark), rgba(58,26,122,0.3) 70%, transparent);
+  }
+  [data-tape-theme="violet"] .blood-drip.drip-2 {
+    background: linear-gradient(to bottom, var(--horror-violet), var(--horror-violet-dark) 60%, transparent);
+  }
+  [data-tape-theme="violet"] .blood-drip.drip-3 {
+    background: linear-gradient(to bottom, var(--horror-violet-dark) 10%, rgba(58,26,122,0.2) 40%, transparent);
+  }
+
+  /* ===== BLOOD SPLATTER DOTS on Label ===== */
+  .blood-splatter {
+    position: absolute;
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 3;
+    opacity: 0.5;
+    background-color: var(--horror-red-dark);
+  }
+
+  .splat-1 { width: 4px; height: 4px; top: 20%; left: 8%; }
+  .splat-2 { width: 3px; height: 3px; top: 60%; left: 85%; opacity: 0.4; }
+  .splat-3 { width: 2px; height: 2px; top: 35%; right: 12%; opacity: 0.35; }
+  .splat-4 { width: 5px; height: 4px; bottom: 15%; left: 45%; border-radius: 60% 40% 50% 50%; opacity: 0.3; }
+  .splat-5 { width: 2px; height: 2px; top: 70%; left: 22%; opacity: 0.25; }
+
+  /* Dynamic splatter colors */
+  [data-tape-theme="green"] .blood-splatter { background-color: var(--horror-green-dark); }
+  [data-tape-theme="violet"] .blood-splatter { background-color: var(--horror-violet-dark); }
+
+  .sticker-top {
+    font-size: 8px;
+    letter-spacing: 0.15em;
+    color: var(--horror-red);
+    display: flex;
+    justify-content: space-between;
+    opacity: 0.65;
+  }
+
+  [data-tape-theme="green"] .sticker-top { color: var(--horror-green); }
+  [data-tape-theme="violet"] .sticker-top { color: var(--horror-violet); }
+
+  /* Sleek label strip */
+  .cassette-label-strip {
+    background: rgba(255, 255, 255, 0.015);
+    border: 1px solid rgba(255, 255, 255, 0.04);
+    border-radius: 4px;
+    padding: 6px 12px;
+    height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+  }
+
+  .tape-cursive-label {
+    font-family: var(--font-serif-cormorant);
+    font-size: clamp(14px, 2vw, 18px);
+    font-style: italic;
+    font-weight: 400;
+    color: var(--color-white);
+    opacity: 0.95;
+    letter-spacing: 0.05em;
+    line-height: 1;
+    text-shadow: 0 0 12px rgba(255, 255, 255, 0.1);
+  }
+
+  /* Spindle area */
+  .cassette-spindles-area {
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    height: 60px;
+    margin-top: 4px;
+  }
+
+  .spool-wrap {
+    position: relative;
+    width: 52px;
+    height: 52px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .tape-roll {
+    position: absolute;
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255,255,255,0.01) 50%, rgba(255,255,255,0.04) 72%, transparent 80%);
+    opacity: 0.7;
+    transition: transform 0.4s ease;
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  .spindle-cog {
+    width: 26px;
+    height: 26px;
+    z-index: 2;
+    transform-origin: 50% 50%;
+  }
+
+  .is-playing .spindle-cog {
+    animation: rotate-spindle calc(2.4s / var(--pitch-speed, 1)) linear infinite;
+  }
+
+  @keyframes rotate-spindle {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+
+  .tape-bottom-line {
+    width: 70%;
+    margin: 0 auto;
+    height: 1px;
+    background: rgba(255, 255, 255, 0.08);
+    position: relative;
+  }
+
+  /* ===== RIGHT PANEL: VU Meters and Counters ===== */
+  .telemetry-meters-grid {
+    display: grid;
+    grid-template-columns: 1.15fr 0.85fr;
+    gap: 20px;
+    margin-bottom: 24px;
+  }
+
+  @media (max-width: 500px) {
+    .telemetry-meters-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .vu-meters-panel, .status-panel-inner {
+    background: rgba(0, 0, 0, 0.2);
+    border: 1px solid rgba(255, 255, 255, 0.02);
+    border-radius: 8px;
+    padding: 16px;
+  }
+
+  .panel-eyebrow {
+    font-size: 8px;
+    letter-spacing: 0.15em;
+    color: var(--horror-red);
+    display: block;
+    margin-bottom: 12px;
+    opacity: 0.7;
+  }
+
+  .vu-channels {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .vu-channel-wrap {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .chan-label {
+    font-size: 8px;
+    color: var(--color-gray-light);
+    width: 6px;
+    opacity: 0.6;
+  }
+
+  .vu-bars {
+    display: flex;
+    gap: 4px;
+    flex-grow: 1;
+    height: 6px;
+  }
+
+  .vu-seg {
+    flex-grow: 1;
+    height: 100%;
+    background-color: rgba(255, 255, 255, 0.04);
+    border-radius: 10px;
+    transition: background-color 0.08s ease, box-shadow 0.08s ease;
+  }
+
+  /* Illuminated segments */
+  .vu-seg.lit {
+    background-color: rgba(255, 255, 255, 0.8);
+    box-shadow: 0 0 4px rgba(255, 255, 255, 0.5);
+  }
+
+  /* Red accent for last 2 segments */
+  .vu-seg.accent-dot.lit {
+    background-color: var(--horror-red);
+    box-shadow: 0 0 5px var(--horror-red);
+  }
+
+  /* Full red-alert surge flash */
+  .vu-seg.surge {
+    background-color: var(--horror-red) !important;
+    box-shadow: 0 0 10px var(--horror-red), 0 0 20px rgba(204, 0, 0, 0.3) !important;
+  }
+
+  /* LED COUNTER */
+  .led-counter {
+    font-family: monospace;
+    font-size: 20px;
+    color: var(--color-white);
+    background: rgba(0, 0, 0, 0.3);
+    padding: 8px 12px;
+    border-radius: 6px;
+    border: 1px solid rgba(255, 255, 255, 0.04);
+    letter-spacing: 0.1em;
+    margin-bottom: 12px;
+    font-weight: 500;
+    user-select: none;
+    text-align: center;
+    transition: color 0.1s, text-shadow 0.1s;
+  }
+
+  /* Glitch flash effect */
+  .led-counter.glitching {
+    color: var(--horror-red) !important;
+    text-shadow: 0 0 12px var(--horror-red), 0 0 24px rgba(204, 0, 0, 0.4);
+    animation: counter-jitter 0.1s ease-in-out;
+  }
+
+  @keyframes counter-jitter {
+    0% { transform: translateX(0); }
+    25% { transform: translateX(-2px) skewX(-1deg); }
+    50% { transform: translateX(2px) skewX(1deg); }
+    75% { transform: translateX(-1px); }
+    100% { transform: translateX(0); }
+  }
+
+  .indicators-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 8px;
+    color: var(--color-gray-light);
+    opacity: 0.6;
+  }
+
+  .ind-led-wrap {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .led-dot {
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background-color: rgba(255, 255, 255, 0.08);
+    transition: background-color 0.3s, box-shadow 0.3s;
+  }
+
+  .led-dot.active-glow.active { background-color: var(--color-white); box-shadow: 0 0 6px var(--color-white); }
+  .led-dot.green.active { background-color: var(--horror-green); box-shadow: 0 0 6px var(--horror-green); }
+  .led-dot.red.active { background-color: var(--horror-red); box-shadow: 0 0 6px var(--horror-red); }
+
+  /* SPEED / PITCH CONTROL */
+  .pitch-container {
+    background: rgba(255, 255, 255, 0.01);
+    border: 1px solid rgba(255, 255, 255, 0.03);
+    padding: 16px;
+    border-radius: 8px;
+    margin-bottom: 24px;
+  }
+
+  .pitch-label-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 8px;
+    color: var(--color-gray-light);
+    margin-bottom: 10px;
+    letter-spacing: 0.1em;
+    opacity: 0.55;
+  }
+
+  .pitch-val-readout {
+    color: var(--color-white);
+    opacity: 0.9;
+  }
+
+  .pitch-slider-wrapper {
+    display: flex;
+    align-items: center;
+    margin-bottom: 10px;
+  }
+
+  input[type="range"] {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    background: rgba(255, 255, 255, 0.06);
+    height: 2px;
+    outline: none;
+  }
+
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 10px;
+    height: 16px;
+    background: var(--color-white);
+    border-radius: 1px;
+    cursor: pointer;
+    box-shadow: 0 0 8px rgba(255,255,255,0.4);
+    transition: background-color 0.2s;
+  }
+
+  input[type="range"]::-moz-range-thumb {
+    width: 10px;
+    height: 16px;
+    background: var(--color-white);
+    border-radius: 1px;
+    cursor: pointer;
+    box-shadow: 0 0 8px rgba(255,255,255,0.4);
+  }
+
+  .pitch-center-detent {
+    font-size: 8px;
+    color: var(--color-gray-light);
+    text-align: center;
+    cursor: pointer;
+    letter-spacing: 0.15em;
+    padding-top: 4px;
+    opacity: 0.45;
+    transition: opacity 0.3s;
+    outline: none;
+  }
+
+  .pitch-center-detent:hover, .pitch-center-detent:focus {
+    opacity: 1;
+  }
+
+  /* GLASS CAPSULE BUTTONS */
+  .mechanical-keys {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+  }
+
+  .deck-btn {
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    background: rgba(255, 255, 255, 0.01);
+    color: var(--color-gray-dim);
+    font-family: var(--font-sans-space);
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    padding: 11px 0;
+    border-radius: 100px;
+    cursor: pointer;
+    transition: 
+      background-color 0.4s var(--ease-premium),
+      border-color 0.4s var(--ease-premium),
+      color 0.4s var(--ease-premium),
+      transform 0.1s var(--ease-premium);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    outline: none;
+  }
+
+  .deck-btn:hover, .deck-btn:focus {
+    background: rgba(204, 0, 0, 0.08);
+    border-color: rgba(204, 0, 0, 0.35);
+    color: var(--color-white);
+  }
+
+  .deck-btn:active {
+    transform: scale(0.96);
+  }
+
+  /* Active play button glow */
+  .is-playing #deckBtnPlay {
+    background: rgba(204, 0, 0, 0.12);
+    border-color: var(--horror-red);
+    color: var(--color-white);
+    box-shadow: 0 0 12px rgba(204, 0, 0, 0.2);
+  }
+
+  /* Divider */
+  .deck-divider {
+    border: none;
+    height: 1px;
+    background: rgba(255, 255, 255, 0.04);
+    margin: 36px 0;
+  }
+
+  /* ===== TAPE ARCHIVE RACK ===== */
+  .rack-section {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .rack-header {
+    display: flex;
+    justify-content: space-between;
+    font-size: 9px;
+    color: var(--horror-red);
+    letter-spacing: 0.15em;
+    opacity: 0.7;
+  }
+
+  .rack-instruction {
+    opacity: 0.55;
+  }
+
+  .cassette-rack-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+  }
+
+  @media (max-width: 768px) {
+    .cassette-rack-grid {
+      grid-template-columns: repeat(3, 1fr) !important;
+      gap: 10px !important;
+    }
+    .tape-case-card {
+      height: 64px !important;
+    }
+    .tape-case-inner {
+      padding: 8px 12px !important;
+    }
+    .tape-meta {
+      font-size: 7px !important;
+      margin-bottom: 0px !important;
+    }
+    .tape-title {
+      font-size: 11px !important;
+    }
+    .tape-desc {
+      font-size: 8px !important;
+      margin-top: 0px !important;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .cassette-rack-grid {
+      grid-template-columns: repeat(3, 1fr) !important;
+      gap: 6px !important;
+    }
+    .tape-case-card {
+      height: 56px !important;
+    }
+    .tape-case-inner {
+      padding: 6px 8px !important;
+    }
+    .tape-meta {
+      font-size: 6px !important;
+      display: none !important;
+    }
+    .tape-title {
+      font-size: 9.5px !important;
+    }
+    .tape-desc {
+      font-size: 7.5px !important;
+    }
+  }
+
+  .tape-case-card {
+    background: rgba(255, 255, 255, 0.015);
+    border: 1px solid rgba(255, 255, 255, 0.04);
+    border-radius: 8px;
+    height: 72px;
+    display: flex;
+    position: relative;
+    overflow: hidden;
+    cursor: pointer;
+    transition: 
+      background-color 0.5s var(--ease-premium), 
+      border-color 0.5s var(--ease-premium),
+      transform 0.5s var(--ease-premium);
+    outline: none;
+  }
+
+  .tape-case-card:hover, .tape-case-card:focus {
+    background: rgba(255, 255, 255, 0.03);
+    border-color: rgba(255, 255, 255, 0.1);
+    transform: translateY(-2px);
+  }
+
+  /* Left vertical accent thin strip glow — Horror colors */
+  .spine-glow {
+    width: 2px;
+    height: 100%;
+    opacity: 0.35;
+    transition: opacity 0.5s, background-color 0.5s;
+  }
+
+  .red-glow { background-color: var(--horror-red); }
+  .green-glow { background-color: var(--horror-green); }
+  .violet-glow { background-color: var(--horror-violet); }
+
+  .tape-case-inner {
+    padding: 12px 20px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    flex-grow: 1;
+    text-align: left;
+  }
+
+  .tape-meta {
+    font-size: 8px;
+    color: var(--color-gray-light);
+    letter-spacing: 0.1em;
+    opacity: 0.5;
+    margin-bottom: 2px;
+  }
+
+  .tape-title {
+    font-family: var(--font-sans-space);
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--color-gray-dim);
+    transition: color 0.5s;
+  }
+
+  .tape-desc {
+    font-size: 9px;
+    color: var(--color-gray-light);
+    opacity: 0.6;
+    margin-top: 2px;
+  }
+
+  /* Active Rack selection styles */
+  .tape-case-card.active {
+    background: rgba(255, 255, 255, 0.035);
+    border-color: rgba(255, 255, 255, 0.15);
+  }
+
+  .tape-case-card.active .spine-glow {
+    opacity: 1;
+    box-shadow: 0 0 10px currentColor;
+  }
+
+  .tape-case-card.active .tape-title {
+    color: var(--color-white);
+  }
+
+  .tape-case-card.active .tape-desc {
+    color: var(--color-white);
+    opacity: 0.8;
+  }
+
+  /* ====================================
+     RESPONSIVE MEDIA QUERIES (OVERWRITE)
+     ==================================== */
+
+  @media (max-width: 900px) {
+    .deck-main-grid {
+      grid-template-columns: 1fr;
+      gap: 36px;
+    }
+  }
+
+  @media (max-width: 768px) {
+    .tape-deck-section {
+      padding: 60px 0;
+    }
+    
+    .embedded-deck-panel {
+      padding: 20px !important;
+      display: flex;
+      flex-direction: column;
+    }
+    
+    .deck-header {
+      order: 0;
+    }
+    
+    .deck-main-grid {
+      display: contents;
+    }
+    
+    .deck-left {
+      order: 1;
+      width: 100%;
+    }
+    
+    .rack-section {
+      order: 2;
+      margin-top: 24px;
+      margin-bottom: 24px;
+    }
+    
+    .deck-divider {
+      order: 3;
+      margin: 24px 0;
+    }
+    
+    .deck-right {
+      order: 4;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+    }
+    
+    .telemetry-meters-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      order: 1;
+    }
+    
+    .status-panel-inner {
+      order: 1;
+    }
+    
+    .vu-meters-panel {
+      order: 2;
+      display: none;
+    }
+    
+    .deck-right.calibration-open .vu-meters-panel {
+      display: block;
+      animation: expand-calibration 0.3s ease-out forwards;
+    }
+    
+    .pitch-container {
+      order: 4;
+      display: none;
+      margin-bottom: 16px;
+    }
+    
+    .deck-right.calibration-open .pitch-container {
+      display: block;
+      animation: expand-calibration 0.3s ease-out forwards;
+    }
+    
+    .mechanical-keys {
+      order: 2;
+      margin-top: 16px;
+      margin-bottom: 20px;
+    }
+    
+    .calibration-toggle-btn {
+      order: 3;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      padding: 12px;
+      background: rgba(0, 0, 0, 0.4);
+      border: 1px dashed rgba(204, 0, 0, 0.4);
+      color: var(--horror-red);
+      font-family: var(--font-sans-space);
+      font-size: 10px;
+      font-weight: 500;
+      letter-spacing: 0.1em;
+      border-radius: 6px;
+      cursor: pointer;
+      margin-bottom: 20px;
+      transition: all 0.3s ease;
+      outline: none;
+    }
+    
+    .calibration-toggle-btn:hover, .calibration-toggle-btn:focus {
+      background: rgba(204, 0, 0, 0.1);
+      border-color: var(--horror-red);
+      color: var(--color-white);
+      box-shadow: 0 0 10px rgba(204, 0, 0, 0.2);
+    }
+  }
+  
+  @keyframes expand-calibration {
+    from {
+      opacity: 0;
+      transform: translateY(-8px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @media (max-width: 480px) {
+    .embedded-deck-panel {
+      padding: 10px !important;
+    }
+  }
+</style>

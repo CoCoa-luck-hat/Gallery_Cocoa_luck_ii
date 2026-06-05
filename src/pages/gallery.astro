@@ -1,0 +1,4334 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Footer from '../components/Footer.astro';
+
+// Photography telemetry data structure
+const photos = [
+  {
+    "id": "photo-1",
+    "title": "Solitary Horizon in the Mist",
+    "series": "Cinematic",
+    "exif": "F/2.8 · 1/125s · ISO 1600 · 85mm",
+    "category": "cinematic",
+    "src": "/images/Cinematic/651495969_18019297031648530_5482996086584754333_n.webp",
+    "label": "CAM-A-01 · FEED_1",
+    "stamp": "18 SEP 1996"
+  },
+  {
+    "id": "photo-2",
+    "title": "Watcher of the Empty Courtyard",
+    "series": "Cinematic",
+    "exif": "F/2.8 · 1/100s · ISO 400 · 24mm",
+    "category": "cinematic",
+    "src": "/images/Cinematic/652489872_18002761085723242_5269875586877713272_n.webp",
+    "label": "CAM-A-02 · FEED_2",
+    "stamp": "16 MAR 1991"
+  },
+  {
+    "id": "photo-3",
+    "title": "Silence of the Grassland",
+    "series": "Cinematic",
+    "exif": "F/2.0 · 1/125s · ISO 1600 · 50mm",
+    "category": "cinematic",
+    "src": "/images/Cinematic/652746493_18077500832530086_8586131922133319553_n.webp",
+    "label": "CAM-A-03 · FEED_3",
+    "stamp": "6 DEC 1991"
+  },
+  {
+    "id": "photo-4",
+    "title": "Facing the Hazy Sun",
+    "series": "Cinematic",
+    "exif": "F/2.0 · 1/125s · ISO 1600 · 28mm",
+    "category": "cinematic",
+    "src": "/images/Cinematic/652910498_18100940881929801_4331020017243144233_n.webp",
+    "label": "CAM-A-04 · FEED_4",
+    "stamp": "13 AUG 1996"
+  },
+  {
+    "id": "photo-5",
+    "title": "Misty Meadow at Dusk",
+    "series": "Cinematic",
+    "exif": "F/2.8 · 1/60s · ISO 1200 · 85mm",
+    "category": "cinematic",
+    "src": "/images/Cinematic/653915161_18057837896429904_4545671383533041014_n.webp",
+    "label": "CAM-A-05 · FEED_5",
+    "stamp": "6 APR 1996"
+  },
+  {
+    "id": "photo-6",
+    "title": "Misty Hills Beyond the Field",
+    "series": "Cinematic",
+    "exif": "F/2.8 · 1/100s · ISO 800 · 85mm",
+    "category": "cinematic",
+    "src": "/images/Cinematic/655225669_18082097876632110_6876090996353322914_n.webp",
+    "label": "CAM-A-06 · FEED_6",
+    "stamp": "9 SEP 1994"
+  },
+  {
+    "id": "photo-7",
+    "title": "The Overgrown Window",
+    "series": "Cinematic",
+    "exif": "F/1.4 · 1/100s · ISO 1600 · 24mm",
+    "category": "cinematic",
+    "src": "/images/Cinematic/655225994_18040320332778843_1975149750946789908_n.webp",
+    "label": "CAM-A-07 · FEED_7",
+    "stamp": "7 SEP 1996"
+  },
+  {
+    "id": "photo-8",
+    "title": "Solitary Prayer in the Mist",
+    "series": "Cinematic",
+    "exif": "F/1.8 · 1/125s · ISO 400 · 28mm",
+    "category": "cinematic",
+    "src": "/images/Cinematic/655586940_18094307120080922_8413771912588341660_n.webp",
+    "label": "CAM-A-08 · FEED_8",
+    "stamp": "10 FEB 1998"
+  },
+  {
+    "id": "photo-9",
+    "title": "Shadows of the Forgotten Room",
+    "series": "Cinematic",
+    "exif": "F/2.0 · 1/250s · ISO 400 · 28mm",
+    "category": "cinematic",
+    "src": "/images/Cinematic/656134500_18081466100357697_2234351729400222568_n.webp",
+    "label": "CAM-A-09 · FEED_9",
+    "stamp": "6 SEP 1998"
+  },
+  {
+    "id": "photo-10",
+    "title": "Staring into the Light",
+    "series": "Cinematic",
+    "exif": "F/2.0 · 1/30s · ISO 1200 · 28mm",
+    "category": "cinematic",
+    "src": "/images/Cinematic/656278636_18093207115866834_7171420635959001343_n.webp",
+    "label": "CAM-A-10 · FEED_10",
+    "stamp": "18 AUG 1994"
+  },
+  {
+    "id": "photo-11",
+    "title": "Silence of the Edge",
+    "series": "Cinematic",
+    "exif": "F/1.4 · 1/30s · ISO 800 · 24mm",
+    "category": "cinematic",
+    "src": "/images/Cinematic/663231480_18580398151000818_8246975049187847832_n.webp",
+    "label": "CAM-A-11 · FEED_11",
+    "stamp": "24 SEP 1990"
+  },
+  {
+    "id": "photo-12",
+    "title": "Shadow at the Field's Edge",
+    "series": "Cinematic",
+    "exif": "F/2.0 · 1/125s · ISO 3200 · 24mm",
+    "category": "cinematic",
+    "src": "/images/Cinematic/669702549_18412422388133215_2597977918592452622_n.webp",
+    "label": "CAM-A-12 · FEED_12",
+    "stamp": "19 DEC 1990"
+  },
+  {
+    "id": "photo-13",
+    "title": "The Tiled Crypt",
+    "series": "Liminal Space",
+    "exif": "F/1.8 · 1/250s · ISO 400 · 28mm",
+    "category": "liminal",
+    "src": "/images/Liminal Space/642939256_17981845262994835_1179218803786288171_n.webp",
+    "label": "CAM-B-13 · FEED_1",
+    "stamp": "20 APR 1990"
+  },
+  {
+    "id": "photo-14",
+    "title": "Echoing Hallway",
+    "series": "Liminal Space",
+    "exif": "F/1.4 · 1/60s · ISO 400 · 85mm",
+    "category": "liminal",
+    "src": "/images/Liminal Space/650190522_17966610585019405_6313637034563164665_n.webp",
+    "label": "CAM-B-14 · FEED_2",
+    "stamp": "12 FEB 1999"
+  },
+  {
+    "id": "photo-15",
+    "title": "Decaying Concrete Staircase",
+    "series": "Liminal Space",
+    "exif": "F/2.8 · 1/60s · ISO 1200 · 35mm",
+    "category": "liminal",
+    "src": "/images/Liminal Space/650912179_18015869951821204_8143827727675236967_n.webp",
+    "label": "CAM-B-15 · FEED_3",
+    "stamp": "26 APR 1991"
+  },
+  {
+    "id": "photo-16",
+    "title": "Corridor of the Unspoken",
+    "series": "Liminal Space",
+    "exif": "F/1.8 · 1/30s · ISO 400 · 85mm",
+    "category": "liminal",
+    "src": "/images/Liminal Space/651686843_17986331225792736_401244826625783470_n.webp",
+    "label": "CAM-B-16 · FEED_4",
+    "stamp": "22 MAY 1994"
+  },
+  {
+    "id": "photo-17",
+    "title": "Fluorescent Green Bath",
+    "series": "Liminal Space",
+    "exif": "F/4.0 · 1/100s · ISO 800 · 35mm",
+    "category": "liminal",
+    "src": "/images/Liminal Space/652079427_18062388509689621_2094871989936696276_n.webp",
+    "label": "CAM-B-17 · FEED_5",
+    "stamp": "25 MAY 1994"
+  },
+  {
+    "id": "photo-18",
+    "title": "Cluttered Archives",
+    "series": "Liminal Space",
+    "exif": "F/4.0 · 1/125s · ISO 800 · 35mm",
+    "category": "liminal",
+    "src": "/images/Liminal Space/653920795_18114484921660215_6442212690033695620_n.webp",
+    "label": "CAM-B-18 · FEED_6",
+    "stamp": "2 JAN 1996"
+  },
+  {
+    "id": "photo-19",
+    "title": "Glowing Portal",
+    "series": "Liminal Space",
+    "exif": "F/4.0 · 1/125s · ISO 800 · 24mm",
+    "category": "liminal",
+    "src": "/images/Liminal Space/654334396_18071643698217947_7986920222154062141_n.webp",
+    "label": "CAM-B-19 · FEED_7",
+    "stamp": "19 NOV 1999"
+  },
+  {
+    "id": "photo-20",
+    "title": "Overgrown Concrete Terrace",
+    "series": "Liminal Space",
+    "exif": "F/2.8 · 1/30s · ISO 400 · 28mm",
+    "category": "liminal",
+    "src": "/images/Liminal Space/654569405_18076046507431754_4259804944110326230_n.webp",
+    "label": "CAM-B-20 · FEED_8",
+    "stamp": "13 JUL 1991"
+  },
+  {
+    "id": "photo-21",
+    "title": "Sunlit Foliage in the Frame",
+    "series": "Liminal Space",
+    "exif": "F/2.8 · 1/60s · ISO 3200 · 24mm",
+    "category": "liminal",
+    "src": "/images/Liminal Space/655017287_18099854611750914_7504515894473753102_n.webp",
+    "label": "CAM-B-21 · FEED_9",
+    "stamp": "21 APR 1995"
+  },
+  {
+    "id": "photo-22",
+    "title": "Breezy Concrete Vault",
+    "series": "Liminal Space",
+    "exif": "F/4.0 · 1/30s · ISO 400 · 35mm",
+    "category": "liminal",
+    "src": "/images/Liminal Space/655527827_18096524665983801_2813249035025091489_n.webp",
+    "label": "CAM-B-22 · FEED_10",
+    "stamp": "12 SEP 1991"
+  },
+  {
+    "id": "photo-23",
+    "title": "Flooded Subterranean Hall",
+    "series": "Liminal Space",
+    "exif": "F/2.8 · 1/100s · ISO 1600 · 50mm",
+    "category": "liminal",
+    "src": "/images/Liminal Space/657284360_18201143206339837_7672885905076972441_n.webp",
+    "label": "CAM-B-23 · FEED_11",
+    "stamp": "10 MAR 1993"
+  },
+  {
+    "id": "photo-24",
+    "title": "Distant Windows in the Dark",
+    "series": "Liminal Space",
+    "exif": "F/4.0 · 1/60s · ISO 400 · 35mm",
+    "category": "liminal",
+    "src": "/images/Liminal Space/659635621_18577045735037699_7350647658904930197_n.webp",
+    "label": "CAM-B-24 · FEED_12",
+    "stamp": "6 FEB 1990"
+  },
+  {
+    "id": "photo-25",
+    "title": "Discarded French Label",
+    "series": "Liminal Space",
+    "exif": "F/2.0 · 1/100s · ISO 1600 · 85mm",
+    "category": "liminal",
+    "src": "/images/Liminal Space/661477073_18456157048110169_377177152778670174_n.webp",
+    "label": "CAM-B-25 · FEED_13",
+    "stamp": "4 MAY 1996"
+  },
+  {
+    "id": "photo-26",
+    "title": "Passage to the Light",
+    "series": "Liminal Space",
+    "exif": "F/2.8 · 1/60s · ISO 1200 · 24mm",
+    "category": "liminal",
+    "src": "/images/Liminal Space/662078491_18316823713252404_6627565008932388759_n.webp",
+    "label": "CAM-B-26 · FEED_14",
+    "stamp": "1 MAY 1995"
+  },
+  {
+    "id": "photo-27",
+    "title": "High Window at Twilight",
+    "series": "Liminal Space",
+    "exif": "F/1.8 · 1/60s · ISO 3200 · 85mm",
+    "category": "liminal",
+    "src": "/images/Liminal Space/669713178_18577063804028749_8512957430077945130_n.webp",
+    "label": "CAM-B-27 · FEED_15",
+    "stamp": "25 DEC 1990"
+  },
+  {
+    "id": "photo-28",
+    "title": "Ruin of the Ceiling Windows",
+    "series": "Liminal Space",
+    "exif": "F/2.8 · 1/250s · ISO 400 · 28mm",
+    "category": "liminal",
+    "src": "/images/Liminal Space/670129790_18107803327876501_8594920557019426143_n.webp",
+    "label": "CAM-B-28 · FEED_16",
+    "stamp": "26 JAN 1991"
+  },
+  {
+    "id": "photo-29",
+    "title": "Silent Lake Horizon",
+    "series": "Dreamcore",
+    "exif": "F/2.0 · 1/100s · ISO 1200 · 28mm",
+    "category": "dreamcore",
+    "src": "/images/Dreamcore/497168256_18056662892270406_6773976590800118214_n.jpg",
+    "label": "CAM-C-29 · FEED_1",
+    "stamp": "2 DEC 1991"
+  },
+  {
+    "id": "photo-30",
+    "title": "Lush Lakeside Meadows",
+    "series": "Dreamcore",
+    "exif": "F/1.8 · 1/60s · ISO 3200 · 50mm",
+    "category": "dreamcore",
+    "src": "/images/Dreamcore/497226026_18056662910270406_437988094642437374_n.jpg",
+    "label": "CAM-C-30 · FEED_2",
+    "stamp": "27 NOV 1994"
+  },
+  {
+    "id": "photo-31",
+    "title": "The Quiet Waterway",
+    "series": "Dreamcore",
+    "exif": "F/1.4 · 1/250s · ISO 1200 · 50mm",
+    "category": "dreamcore",
+    "src": "/images/Dreamcore/497268583_18056662919270406_3821002494239676038_n.jpg",
+    "label": "CAM-C-31 · FEED_3",
+    "stamp": "27 SEP 1990"
+  },
+  {
+    "id": "photo-32",
+    "title": "The Tanya Bungalow",
+    "series": "Dreamcore",
+    "exif": "F/2.8 · 1/60s · ISO 800 · 24mm",
+    "category": "dreamcore",
+    "src": "/images/Dreamcore/609412288_18080214098270406_3711381936236584669_n.jpg",
+    "label": "CAM-C-32 · FEED_4",
+    "stamp": "11 MAY 1994"
+  },
+  {
+    "id": "photo-33",
+    "title": "White Stucco Pathway",
+    "series": "Dreamcore",
+    "exif": "F/1.8 · 1/60s · ISO 3200 · 28mm",
+    "category": "dreamcore",
+    "src": "/images/Dreamcore/610210337_18080214089270406_6293795336507207803_n.jpg",
+    "label": "CAM-C-33 · FEED_5",
+    "stamp": "18 JUN 1995"
+  },
+  {
+    "id": "photo-34",
+    "title": "Numbered Settlement",
+    "series": "Dreamcore",
+    "exif": "F/1.4 · 1/125s · ISO 400 · 28mm",
+    "category": "dreamcore",
+    "src": "/images/Dreamcore/610531235_18080214080270406_180520297258563321_n.jpg",
+    "label": "CAM-C-34 · FEED_6",
+    "stamp": "26 AUG 1996"
+  },
+  {
+    "id": "photo-35",
+    "title": "Staircase to the Light",
+    "series": "Dreamcore",
+    "exif": "F/4.0 · 1/100s · ISO 400 · 35mm",
+    "category": "dreamcore",
+    "src": "/images/Dreamcore/653980387_18105868711883189_6840160237891704016_n.webp",
+    "label": "CAM-C-35 · FEED_7",
+    "stamp": "13 NOV 1990"
+  },
+  {
+    "id": "photo-36",
+    "title": "Greenhouse Windows",
+    "series": "Dreamcore",
+    "exif": "F/4.0 · 1/60s · ISO 800 · 35mm",
+    "category": "dreamcore",
+    "src": "/images/Dreamcore/655189256_18096691816818808_3965085953808385809_n.webp",
+    "label": "CAM-C-36 · FEED_8",
+    "stamp": "8 OCT 1994"
+  },
+  {
+    "id": "photo-37",
+    "title": "Narrow Passage to Dawn",
+    "series": "Dreamcore",
+    "exif": "F/2.8 · 1/250s · ISO 400 · 35mm",
+    "category": "dreamcore",
+    "src": "/images/Dreamcore/655817546_18154753825451614_1972966834342740121_n.webp",
+    "label": "CAM-C-37 · FEED_9",
+    "stamp": "7 MAY 1998"
+  },
+  {
+    "id": "photo-38",
+    "title": "Abandoned Concrete Hall",
+    "series": "Dreamcore",
+    "exif": "F/2.8 · 1/250s · ISO 400 · 24mm",
+    "category": "dreamcore",
+    "src": "/images/Dreamcore/655877973_18129970039544405_8883026316045625069_n.webp",
+    "label": "CAM-C-38 · FEED_10",
+    "stamp": "17 MAY 1994"
+  },
+  {
+    "id": "photo-39",
+    "title": "The Field Dolphin Anomaly",
+    "series": "Dreamcore",
+    "exif": "F/4.0 · 1/125s · ISO 1600 · 85mm",
+    "category": "dreamcore",
+    "src": "/images/Dreamcore/After.jpg",
+    "label": "CAM-C-39 · FEED_11",
+    "stamp": "5 AUG 1993"
+  },
+  {
+    "id": "photo-40",
+    "title": "Spectral Silhouette",
+    "series": "Conceptual Horror",
+    "exif": "F/1.8 · 1/100s · ISO 3200 · 28mm",
+    "category": "horror",
+    "src": "/images/Conceptual Horror/461109996_18034151582270406_2685368236508006154_n.jpg",
+    "label": "CAM-D-40 · FEED_1",
+    "stamp": "8 DEC 1996"
+  },
+  {
+    "id": "photo-41",
+    "title": "Bowed Head in Shadow",
+    "series": "Conceptual Horror",
+    "exif": "F/2.8 · 1/60s · ISO 400 · 35mm",
+    "category": "horror",
+    "src": "/images/Conceptual Horror/461117428_18034151594270406_6151652483316992528_n.jpg",
+    "label": "CAM-D-41 · FEED_2",
+    "stamp": "17 FEB 1990"
+  },
+  {
+    "id": "photo-42",
+    "title": "Tiled Confinement",
+    "series": "Conceptual Horror",
+    "exif": "F/2.0 · 1/125s · ISO 1600 · 35mm",
+    "category": "horror",
+    "src": "/images/Conceptual Horror/461765118_18034151603270406_2647135510567360971_n.jpg",
+    "label": "CAM-D-42 · FEED_3",
+    "stamp": "7 SEP 1990"
+  },
+  {
+    "id": "photo-43",
+    "title": "Cold Tile Rest",
+    "series": "Conceptual Horror",
+    "exif": "F/1.8 · 1/60s · ISO 400 · 50mm",
+    "category": "horror",
+    "src": "/images/Conceptual Horror/461779809_18034151564270406_1145675486458900928_n.jpg",
+    "label": "CAM-D-43 · FEED_4",
+    "stamp": "14 JUL 1993"
+  },
+  {
+    "id": "photo-44",
+    "title": "Turning Away in Dark",
+    "series": "Conceptual Horror",
+    "exif": "F/2.0 · 1/125s · ISO 400 · 50mm",
+    "category": "horror",
+    "src": "/images/Conceptual Horror/461793545_18034151561270406_5936803662926283258_n.jpg",
+    "label": "CAM-D-44 · FEED_5",
+    "stamp": "3 JUL 1992"
+  },
+  {
+    "id": "photo-45",
+    "title": "Staircase Despair",
+    "series": "Conceptual Horror",
+    "exif": "F/4.0 · 1/250s · ISO 1200 · 50mm",
+    "category": "horror",
+    "src": "/images/Conceptual Horror/461796435_18034151558270406_3960006625113626825_n.jpg",
+    "label": "CAM-D-45 · FEED_6",
+    "stamp": "4 JUN 1999"
+  },
+  {
+    "id": "photo-46",
+    "title": "Steps of Whispers",
+    "series": "Conceptual Horror",
+    "exif": "F/1.8 · 1/250s · ISO 1600 · 24mm",
+    "category": "horror",
+    "src": "/images/Conceptual Horror/461862310_18034151573270406_6400243266874773969_n.jpg",
+    "label": "CAM-D-46 · FEED_7",
+    "stamp": "8 NOV 1992"
+  },
+  {
+    "id": "photo-47",
+    "title": "Distant Silhouette in the Window",
+    "series": "Conceptual Horror",
+    "exif": "F/2.8 · 1/60s · ISO 400 · 24mm",
+    "category": "horror",
+    "src": "/images/Conceptual Horror/468660472_18040909568270406_1176762062639299579_n.jpg",
+    "label": "CAM-D-47 · FEED_8",
+    "stamp": "5 NOV 1994"
+  },
+  {
+    "id": "photo-48",
+    "title": "Apparition in the Doorway",
+    "series": "Conceptual Horror",
+    "exif": "F/1.8 · 1/125s · ISO 3200 · 85mm",
+    "category": "horror",
+    "src": "/images/Conceptual Horror/468666528_18040909535270406_5356455855055457268_n.jpg",
+    "label": "CAM-D-48 · FEED_9",
+    "stamp": "3 JUL 1998"
+  },
+  {
+    "id": "photo-49",
+    "title": "Gridded Window Silhouette",
+    "series": "Conceptual Horror",
+    "exif": "F/1.8 · 1/100s · ISO 1600 · 24mm",
+    "category": "horror",
+    "src": "/images/Conceptual Horror/468746196_18040909475270406_290112403549476635_n.jpg",
+    "label": "CAM-D-49 · FEED_10",
+    "stamp": "26 OCT 1992"
+  },
+  {
+    "id": "photo-50",
+    "title": "Abandoned Concrete Basin",
+    "series": "Conceptual Horror",
+    "exif": "F/2.8 · 1/30s · ISO 1600 · 24mm",
+    "category": "horror",
+    "src": "/images/Conceptual Horror/517914890_18062503655270406_6486315877194775653_n.jpg",
+    "label": "CAM-D-50 · FEED_11",
+    "stamp": "28 JUL 1994"
+  },
+  {
+    "id": "photo-51",
+    "title": "Industrial Ruin",
+    "series": "Conceptual Horror",
+    "exif": "F/2.8 · 1/250s · ISO 1600 · 85mm",
+    "category": "horror",
+    "src": "/images/Conceptual Horror/517931809_18062503646270406_8629288117518077062_n.jpg",
+    "label": "CAM-D-51 · FEED_12",
+    "stamp": "15 JUN 1994"
+  },
+  {
+    "id": "photo-52",
+    "title": "The Intruder at the Door",
+    "series": "Conceptual Horror",
+    "exif": "F/1.4 · 1/125s · ISO 3200 · 28mm",
+    "category": "horror",
+    "src": "/images/Conceptual Horror/624832982_18038739890724138_6972528261551671263_n.webp",
+    "label": "CAM-D-52 · FEED_13",
+    "stamp": "5 JAN 1991"
+  },
+  {
+    "id": "photo-53",
+    "title": "Misty Pier in the Wild",
+    "series": "Conceptual Horror",
+    "exif": "F/4.0 · 1/30s · ISO 3200 · 35mm",
+    "category": "horror",
+    "src": "/images/Conceptual Horror/626727925_18311929783251449_7277062589499593991_n.webp",
+    "label": "CAM-D-53 · FEED_14",
+    "stamp": "26 FEB 1995"
+  },
+  {
+    "id": "photo-54",
+    "title": "The Violet Staircase",
+    "series": "Conceptual Horror",
+    "exif": "F/1.4 · 1/250s · ISO 800 · 35mm",
+    "category": "horror",
+    "src": "/images/Conceptual Horror/649559910_17970410160040540_6449330885513946027_n.webp",
+    "label": "CAM-D-54 · FEED_15",
+    "stamp": "27 NOV 1995"
+  },
+  {
+    "id": "photo-55",
+    "title": "Entity in the Shadows",
+    "series": "Conceptual Horror",
+    "exif": "F/2.8 · 1/100s · ISO 3200 · 85mm",
+    "category": "horror",
+    "src": "/images/Conceptual Horror/652615403_18125415130507786_9133333015809029008_n.webp",
+    "label": "CAM-D-55 · FEED_16",
+    "stamp": "24 JAN 1990"
+  },
+  {
+    "id": "photo-56",
+    "title": "Cold Room Window",
+    "series": "Conceptual Horror",
+    "exif": "F/2.0 · 1/60s · ISO 1600 · 50mm",
+    "category": "horror",
+    "src": "/images/Conceptual Horror/653740744_18092677022160413_6872124324957179350_n.webp",
+    "label": "CAM-D-56 · FEED_17",
+    "stamp": "3 FEB 1996"
+  },
+  {
+    "id": "photo-57",
+    "title": "Rainy Night Specter",
+    "series": "Conceptual Horror",
+    "exif": "F/1.8 · 1/100s · ISO 1200 · 28mm",
+    "category": "horror",
+    "src": "/images/Conceptual Horror/653905124_18002666636897394_2387566325618479337_n.webp",
+    "label": "CAM-D-57 · FEED_18",
+    "stamp": "4 AUG 1991"
+  },
+  {
+    "id": "photo-58",
+    "title": "Under the Spotlight",
+    "series": "Conceptual Horror",
+    "exif": "F/2.8 · 1/250s · ISO 800 · 35mm",
+    "category": "horror",
+    "src": "/images/Conceptual Horror/654008218_18093380468042656_6100716493894091163_n.webp",
+    "label": "CAM-D-58 · FEED_19",
+    "stamp": "25 NOV 1991"
+  },
+  {
+    "id": "photo-59",
+    "title": "Shadow Against Concrete",
+    "series": "Conceptual Horror",
+    "exif": "F/4.0 · 1/125s · ISO 1600 · 28mm",
+    "category": "horror",
+    "src": "/images/Conceptual Horror/654415994_18136142551519407_1104283895527539802_n.webp",
+    "label": "CAM-D-59 · FEED_20",
+    "stamp": "13 DEC 1997"
+  },
+  {
+    "id": "photo-60",
+    "title": "Distress in the Window",
+    "series": "Conceptual Horror",
+    "exif": "F/2.8 · 1/30s · ISO 400 · 35mm",
+    "category": "horror",
+    "src": "/images/Conceptual Horror/654564807_18064852184333362_5697402157255124267_n.webp",
+    "label": "CAM-D-60 · FEED_21",
+    "stamp": "25 JUL 1990"
+  },
+  {
+    "id": "photo-61",
+    "title": "Claw in the Undergrowth",
+    "series": "Conceptual Horror",
+    "exif": "F/2.0 · 1/125s · ISO 3200 · 24mm",
+    "category": "horror",
+    "src": "/images/Conceptual Horror/654771366_18093626447096537_1817801643948690968_n.webp",
+    "label": "CAM-D-61 · FEED_22",
+    "stamp": "18 SEP 1999"
+  },
+  {
+    "id": "photo-62",
+    "title": "The Silent Forest Sentinel",
+    "series": "Conceptual Horror",
+    "exif": "F/1.8 · 1/30s · ISO 3200 · 28mm",
+    "category": "horror",
+    "src": "/images/Conceptual Horror/654978184_18094871975087468_17122352218678234_n.webp",
+    "label": "CAM-D-62 · FEED_23",
+    "stamp": "5 JAN 1990"
+  },
+  {
+    "id": "photo-63",
+    "title": "Drowning in Greenery",
+    "series": "Conceptual Horror",
+    "exif": "F/2.0 · 1/250s · ISO 800 · 35mm",
+    "category": "horror",
+    "src": "/images/Conceptual Horror/655431297_18092042605885748_3649074544254957986_n.webp",
+    "label": "CAM-D-63 · FEED_24",
+    "stamp": "22 APR 1996"
+  },
+  {
+    "id": "photo-64",
+    "title": "Lost in the Forest",
+    "series": "Conceptual Horror",
+    "exif": "F/2.0 · 1/60s · ISO 400 · 24mm",
+    "category": "horror",
+    "src": "/images/Conceptual Horror/655568323_18120787615621545_8085724595860294177_n.webp",
+    "label": "CAM-D-64 · FEED_25",
+    "stamp": "10 NOV 1999"
+  },
+  {
+    "id": "photo-65",
+    "title": "Dread in the Deep Woods",
+    "series": "Conceptual Horror",
+    "exif": "F/2.0 · 1/100s · ISO 3200 · 50mm",
+    "category": "horror",
+    "src": "/images/Conceptual Horror/656297339_18132863413549110_8504964881834642392_n.webp",
+    "label": "CAM-D-65 · FEED_26",
+    "stamp": "17 JUL 1992"
+  },
+  {
+    "id": "photo-66",
+    "title": "The Dark Apparition",
+    "series": "Conceptual Horror",
+    "exif": "F/4.0 · 1/100s · ISO 1200 · 35mm",
+    "category": "horror",
+    "src": "/images/Conceptual Horror/656883246_18099079060781550_8180843260262755892_n.webp",
+    "label": "CAM-D-66 · FEED_27",
+    "stamp": "10 SEP 1999"
+  },
+  {
+    "id": "photo-67",
+    "title": "Lurking in the Abyss",
+    "series": "Conceptual Horror",
+    "exif": "F/1.4 · 1/100s · ISO 3200 · 24mm",
+    "category": "horror",
+    "src": "/images/Conceptual Horror/658326588_18321603610249632_4431714104113488066_n.webp",
+    "label": "CAM-D-67 · FEED_28",
+    "stamp": "21 OCT 1994"
+  },
+  {
+    "id": "photo-68",
+    "title": "Lost Traveler",
+    "series": "Conceptual Horror",
+    "exif": "F/4.0 · 1/30s · ISO 800 · 85mm",
+    "category": "horror",
+    "src": "/images/Conceptual Horror/659029239_18352823695230990_1006526116677549960_n.webp",
+    "label": "CAM-D-68 · FEED_29",
+    "stamp": "18 DEC 1998"
+  },
+  {
+    "id": "photo-69",
+    "title": "Shadow in the Foliage",
+    "series": "Conceptual Horror",
+    "exif": "F/4.0 · 1/125s · ISO 3200 · 85mm",
+    "category": "horror",
+    "src": "/images/Conceptual Horror/660463778_18579861652039402_4627624249420826529_n.webp",
+    "label": "CAM-D-69 · FEED_30",
+    "stamp": "7 MAR 1993"
+  },
+  {
+    "id": "photo-70",
+    "title": "The Gatekeeper's Lantern",
+    "series": "Conceptual Horror",
+    "exif": "F/1.4 · 1/100s · ISO 800 · 50mm",
+    "category": "horror",
+    "src": "/images/Conceptual Horror/After.jpg",
+    "label": "CAM-D-70 · FEED_31",
+    "stamp": "25 JUL 1992"
+  },
+  {
+    "id": "photo-71",
+    "title": "Winding Road Apparition",
+    "series": "Conceptual Horror",
+    "exif": "F/1.4 · 1/125s · ISO 3200 · 35mm",
+    "category": "horror",
+    "src": "/images/Conceptual Horror/After.webp",
+    "label": "CAM-D-71 · FEED_32",
+    "stamp": "13 APR 1991"
+  }
+];
+
+const allCount = photos.length;
+const cinematicCount = photos.filter(p => p.category === 'cinematic').length;
+const liminalCount = photos.filter(p => p.category === 'liminal').length;
+const dreamcoreCount = photos.filter(p => p.category === 'dreamcore').length;
+const horrorCount = photos.filter(p => p.category === 'horror').length;
+---
+
+<Layout title="CCTV Workstation | Cocoa Portfolio" description="ห้องควบคุมโทรมาตรความมั่นคงความปลอดภัยระดับสูงของ Cocoa Photography Portfolio คลังภาพสไตล์อนาล็อกสีเดียว">
+  <script id="photos-data" type="application/json" is:inline set:html={JSON.stringify(photos)}></script>
+  <section class="cctv-studio power-active">
+    
+    <!-- Stark monochrome low-opacity forensic Stamps in background -->
+    <div class="darkroom-bg-stamps" aria-hidden="true">
+      <div class="bg-stamp stamp-1">RESTRICTED FEED</div>
+      <div class="bg-stamp stamp-2">SUBJECT COCOA</div>
+      <div class="bg-stamp stamp-3">VCR VHS CONTROL</div>
+      <div class="bg-stamp stamp-4">CLASSIFIED TAPE</div>
+    </div>
+
+    <!-- The Integrated CCTV Workstation Console Chassis -->
+    <div class="cctv-workstation double-bezel-outer">
+      <div class="cctv-inner-grid double-bezel-inner">
+        
+        <!-- Top Section: Monitors Panel -->
+        <div class="monitors-deck">
+          
+          <!-- Large Primary Monitor (MON-00) -->
+          <div class="primary-terminal-outer border-double">
+            <div class="terminal-header">
+              <span class="terminal-title">PRIMARY FEED · CRT MON-00</span>
+              <span class="active-tag" id="activeFeedLabel">CAM-01 · VOID CORRIDOR</span>
+            </div>
+            
+            <div class="crt-cabinet-chassis-row">
+              <!-- CURVED CRT SCREEN -->
+              <div class="crt-screen-container">
+                <div class="crt-glass-tube">
+                  <div class="crt-glare"></div>
+                  <div class="crt-scanlines"></div>
+                  <div class="crt-phosphor-dust" id="phosphorDust"></div>
+                </div>
+
+                <!-- Static overlay screen on channel tunes -->
+                <div class="crt-static-overlay" id="crtStatic"></div>
+
+                <!-- CRT Cathode power collapse -->
+                <div class="crt-power-off-dot" id="crtShutdownLine"></div>
+
+                <!-- Loaded active camera image layers (RGB split) -->
+                <div class="crt-screen-content" id="screenContent">
+                  <img src={photos[0].src} class="crt-image rgb-r" id="crtImgR" loading="eager" />
+                  <img src={photos[0].src} class="crt-image rgb-g" id="crtImgG" loading="eager" />
+                  <img src={photos[0].src} class="crt-image rgb-b" id="crtImgB" loading="eager" />
+                  <div class="crt-vignette"></div>
+                </div>
+
+                <!-- CCTV telemetry OSD Overlay HUD -->
+                <div class="cctv-hud-overlay" id="cctvHud">
+                  <div class="hud-corners">
+                    <span class="corner tl"></span>
+                    <span class="corner tr"></span>
+                    <span class="corner bl"></span>
+                    <span class="corner br"></span>
+                  </div>
+                  
+                  <div class="cctv-item top-left">CCTV FEED 00 · MULTI-SCAN</div>
+                  <div class="cctv-item top-right" id="recIndicator"><span class="rec-dot">●</span> REC</div>
+                  <div class="cctv-item bottom-left" id="cctvTimestamp">PLAY 0:00:00:00</div>
+                  <div class="cctv-item bottom-right" id="cctvExif">RAW 16b · F/2.8</div>
+                </div>
+
+                <!-- Interactive CRT System Manual / Training Tape Interface -->
+                <div class="crt-tutorial-content" id="crtTutorial" style="display: none;">
+                  <div class="tutorial-inner">
+                    <div class="tutorial-header-bar">
+                      <span class="tutorial-pulse-dot">●</span>
+                      <span class="tutorial-title-text" id="tutTitle">SYSTEM DIAGNOSTICS</span>
+                    </div>
+                    <div class="tutorial-body-text" id="tutText"></div>
+                    <div class="tutorial-nav-controls">
+                      <button class="tut-nav-btn" id="tutPrevBtn" type="button" data-cursor-text="BACK">&lt; ย้อนกลับ</button>
+                      <div class="tut-step-dots" id="tutDots"></div>
+                      <button class="tut-nav-btn" id="tutNextBtn" type="button" data-cursor-text="NEXT">ถัดไป &gt;</button>
+                    </div>
+                  </div>
+                  <!-- CRT Ejected No Tape Warning Screen -->
+                <div class="crt-no-tape-prompt" id="crtNoTapePrompt" style="display: none;">
+                  <div class="no-tape-inner">
+                    <span class="warning-icon">▲</span>
+                    <h3 class="warning-title monospace">CAUTION: NO TAPE LOADED</h3>
+                    <p class="warning-subtitle monospace">PLEASE INSERT CASSETTE TAPE</p>
+                  </div>
+                </div>
+              </div>
+              </div>
+            </div>
+
+            <!-- Built-in Telemetry readout row -->
+            <div class="embedded-telemetry-row">
+              <div class="telemetry-readout-item">
+                <span class="tel-tag">SERIES:</span>
+                <span class="tel-val monospace" id="hudSeries">---</span>
+              </div>
+              <div class="telemetry-readout-item">
+                <span class="tel-tag">TITLE:</span>
+                <span class="tel-val monospace italic" id="hudTitle">---</span>
+              </div>
+              <div class="telemetry-readout-item">
+                <span class="tel-tag">LOCATION:</span>
+                <span class="tel-val monospace" id="hudLocation">---</span>
+              </div>
+              <div class="telemetry-readout-item">
+                <span class="tel-tag">TELEMETRY:</span>
+                <span class="tel-val monospace" id="hudExif">---</span>
+              </div>
+
+            </div>
+          </div>
+
+          <!-- Right Column: Horizontal Remote at Top + Auxiliary Screens at Bottom -->
+          <div class="aux-monitors-deck">
+            
+            <!-- Horizontal Remote Control panel -->
+            <div class="horizontal-remote-bar border-double">
+              <div class="remote-row-top">
+                <div class="remote-brand-wrap">
+                  <span class="remote-brand">COCOA REMOTE</span>
+                  <div class="remote-status-led" id="remoteLed"></div>
+                </div>
+
+                <!-- Lamp temp bar indicator -->
+                <div class="remote-dial-wrap">
+                  <span class="dial-label">LAMP TEMP</span>
+                  <div class="remote-bar-glow">
+                    <div class="bar-fill" id="lampGlowBar"></div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Horizontal button row -->
+              <div class="remote-btn-row">
+                <button class="remote-btn btn-power" id="btnPower" title="Toggle System Power" data-cursor-text="SWITCH">
+                  <span class="btn-icon">⏽</span>
+                  <span class="btn-label">POWER</span>
+                </button>
+                <button class="remote-btn" id="btnPrev" title="Previous Channel" data-cursor-text="CH- ">
+                  <span class="btn-icon">◀</span>
+                  <span class="btn-label">CH -</span>
+                </button>
+                <button class="remote-btn" id="btnNext" title="Next Channel" data-cursor-text="CH+ ">
+                  <span class="btn-icon">▶</span>
+                  <span class="btn-label">CH +</span>
+                </button>
+                <button class="remote-btn btn-auto" id="btnAuto" title="Auto Scan Carousel" data-cursor-text="AUTO">
+                  <span class="btn-icon">⟳</span>
+                  <span class="btn-label">AUTO</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Aux monitors grid -->
+            <div class="aux-monitors-grid-container" id="auxGridContainer">
+              <div class="aux-deck-header-interactive" id="auxToggleHeader">
+                <span class="deck-header-label">AUXILIARY SECURITY FEEDS</span>
+                <div class="aux-paging-bar" id="auxPagingBar">
+                  <button class="aux-page-btn" id="auxPagePrev" title="Previous Feeds Page" data-cursor-text="PAGE- " type="button">◀</button>
+                  <span class="aux-page-num" id="auxPageNum">1/3</span>
+                  <button class="aux-page-btn" id="auxPageNext" title="Next Feeds Page" data-cursor-text="PAGE+" type="button">▶</button>
+                </div>
+                <button class="aux-drawer-toggle-btn" id="btnToggleAux" type="button" aria-label="Toggle Auxiliary Feeds" data-cursor-text="TOGGLE">
+                  <span class="toggle-icon">[+] SHOW</span>
+                </button>
+              </div>
+              
+              <div class="aux-grid-collapsible" id="auxGridCollapsible">
+                <div class="aux-grid">
+                  
+                  <!-- Screen 1 (MON-01) -->
+                  <div class="aux-terminal border-double" id="auxTerm1" data-aux-index="0" data-cursor-text="TUNE MON-01">
+                    <div class="aux-screen-header">
+                      <span>CRT MON-01</span>
+                      <span class="aux-on-air-tag" id="auxAir1">ON AIR</span>
+                    </div>
+                    <div class="aux-screen-viewport">
+                      <div class="crt-glass-tube">
+                        <div class="crt-scanlines"></div>
+                      </div>
+                      <div class="aux-static-overlay"></div>
+                      <img src={photos[1].src} class="aux-thumb-img" id="auxImg1" loading="lazy" />
+                      <span class="aux-feed-label" id="auxLabel1">CAM-02</span>
+                    </div>
+                  </div>
+
+                  <!-- Screen 2 (MON-02) -->
+                  <div class="aux-terminal border-double" id="auxTerm2" data-aux-index="1" data-cursor-text="TUNE MON-02">
+                    <div class="aux-screen-header">
+                      <span>CRT MON-02</span>
+                      <span class="aux-on-air-tag" id="auxAir2">STANDBY</span>
+                    </div>
+                    <div class="aux-screen-viewport">
+                      <div class="crt-glass-tube">
+                        <div class="crt-scanlines"></div>
+                      </div>
+                      <div class="aux-static-overlay"></div>
+                      <img src={photos[2].src} class="aux-thumb-img" id="auxImg2" loading="lazy" />
+                      <span class="aux-feed-label" id="auxLabel2">CAM-03</span>
+                    </div>
+                  </div>
+
+                  <!-- Screen 3 (MON-03) -->
+                  <div class="aux-terminal border-double" id="auxTerm3" data-aux-index="2" data-cursor-text="TUNE MON-03">
+                    <div class="aux-screen-header">
+                      <span>CRT MON-03</span>
+                      <span class="aux-on-air-tag" id="auxAir3">STANDBY</span>
+                    </div>
+                    <div class="aux-screen-viewport">
+                      <div class="crt-glass-tube">
+                        <div class="crt-scanlines"></div>
+                      </div>
+                      <div class="aux-static-overlay"></div>
+                      <img src={photos[3].src} class="aux-thumb-img" id="auxImg3" loading="lazy" />
+                      <span class="aux-feed-label" id="auxLabel3">CAM-04</span>
+                    </div>
+                  </div>
+
+                  <!-- Screen 4 (MON-04) -->
+                  <div class="aux-terminal border-double" id="auxTerm4" data-aux-index="3" data-cursor-text="TUNE MON-04">
+                    <div class="aux-screen-header">
+                      <span>CRT MON-04</span>
+                      <span class="aux-on-air-tag" id="auxAir4">STANDBY</span>
+                    </div>
+                    <div class="aux-screen-viewport">
+                      <div class="crt-glass-tube">
+                        <div class="crt-scanlines"></div>
+                      </div>
+                      <div class="aux-static-overlay"></div>
+                      <img src={photos[4].src} class="aux-thumb-img" id="auxImg4" loading="lazy" />
+                      <span class="aux-feed-label" id="auxLabel4">CAM-05</span>
+                    </div>
+                  </div>
+
+                  <!-- Screen 5 (MON-05) -->
+                  <div class="aux-terminal border-double" id="auxTerm5" data-aux-index="4" data-cursor-text="TUNE MON-05">
+                    <div class="aux-screen-header">
+                      <span>CRT MON-05</span>
+                      <span class="aux-on-air-tag" id="auxAir5">STANDBY</span>
+                    </div>
+                    <div class="aux-screen-viewport">
+                      <div class="crt-glass-tube">
+                        <div class="crt-scanlines"></div>
+                      </div>
+                      <div class="aux-static-overlay"></div>
+                      <img src={photos[5].src} class="aux-thumb-img" id="auxImg5" loading="lazy" />
+                      <span class="aux-feed-label" id="auxLabel5">CAM-06</span>
+                    </div>
+                  </div>
+
+                  <!-- Screen 6 (MON-06) -->
+                  <div class="aux-terminal border-double" id="auxTerm6" data-aux-index="5" data-cursor-text="TUNE MON-06">
+                    <div class="aux-screen-header">
+                      <span>CRT MON-06</span>
+                      <span class="aux-on-air-tag" id="auxAir6">STANDBY</span>
+                    </div>
+                    <div class="aux-screen-viewport">
+                      <div class="crt-glass-tube">
+                        <div class="crt-scanlines"></div>
+                      </div>
+                      <div class="aux-static-overlay"></div>
+                      <img src={photos[6].src} class="aux-thumb-img" id="auxImg6" loading="lazy" />
+                      <span class="aux-feed-label" id="auxLabel6">CAM-07</span>
+                    </div>
+                  </div>
+
+                </div>
+              </div>
+            </div>
+
+          </div>
+
+        </div>
+
+        <!-- Middle Section: Interactive VCR Deck chassis and Cassette rack drawer -->
+        <div class="vcr-chassis-deck">
+          <div class="vcr-machine border-double">
+            <div class="vcr-logo">VHS / HIGH FIDELITY VCR DECK</div>
+            
+            <div class="vcr-controls-wrap">
+              <!-- Tape Load Slot -->
+              <div class="vcr-tape-slot-outer">
+                <div class="vcr-slot-hinge" id="vcrSlot">
+                  <div class="vcr-slot-door-text" id="vcrDoorText">INSERT CASSETTE TAPE</div>
+                  <div class="vcr-active-tape-glow" id="vcrTapeGlow"></div>
+                </div>
+              </div>
+
+              <!-- VCR Display panel -->
+              <div class="vcr-led-display">
+                <span class="vcr-display-header">VCR STATS</span>
+                <span class="vcr-display-main monospace" id="vcrDisplay">NO TAPE</span>
+                <span class="vcr-display-small monospace" id="vcrTapeTime">0:00</span>
+              </div>
+
+              <!-- VCR mechanical push buttons -->
+              <div class="vcr-mech-buttons">
+                <button class="vcr-btn" id="vcrEject" title="Eject VHS Cassette" data-cursor-text="EJECT">⏏ EJECT</button>
+                <button class="vcr-btn active" id="vcrPlay" title="VCR Play Feed" data-cursor-text="PLAY">▶ PLAY</button>
+                <button class="vcr-btn" id="vcrFF" title="Fast Forward Tape" data-cursor-text="F-FWD">▶▶ FFWD</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- VHS Cassettes Rack Shelf (Category Switcher) -->
+          <div class="vhs-shelf-container">
+            <div class="vhs-shelf-header">
+              <span>VHS ARCHIVE MATRIX (SELECT CATEGORY TAPE)</span>
+              <span class="shelf-indicator" id="shelfIndicator">TAPES AVAILABLE: 6</span>
+            </div>
+            
+            <div class="vhs-tapes-rack" id="tapesRack">
+              <!-- Tape 0 (Tutorial / System Diagnostics) -->
+              <div class="vhs-tape-card border-double special-tutorial-tape" data-category="tutorial" data-cursor-text="LOAD TRAINING" id="tapeTutorial">
+                <div class="vhs-spine tutorial-spine">
+                  <span class="vhs-handwritten">#TRAINING-DIAG</span>
+                  <span class="vhs-code">T-120 // 00</span>
+                </div>
+                <div class="vhs-body">
+                  <div class="tape-window"></div>
+                </div>
+              </div>
+
+              <!-- Tape 1 (ALL) -->
+              <div class="vhs-tape-card border-double" data-category="all" data-cursor-text="LOAD TAPE" id="tapeAll">
+                <div class="vhs-spine">
+                  <span class="vhs-handwritten">#ALL-FEEDS ({allCount})</span>
+                  <span class="vhs-code">T-120 // 01</span>
+                </div>
+                <div class="vhs-body">
+                  <div class="tape-window"></div>
+                </div>
+              </div>
+
+              <!-- Tape 2 (Cinematic) -->
+              <div class="vhs-tape-card border-double" data-category="cinematic" data-cursor-text="LOAD TAPE" id="tapeCinematic">
+                <div class="vhs-spine">
+                  <span class="vhs-handwritten">#CINEMATIC ({cinematicCount})</span>
+                  <span class="vhs-code">T-120 // 02</span>
+                </div>
+                <div class="vhs-body">
+                  <div class="tape-window"></div>
+                </div>
+              </div>
+
+              <!-- Tape 3 (Liminal) -->
+              <div class="vhs-tape-card border-double" data-category="liminal" data-cursor-text="LOAD TAPE" id="tapeLiminal">
+                <div class="vhs-spine">
+                  <span class="vhs-handwritten">#LIMINAL-SP ({liminalCount})</span>
+                  <span class="vhs-code">T-120 // 03</span>
+                </div>
+                <div class="vhs-body">
+                  <div class="tape-window"></div>
+                </div>
+              </div>
+
+              <!-- Tape 4 (Dreamcore) -->
+              <div class="vhs-tape-card border-double" data-category="dreamcore" data-cursor-text="LOAD TAPE" id="tapeDreamcore">
+                <div class="vhs-spine">
+                  <span class="vhs-handwritten">#DREAMCORE ({dreamcoreCount})</span>
+                  <span class="vhs-code">T-120 // 04</span>
+                </div>
+                <div class="vhs-body">
+                  <div class="tape-window"></div>
+                </div>
+              </div>
+
+              <!-- Tape 5 (Horror) -->
+              <div class="vhs-tape-card border-double" data-category="horror" data-cursor-text="LOAD TAPE" id="tapeHorror">
+                <div class="vhs-spine">
+                  <span class="vhs-handwritten">#CONCEPT-HR ({horrorCount})</span>
+                  <span class="vhs-code">T-120 // 05</span>
+                </div>
+                <div class="vhs-body">
+                  <div class="tape-window"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+
+
+      </div>
+    </div>
+
+  </section>
+
+  <!-- Fullscreen Modal Zoom Lightbox -->
+  <div class="lightbox-modal" id="lightboxModal" aria-hidden="true">
+    <div class="lightbox-overlay" id="lightboxOverlay"></div>
+    <button class="lightbox-close" id="lightboxClose" aria-label="Close Lightbox" data-cursor-text="CLOSE">
+      <span class="close-line-1"></span>
+      <span class="close-line-2"></span>
+    </button>
+    <div class="lightbox-content">
+      <div class="lightbox-image-wrap double-bezel-outer">
+        <div class="double-bezel-inner">
+          <img src="" alt="" class="lightbox-image" id="lightboxImage" />
+        </div>
+      </div>
+      <div class="lightbox-info">
+        <span class="eyebrow-label" id="lightboxSeries">SERIES</span>
+        <h3 id="lightboxTitle" class="italic-serif">PHOTO TITLE</h3>
+      </div>
+    </div>
+  </div>
+  <Footer />
+</Layout>
+
+<script>
+  import { gsap } from 'gsap';
+  import { ScrollTrigger } from 'gsap/ScrollTrigger';
+  gsap.registerPlugin(ScrollTrigger);
+
+  class CCTVController {
+    // Current Active Indexes
+    private activeIndex = 0;
+    private photosData = [];
+    private activeFilteredData = [];
+    private filterActive = 'all';
+    private auxPage = 0;
+
+    // State managers
+    private isPowerOn = false;
+    private isTransitioning = false;
+    private soundEnabled = false;
+    private activeTapeLoaded: string | null = 'all';
+    private autoPlayTimer: ReturnType<typeof setInterval> | null = null;
+    private isAutoPlaying = false;
+
+    // Web Audio engine hum synthesis
+    private audioCtx: AudioContext | null = null;
+    private fanHumGain: GainNode | null = null;
+    private fanHumSource: OscillatorNode | null = null;
+    private fanHumFilter: BiquadFilterNode | null = null;
+
+    private timestampInterval: ReturnType<typeof setInterval> | null = null;
+    private boundStorageListener = () => {
+      this.setupSoundStatus();
+    };
+
+    // DOM Caches
+    private tapesRack: HTMLElement | null = null;
+    private vcrSlot: HTMLElement | null = null;
+    private vcrDoorText: HTMLElement | null = null;
+    private vcrTapeGlow: HTMLElement | null = null;
+    private vcrDisplay: HTMLElement | null = null;
+    private vcrTapeTime: HTMLElement | null = null;
+    
+    // Core Buttons
+    private btnPower: HTMLElement | null = null;
+    private btnPrev: HTMLElement | null = null;
+    private btnNext: HTMLElement | null = null;
+    private btnAuto: HTMLElement | null = null;
+    private remoteLed: HTMLElement | null = null;
+    private lampGlowBar: HTMLElement | null = null;
+
+    // Screens DOM
+    private crtStatic: HTMLElement | null = null;
+    private crtShutdownLine: HTMLElement | null = null;
+    private crtImgR: HTMLImageElement | null = null;
+    private crtImgG: HTMLImageElement | null = null;
+    private crtImgB: HTMLImageElement | null = null;
+    private cctvTimestamp: HTMLElement | null = null;
+    private cctvExif: HTMLElement | null = null;
+    private activeFeedLabel: HTMLElement | null = null;
+
+    // Exif HUD Typing DOM
+    private hudSeries: HTMLElement | null = null;
+    private hudTitle: HTMLElement | null = null;
+    private hudExif: HTMLElement | null = null;
+
+    // Interactive TV Bezel Dials
+    private knobVol: HTMLElement | null = null;
+    private knobContrast: HTMLElement | null = null;
+    private volStateIndex = 2; // Default MED
+    private contrastStateIndex = 1; // Default NORMAL
+    private volLevels = [0, 0.25, 0.5, 0.75, 1.0];
+    private volRotations = [-120, -60, 0, 60, 120];
+    private contrastLevels = [0.6, 1.0, 1.5, 2.2];
+    private contrastRotations = [-90, 0, 90, 180];
+
+    // VHS Training Tape Tutorial System States
+    private isTutorialMode = false;
+    private tutorialStep = 0;
+    private typeWriterInterval: ReturnType<typeof setInterval> | null = null;
+    private tutorialSteps = [
+      {
+        title: "ระบบควบคุม: ภาพรวมคอนโซล",
+        selector: ".cctv-workstation",
+        text: "ยินดีต้อนรับสู่ห้องควบคุมกล้อง CCTV ครับ คอนโซลนี้ใช้สำหรับเปิดดูคลังภาพถ่ายของ Cocoa ในสไตล์ย้อนยุค\n\n[กดปุ่ม ถัดไป ด้านล่างเพื่อเริ่มเรียนรู้ระบบ]"
+      },
+      {
+        title: "MON-00: หน้าจอประมวลผลหลัก",
+        selector: ".primary-terminal-outer",
+        text: "นี่คือหน้าจอมอนิเตอร์หลัก แสดงรูปภาพหลักที่เลือก คุณสามารถคลิกที่รูปภาพเพื่อขยายดูขนาดเต็มได้ครับ"
+      },
+      {
+        title: "MON-01 - MON-06: กล้องวงจรปิดย่อย",
+        selector: ".aux-monitors-grid-container",
+        text: "นี่คือส่วนหน้าจอกล้องย่อยพรีวิว คุณสามารถคลิกเลือกเพื่อสลับภาพขึ้นมาแสดงที่หน้าจอหลักตรงกลางได้"
+      },
+      {
+        title: "ระบบคลังหมวดหมู่ม้วนเทป VHS",
+        selector: ".vcr-chassis-deck",
+        text: "นี่คือส่วนหมวดหมู่ภาพถ่ายจำลองในรูปแบบม้วนเทป VHS คุณสามารถเลือกโหลดเทปตามหมวดหมู่ที่ต้องการได้เลยครับ"
+      },
+      {
+        title: "แผงควบคุมระบบ OSD และตัวเครื่อง",
+        selector: ".horizontal-remote-bar",
+        text: "นี่คือแผงรีโมตควบคุม ใช้สำหรับเปิด/ปิด สลับรูปภาพ หรือเปิดโหมดสแกนภาพอัตโนมัติครับ"
+      }
+    ];
+
+    // Tutorial DOM Caches
+    private crtTutorial: HTMLElement | null = null;
+    private tutTitle: HTMLElement | null = null;
+    private tutText: HTMLElement | null = null;
+    private tutPrevBtn: HTMLElement | null = null;
+    private tutNextBtn: HTMLElement | null = null;
+    private tutDots: HTMLElement | null = null;
+
+    constructor() {
+      // DOM Cache Setup
+      this.tapesRack = document.getElementById('tapesRack');
+      this.vcrSlot = document.getElementById('vcrSlot');
+      this.vcrDoorText = document.getElementById('vcrDoorText');
+      this.vcrTapeGlow = document.getElementById('vcrTapeGlow');
+      this.vcrDisplay = document.getElementById('vcrDisplay');
+      this.vcrTapeTime = document.getElementById('vcrTapeTime');
+      this.btnPower = document.getElementById('btnPower');
+      this.btnPrev = document.getElementById('btnPrev');
+      this.btnNext = document.getElementById('btnNext');
+      this.btnAuto = document.getElementById('btnAuto');
+      this.remoteLed = document.getElementById('remoteLed');
+      this.lampGlowBar = document.getElementById('lampGlowBar');
+
+      this.crtStatic = document.getElementById('crtStatic');
+      this.crtShutdownLine = document.getElementById('crtShutdownLine');
+      this.crtImgR = document.getElementById('crtImgR') as HTMLImageElement;
+      this.crtImgG = document.getElementById('crtImgG') as HTMLImageElement;
+      this.crtImgB = document.getElementById('crtImgB') as HTMLImageElement;
+      this.cctvTimestamp = document.getElementById('cctvTimestamp');
+      this.cctvExif = document.getElementById('cctvExif');
+      this.activeFeedLabel = document.getElementById('activeFeedLabel');
+
+      this.hudSeries = document.getElementById('hudSeries');
+      this.hudTitle = document.getElementById('hudTitle');
+      this.hudExif = document.getElementById('hudExif');
+
+      this.knobVol = document.getElementById('knobVol');
+      this.knobContrast = document.getElementById('knobContrast');
+
+      // Cache Tutorial OSD DOM
+      this.crtTutorial = document.getElementById('crtTutorial');
+      this.tutTitle = document.getElementById('tutTitle');
+      this.tutText = document.getElementById('tutText');
+      this.tutPrevBtn = document.getElementById('tutPrevBtn');
+      this.tutNextBtn = document.getElementById('tutNextBtn');
+      this.tutDots = document.getElementById('tutDots');
+
+      // Extract telemetry details from JSON
+      this.photosData = JSON.parse(document.getElementById('photos-data').textContent || '[]');
+
+      this.activeFilteredData = [...this.photosData];
+    }
+
+    public init() {
+      this.setupSoundStatus();
+      this.attachListeners();
+      this.createPhosphorDust();
+      this.startCctvTimestampLoop();
+
+      // Initialize bezel knob positions and CRT CSS variables
+      if (this.knobVol) {
+        gsap.set(this.knobVol, { rotate: this.volRotations[this.volStateIndex] });
+      }
+      if (this.knobContrast) {
+        gsap.set(this.knobContrast, { rotate: this.contrastRotations[this.contrastStateIndex] });
+      }
+      const screenContent = document.getElementById('screenContent');
+      if (screenContent) {
+        gsap.set(screenContent, { '--crt-contrast': this.contrastLevels[this.contrastStateIndex] });
+      }
+
+      // Delay global navigation bar loading to create deep landing focus immersion
+      this.setupNavbarDelay();
+
+      // Initial active VCR tape: Load ALL feeds by default
+      const tapeAll = document.getElementById('tapeAll');
+      if (tapeAll) {
+        this.loadTapeDirectlyIntoVCR(tapeAll, 'all');
+      }
+
+      // Add the pulsing boot prompt class to the power button on load
+      const btnPower = document.getElementById('btnPower');
+      if (btnPower) {
+        btnPower.classList.add('pulse-boot-glow');
+      }
+
+      // Starts powered OFF by default
+      this.isPowerOn = false;
+      this.applyPowerOffVisualState();
+
+      setTimeout(() => {
+        if (this.isPowerOn) {
+          this.startSynthesizedHum();
+        }
+      }, 1000);
+    }
+
+    public destroy() {
+      // 1. Stop autoplay timer
+      this.stopAutoPlay();
+      
+      // 2. Stop synthesized hum
+      this.stopSynthesizedHum();
+
+      // 3. Clear timestamp loop
+      if (this.timestampInterval) {
+        clearInterval(this.timestampInterval);
+        this.timestampInterval = null;
+      }
+
+      // 4. Clear typewriter step interval
+      if (this.typeWriterInterval) {
+        clearInterval(this.typeWriterInterval);
+        this.typeWriterInterval = null;
+      }
+
+      // 5. Suspend and close local AudioContext
+      if (this.audioCtx) {
+        try {
+          if (this.audioCtx.state !== 'closed') {
+            this.audioCtx.close();
+          }
+        } catch (err) {
+          console.warn('Audio Hum Context Close Fail:', err);
+        }
+        this.audioCtx = null;
+      }
+
+      // 6. Kill any active GSAP tweens on this instance's DOM elements
+      gsap.killTweensOf(document.querySelectorAll('.aux-terminal'));
+      gsap.killTweensOf('#cctvHud');
+      gsap.killTweensOf('#screenContent');
+      if (this.crtStatic) gsap.killTweensOf(this.crtStatic);
+      if (this.crtShutdownLine) gsap.killTweensOf(this.crtShutdownLine);
+      
+      // 7. Clean up storage event listener
+      window.removeEventListener('storage', this.boundStorageListener);
+    }
+
+    private setupSoundStatus() {
+      const isGlobalMuted = localStorage.getItem('vhs_sound') === 'false';
+      this.soundEnabled = !isGlobalMuted;
+    }
+
+    private setupNavbarDelay() {
+      const header = document.getElementById('navHeader');
+      if (header) {
+        gsap.killTweensOf(header);
+        gsap.set(header, { opacity: 0, pointerEvents: 'none' });
+        gsap.to(header, {
+          opacity: 1,
+          pointerEvents: 'auto',
+          duration: 1.0,
+          delay: 2.0,
+          ease: 'power2.out'
+        });
+      }
+    }
+
+    private attachListeners() {
+      // Paging controls
+      const auxPagePrev = document.getElementById('auxPagePrev');
+      auxPagePrev?.addEventListener('click', () => {
+        if (!this.isPowerOn || !this.activeTapeLoaded) return;
+        this.playTactileClick();
+        const totalPages = Math.ceil(this.activeFilteredData.length / 6);
+        if (totalPages > 0) {
+          this.auxPage = (this.auxPage - 1 + totalPages) % totalPages;
+          this.updateConsoleTelemetry(false);
+        }
+      });
+
+      const auxPageNext = document.getElementById('auxPageNext');
+      auxPageNext?.addEventListener('click', () => {
+        if (!this.isPowerOn || !this.activeTapeLoaded) return;
+        this.playTactileClick();
+        const totalPages = Math.ceil(this.activeFilteredData.length / 6);
+        if (totalPages > 0) {
+          this.auxPage = (this.auxPage + 1) % totalPages;
+          this.updateConsoleTelemetry(false);
+        }
+      });
+
+      
+      // embedded bezel Remote events
+      this.btnPower?.addEventListener('click', () => this.togglePower());
+      this.btnPrev?.addEventListener('click', () => {
+        if (!this.isPowerOn || !this.activeTapeLoaded) return;
+        this.stopAutoPlay();
+        if (this.isTutorialMode) {
+          this.navigateTutorial(-1);
+        } else {
+          this.navigate(-1);
+        }
+      });
+      this.btnNext?.addEventListener('click', () => {
+        if (!this.isPowerOn || !this.activeTapeLoaded) return;
+        this.stopAutoPlay();
+        if (this.isTutorialMode) {
+          this.navigateTutorial(1);
+        } else {
+          this.navigate(1);
+        }
+      });
+      this.btnAuto?.addEventListener('click', () => {
+        if (!this.isPowerOn || !this.activeTapeLoaded) return;
+        this.toggleAutoPlay();
+      });
+
+      // VCR controls
+      const vcrEject = document.getElementById('vcrEject');
+      vcrEject?.addEventListener('click', () => {
+        if (!this.isPowerOn) return;
+        this.stopAutoPlay();
+        this.ejectActiveTape();
+      });
+
+      const vcrPlay = document.getElementById('vcrPlay');
+      vcrPlay?.addEventListener('click', () => {
+        if (!this.isPowerOn || !this.activeTapeLoaded) return;
+        this.playTactileClick();
+        if (this.isTutorialMode) {
+          this.showTutorialStep(0);
+        } else {
+          this.toggleAutoPlay();
+        }
+      });
+
+      const vcrFF = document.getElementById('vcrFF');
+      vcrFF?.addEventListener('click', () => {
+        if (!this.isPowerOn || !this.activeTapeLoaded) return;
+        this.playTactileClick();
+        if (this.isTutorialMode) {
+          this.navigateTutorial(1);
+        } else {
+          if ((window as any).vhsAudio) {
+            (window as any).vhsAudio.startWindingSpool();
+            setTimeout(() => {
+              if ((window as any).vhsAudio) (window as any).vhsAudio.stopWindingSpool();
+            }, 1000);
+          }
+          this.navigate(1);
+        }
+      });
+
+      // Tutorial on-screen buttons
+      this.tutPrevBtn?.addEventListener('click', () => {
+        if (!this.isPowerOn || !this.isTutorialMode) return;
+        this.navigateTutorial(-1);
+      });
+      this.tutNextBtn?.addEventListener('click', () => {
+        if (!this.isPowerOn || !this.isTutorialMode) return;
+        this.navigateTutorial(1);
+      });
+
+      // VHS Cassette Tape Clicks
+      const tapes = document.querySelectorAll('.vhs-tape-card');
+      tapes.forEach(tape => {
+        tape.addEventListener('click', (e) => {
+          if (!this.isPowerOn) return;
+          const card = e.currentTarget as HTMLElement;
+          const cat = card.getAttribute('data-category') || 'all';
+
+          if (this.activeTapeLoaded === cat) return;
+          this.stopAutoPlay();
+          this.ejectAndLoadTape(card, cat);
+        });
+      });
+
+      // Click Auxiliary Monitor to Switch main channel
+      const auxTerms = document.querySelectorAll('.aux-terminal');
+      auxTerms.forEach(term => {
+        term.addEventListener('click', (e) => {
+          if (!this.isPowerOn || !this.activeTapeLoaded || this.isTransitioning) return;
+          const card = e.currentTarget as HTMLElement;
+          if (card.classList.contains('aux-empty')) return;
+          this.stopAutoPlay();
+
+          const auxIdx = parseInt(card.getAttribute('data-aux-index') || '0');
+          const targetIndex = this.auxPage * 6 + auxIdx;
+          if (targetIndex < this.activeFilteredData.length) {
+            this.goToSlide(targetIndex);
+          }
+        });
+      });
+
+      // Click main image to open modal lightbox
+      const screenContent = document.getElementById('screenContent');
+      screenContent?.addEventListener('click', () => {
+        if (!this.isPowerOn || !this.activeTapeLoaded) return;
+        this.openLightboxModal();
+      });
+
+      // Interactive TV Bezel Knobs
+      this.knobVol?.addEventListener('click', () => {
+        if (!this.isPowerOn) return;
+        this.cycleVolumeKnob();
+      });
+      this.knobContrast?.addEventListener('click', () => {
+        if (!this.isPowerOn) return;
+        this.cycleContrastKnob();
+      });
+
+      // Collapsible Aux Feeds Drawer Toggle
+      const btnToggleAux = document.getElementById('btnToggleAux');
+      const auxGridCollapsible = document.getElementById('auxGridCollapsible');
+      btnToggleAux?.addEventListener('click', () => {
+        if (!this.isPowerOn) return;
+        this.playTactileClick();
+        
+        const isExpanded = auxGridCollapsible?.classList.contains('expanded');
+        if (isExpanded) {
+          auxGridCollapsible?.classList.remove('expanded');
+          const icon = btnToggleAux.querySelector('.toggle-icon');
+          if (icon) icon.textContent = '[+] SHOW';
+        } else {
+          auxGridCollapsible?.classList.add('expanded');
+          const icon = btnToggleAux.querySelector('.toggle-icon');
+          if (icon) icon.textContent = '[-] HIDE';
+        }
+      });
+
+      // Sync local muted states
+      window.addEventListener('storage', this.boundStorageListener);
+    }
+
+    private togglePower() {
+      this.playTactileClick();
+
+      // Remove the boot prompt glow when powered on
+      const btnPower = document.getElementById('btnPower');
+      if (btnPower) {
+        btnPower.classList.remove('pulse-boot-glow');
+      }
+
+      if (this.isPowerOn) {
+        this.isPowerOn = false;
+        this.stopAutoPlay();
+        this.applyPowerOffVisualState();
+        this.stopSynthesizedHum();
+      } else {
+        this.isPowerOn = true;
+        this.applyPowerOnVisualState();
+        this.startSynthesizedHum();
+      }
+    }
+
+    private applyPowerOffVisualState() {
+      // Shutdown LEDs
+      if (this.remoteLed) {
+        gsap.to(this.remoteLed, { backgroundColor: '#181818', boxShadow: 'none', duration: 0.3 });
+      }
+
+      if (this.lampGlowBar) {
+        gsap.to(this.lampGlowBar, { scaleX: 0, duration: 0.8, ease: 'power2.in' });
+      }
+
+      // CCTV Hud off
+      gsap.to('#cctvHud', { opacity: 0, duration: 0.3 });
+      
+      // Gray out auxiliary screens
+      gsap.to('.aux-terminal', {
+        opacity: 0,
+        filter: 'brightness(0) blur(3px)',
+        duration: 0.6,
+        stagger: 0.05,
+        ease: 'power2.inOut'
+      });
+
+      // VCR display off
+      if (this.vcrDisplay) this.vcrDisplay.textContent = 'POWER OFF';
+      if (this.vcrTapeTime) this.vcrTapeTime.textContent = '--:--';
+      
+      // CRT Television Cathode collapse
+      if (this.crtShutdownLine && this.crtStatic) {
+        let activeScreenSelector = '#screenContent';
+        if (this.isTutorialMode) {
+          activeScreenSelector = '#crtTutorial';
+        } else if (!this.activeTapeLoaded) {
+          activeScreenSelector = '#crtNoTapePrompt';
+        }
+
+        const tl = gsap.timeline();
+        tl.to(this.crtStatic, { opacity: 0.85, duration: 0.1 });
+        tl.to(activeScreenSelector, { scaleY: 0.005, opacity: 0.8, duration: 0.25, ease: 'power3.inOut' });
+        tl.to(this.crtStatic, { scaleY: 0.005, duration: 0.25, ease: 'power3.inOut' }, '<');
+
+        tl.set(this.crtShutdownLine, { display: 'block', scaleX: 1, scaleY: 1, opacity: 1 });
+        tl.set('#screenContent', { display: 'none' });
+        if (this.crtTutorial) tl.set(this.crtTutorial, { display: 'none' });
+        const crtNoTapePrompt = document.getElementById('crtNoTapePrompt');
+        if (crtNoTapePrompt) tl.set(crtNoTapePrompt, { display: 'none' });
+        tl.set(this.crtStatic, { display: 'none' });
+
+        tl.to(this.crtShutdownLine, { scaleX: 0.01, duration: 0.3, ease: 'power4.in' });
+        tl.to(this.crtShutdownLine, { opacity: 0, scale: 0, duration: 0.5, ease: 'power2.in' });
+      }
+
+      // Exit tutorial modes visually
+      if (this.isTutorialMode) {
+        if (this.typeWriterInterval) {
+          clearInterval(this.typeWriterInterval);
+          this.typeWriterInterval = null;
+        }
+        const workstation = document.querySelector('.cctv-workstation');
+        workstation?.classList.remove('tutorial-active-mode');
+        document.querySelectorAll('.tutorial-highlighted').forEach(el => {
+          el.classList.remove('tutorial-highlighted');
+        });
+      }
+
+      this.clearExifHUD();
+      document.querySelector('.cctv-studio')?.classList.add('power-off');
+      document.querySelector('.cctv-studio')?.classList.remove('power-active');
+    }
+
+    private applyPowerOnVisualState() {
+      document.querySelector('.cctv-studio')?.classList.remove('power-off');
+      document.querySelector('.cctv-studio')?.classList.add('power-active');
+
+      if (this.remoteLed) {
+        gsap.to(this.remoteLed, {
+          backgroundColor: '#888888',
+          boxShadow: '0 0 12px rgba(255, 255, 255, 0.4), inset 0 0 4px #fff',
+          duration: 0.2
+        });
+      }
+
+      if (this.lampGlowBar) {
+        gsap.to(this.lampGlowBar, { scaleX: 1, duration: 1.5, ease: 'power2.out' });
+      }
+
+      gsap.to('#cctvHud', { opacity: 1, duration: 1.0, delay: 0.5 });
+
+      // CRT TV screen warm-up sequence
+      if (this.isTutorialMode && this.crtShutdownLine && this.crtStatic && this.crtTutorial) {
+        gsap.killTweensOf([this.crtShutdownLine, this.crtTutorial, this.crtStatic]);
+        
+        const tl = gsap.timeline();
+        tl.set(this.crtTutorial, { display: 'flex', scaleY: 0.005, opacity: 0 });
+        tl.set(this.crtStatic, { display: 'block', scaleY: 0.005, opacity: 0 });
+        tl.set(this.crtShutdownLine, { display: 'block', scaleX: 0.01, scaleY: 1, opacity: 1 });
+        
+        tl.to(this.crtShutdownLine, { scaleX: 1, duration: 0.3, ease: 'power2.out' });
+        tl.to(this.crtTutorial, { scaleY: 1, opacity: 1, duration: 0.4, ease: 'power2.out' });
+        tl.to(this.crtStatic, { scaleY: 1, opacity: 0, duration: 0.4, ease: 'power2.out' }, '<');
+        tl.set(this.crtShutdownLine, { display: 'none' });
+
+        const workstation = document.querySelector('.cctv-workstation');
+        workstation?.classList.add('tutorial-active-mode');
+        this.showTutorialStep(this.tutorialStep);
+      } else if (!this.activeTapeLoaded && this.crtShutdownLine && this.crtStatic) {
+        const crtNoTapePrompt = document.getElementById('crtNoTapePrompt');
+        if (crtNoTapePrompt) {
+          gsap.killTweensOf([this.crtShutdownLine, crtNoTapePrompt, this.crtStatic]);
+          
+          const tl = gsap.timeline();
+          tl.set(crtNoTapePrompt, { display: 'flex', scaleY: 0.005, opacity: 0 });
+          tl.set(this.crtStatic, { display: 'block', scaleY: 0.005, opacity: 0 });
+          tl.set(this.crtShutdownLine, { display: 'block', scaleX: 0.01, scaleY: 1, opacity: 1 });
+          
+          tl.to(this.crtShutdownLine, { scaleX: 1, duration: 0.3, ease: 'power2.out' });
+          tl.to(crtNoTapePrompt, { scaleY: 1, opacity: 1, duration: 0.4, ease: 'power2.out' });
+          tl.to(this.crtStatic, { scaleY: 1, opacity: 0, duration: 0.4, ease: 'power2.out' }, '<');
+          tl.set(this.crtShutdownLine, { display: 'none' });
+        }
+      } else if (!this.isTutorialMode && this.crtShutdownLine && this.crtStatic) {
+        gsap.killTweensOf([this.crtShutdownLine, '#screenContent', this.crtStatic]);
+        
+        const tl = gsap.timeline();
+        tl.set('#screenContent', { display: 'block', scaleY: 0.005, opacity: 0 });
+        tl.set(this.crtStatic, { display: 'block', scaleY: 0.005, opacity: 0 });
+        tl.set(this.crtShutdownLine, { display: 'block', scaleX: 0.01, scaleY: 1, opacity: 1 });
+        
+        tl.to(this.crtShutdownLine, { scaleX: 1, duration: 0.3, ease: 'power2.out' });
+        tl.to('#screenContent', { scaleY: 1, opacity: 1, duration: 0.4, ease: 'power2.out' });
+        tl.to(this.crtStatic, { scaleY: 1, opacity: 0, duration: 0.4, ease: 'power2.out' }, '<');
+        tl.set(this.crtShutdownLine, { display: 'none' });
+      }
+
+      // Bring auxiliary screens back to life
+      gsap.to('.aux-terminal', {
+        opacity: 1,
+        filter: 'brightness(1.0) blur(0px)',
+        duration: 0.8,
+        stagger: 0.04,
+        ease: 'power2.out'
+      });
+
+      if (this.vcrDisplay) {
+        this.vcrDisplay.textContent = this.activeTapeLoaded ? (this.activeTapeLoaded === 'tutorial' ? 'DIAG' : `L-${this.activeTapeLoaded.toUpperCase()}`) : 'NO TAPE';
+      }
+
+      this.updateConsoleTelemetry(true);
+    }
+
+    private cycleVolumeKnob() {
+      this.volStateIndex = (this.volStateIndex + 1) % this.volLevels.length;
+      const vol = this.volLevels[this.volStateIndex];
+      const rotation = this.volRotations[this.volStateIndex];
+
+      if (this.knobVol) {
+        gsap.to(this.knobVol, {
+          rotate: rotation,
+          duration: 0.4,
+          ease: 'back.out(1.7)'
+        });
+      }
+
+      this.soundEnabled = vol > 0;
+      localStorage.setItem('vhs_sound', this.soundEnabled ? 'true' : 'false');
+      
+      if (this.fanHumGain && this.audioCtx) {
+        this.fanHumGain.gain.setValueAtTime(this.fanHumGain.gain.value, this.audioCtx.currentTime);
+        this.fanHumGain.gain.linearRampToValueAtTime(vol * 0.03, this.audioCtx.currentTime + 0.2);
+      }
+
+      this.playTactileClick();
+    }
+
+    private cycleContrastKnob() {
+      this.contrastStateIndex = (this.contrastStateIndex + 1) % this.contrastLevels.length;
+      const contrast = this.contrastLevels[this.contrastStateIndex];
+      const rotation = this.contrastRotations[this.contrastStateIndex];
+
+      if (this.knobContrast) {
+        gsap.to(this.knobContrast, {
+          rotate: rotation,
+          duration: 0.4,
+          ease: 'back.out(1.7)'
+        });
+      }
+
+      const screenContent = document.getElementById('screenContent');
+      if (screenContent) {
+        gsap.to(screenContent, {
+          '--crt-contrast': contrast,
+          duration: 0.3,
+          ease: 'power2.out'
+        });
+      }
+
+      this.playTactileClick();
+    }
+
+    private loadTapeDirectlyIntoVCR(tapeCard: HTMLElement, cat: string) {
+      this.activeTapeLoaded = cat;
+      this.auxPage = 0; // Reset page on tape load
+      
+      const crtNoTapePrompt = document.getElementById('crtNoTapePrompt');
+      if (crtNoTapePrompt) crtNoTapePrompt.style.display = 'none';
+      this.activeTapeLoaded = cat;
+      
+      // Visual tape placement inside slot
+      tapeCard.classList.add('tape-loaded-in-vcr');
+      
+      if (this.vcrSlot && this.vcrDoorText && this.vcrTapeGlow) {
+        this.vcrDoorText.textContent = `TAPE LOADED: #${cat.toUpperCase()}`;
+        this.vcrTapeGlow.style.opacity = '1';
+      }
+
+      if (this.vcrDisplay) {
+        this.vcrDisplay.textContent = cat === 'tutorial' ? 'DIAG' : `L-${cat.toUpperCase()}`;
+      }
+
+      if (cat === 'tutorial') {
+        this.isTutorialMode = true;
+        this.tutorialStep = 0;
+        this.filterActive = 'tutorial';
+        this.activeFilteredData = [];
+        this.startTutorialMode();
+      } else {
+        this.isTutorialMode = false;
+        this.filterActive = cat;
+        this.activeFilteredData = this.photosData.filter(p => cat === 'all' || p.category === cat);
+        this.activeIndex = 0;
+
+        const screenContent = document.getElementById('screenContent');
+        if (screenContent) screenContent.style.display = 'block';
+      }
+    }
+
+    private ejectActiveTape() {
+      if (!this.activeTapeLoaded) return;
+      
+      const loadedTapeCard = document.querySelector('.tape-loaded-in-vcr') as HTMLElement;
+      if (!loadedTapeCard) return;
+
+      this.playTactileClick();
+      this.playTapeEjectSound();
+
+      // Clear tutorial states if exiting
+      if (this.isTutorialMode) {
+        this.exitTutorialMode();
+      }
+
+      this.activeTapeLoaded = null;
+      this.activeFilteredData = [];
+      this.auxPage = 0;
+
+      if (this.vcrDoorText && this.vcrTapeGlow) {
+        this.vcrDoorText.textContent = `INSERT CASSETTE TAPE`;
+        this.vcrTapeGlow.style.opacity = '0';
+      }
+
+      if (this.vcrDisplay) {
+        this.vcrDisplay.textContent = 'NO TAPE';
+      }
+
+      // Show ejected warning screen if power is on
+      const crtNoTapePrompt = document.getElementById('crtNoTapePrompt');
+      if (this.isPowerOn && crtNoTapePrompt) {
+        crtNoTapePrompt.style.display = 'flex';
+      }
+
+      // Hide active screen contents
+      const screenContent = document.getElementById('screenContent');
+      if (screenContent) screenContent.style.display = 'none';
+
+      // Slide tape out of VCR slot back to shelf rack
+      const tl = gsap.timeline();
+      tl.to(loadedTapeCard, {
+        y: 0,
+        scale: 1,
+        rotateZ: 0,
+        opacity: 1,
+        duration: 0.5,
+        ease: 'power2.out',
+        onComplete: () => {
+          loadedTapeCard.classList.remove('tape-loaded-in-vcr');
+        }
+      });
+
+      // Clear main screen content under heavy static
+      if (this.crtStatic) {
+        gsap.to(this.crtStatic, { opacity: 0.95, duration: 0.2 });
+      }
+      this.updateConsoleTelemetry();
+    }
+
+    private ejectAndLoadTape(tapeCard: HTMLElement, cat: string) {
+      this.isTransitioning = true;
+      this.playTactileClick();
+
+      // Eject active tape first if present
+      const loadedTapeCard = document.querySelector('.tape-loaded-in-vcr') as HTMLElement;
+      const stepTimeline = gsap.timeline();
+
+      if (loadedTapeCard) {
+        this.playTapeEjectSound();
+        stepTimeline.to(loadedTapeCard, {
+          y: 0,
+          scale: 1,
+          duration: 0.4,
+          ease: 'power2.out',
+          onComplete: () => {
+            loadedTapeCard.classList.remove('tape-loaded-in-vcr');
+            if (this.isTutorialMode) {
+              this.exitTutorialMode();
+            }
+          }
+        });
+      }
+
+      // Mechanical tape clunk slide animation
+      stepTimeline.to(tapeCard, {
+        y: -100,
+        scale: 0.9,
+        opacity: 0.2,
+        duration: 0.4,
+        ease: 'power2.in',
+        onStart: () => {
+          this.playTapeInsertSound();
+        },
+        onComplete: () => {
+          tapeCard.classList.add('tape-loaded-in-vcr');
+          this.loadTapeDirectlyIntoVCR(tapeCard, cat);
+        }
+      });
+
+      // Slide tape completely back down when inserted
+      stepTimeline.to(tapeCard, {
+        y: 0,
+        scale: 1,
+        opacity: 1,
+        duration: 0.2
+      });
+
+      // 0.8s system static loading interference sweep
+      stepTimeline.add(() => {
+        this.triggerSystemLoadingStatic();
+      });
+    }
+
+    private startTutorialMode() {
+      this.stopAutoPlay();
+      
+      // Hide normal screen elements
+      const screenContent = document.getElementById('screenContent');
+      if (screenContent) screenContent.style.display = 'none';
+      
+      // Show tutorial element
+      if (this.crtTutorial) this.crtTutorial.style.display = 'flex';
+      
+      // Add tutorial class to console for dimming
+      const workstation = document.querySelector('.cctv-workstation');
+      workstation?.classList.add('tutorial-active-mode');
+
+      // Render dots
+      this.buildTutorialDots();
+
+      // Show step 0
+      this.showTutorialStep(0);
+    }
+
+    private exitTutorialMode() {
+      this.isTutorialMode = false;
+      
+      // Hide tutorial element
+      if (this.crtTutorial) this.crtTutorial.style.display = 'none';
+      
+      // Restore normal screen elements
+      const screenContent = document.getElementById('screenContent');
+      if (screenContent) screenContent.style.display = 'block';
+      
+      // Remove tutorial class and highlights
+      const workstation = document.querySelector('.cctv-workstation');
+      workstation?.classList.remove('tutorial-active-mode');
+      
+      document.querySelectorAll('.tutorial-highlighted').forEach(el => {
+        el.classList.remove('tutorial-highlighted');
+      });
+
+      if (this.typeWriterInterval) {
+        clearInterval(this.typeWriterInterval);
+        this.typeWriterInterval = null;
+      }
+
+      if (this.hudSeries) this.hudSeries.textContent = "---";
+      if (this.hudTitle) this.hudTitle.textContent = "---";
+      if (this.hudExif) this.hudExif.textContent = "---";
+    }
+
+    private buildTutorialDots() {
+      if (!this.tutDots) return;
+      this.tutDots.innerHTML = '';
+      this.tutorialSteps.forEach((_, idx) => {
+        const dot = document.createElement('div');
+        dot.className = 'tut-dot' + (idx === 0 ? ' active' : '');
+        this.tutDots?.appendChild(dot);
+      });
+    }
+
+    private showTutorialStep(index: number) {
+      if (index < 0 || index >= this.tutorialSteps.length) return;
+      this.tutorialStep = index;
+
+      const step = this.tutorialSteps[index];
+      
+      // Update OSD title
+      if (this.tutTitle) {
+        this.tutTitle.textContent = step.title;
+      }
+
+      // Typewriter effect for text
+      if (this.typeWriterInterval) {
+        clearInterval(this.typeWriterInterval);
+      }
+      
+      if (this.tutText) {
+        this.tutText.textContent = '';
+        let charIndex = 0;
+        this.typeWriterInterval = setInterval(() => {
+          if (charIndex < step.text.length) {
+            this.tutText!.textContent += step.text[charIndex];
+            charIndex++;
+          } else {
+            clearInterval(this.typeWriterInterval!);
+            this.typeWriterInterval = null;
+          }
+        }, 12);
+      }
+
+      // Update dots
+      const dots = this.tutDots?.querySelectorAll('.tut-dot');
+      dots?.forEach((dot, idx) => {
+        if (idx === index) {
+          dot.classList.add('active');
+        } else {
+          dot.classList.remove('active');
+        }
+      });
+
+      // Update navigation buttons enabled/disabled state
+      if (this.tutPrevBtn) {
+        (this.tutPrevBtn as HTMLButtonElement).disabled = index === 0;
+      }
+      if (this.tutNextBtn) {
+        if (index === this.tutorialSteps.length - 1) {
+          this.tutNextBtn.innerHTML = "เสร็จสิ้น &gt;";
+        } else {
+          this.tutNextBtn.innerHTML = "ถัดไป &gt;";
+        }
+        (this.tutNextBtn as HTMLButtonElement).disabled = false;
+      }
+
+      // Highlight corresponding section on console
+      document.querySelectorAll('.tutorial-highlighted').forEach(el => {
+        el.classList.remove('tutorial-highlighted');
+      });
+
+      const targetElement = document.querySelector(step.selector);
+      if (targetElement) {
+        targetElement.classList.add('tutorial-highlighted');
+        // Auto-scroll to center the workstation so the CRT tutorial and highlight are both visible
+        if (window.innerWidth > 600) {
+          const workstation = document.querySelector('.cctv-workstation');
+          if (workstation) {
+            workstation.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          }
+        }
+      }
+
+      // Update telemetry row
+      if (this.hudSeries) this.hudSeries.textContent = "SYSTEM MANUAL";
+      if (this.hudTitle) this.hudTitle.textContent = step.title;
+      if (this.hudExif) this.hudExif.textContent = `OP-MODE 0${index + 1}`;
+    }
+
+    private navigateTutorial(direction: number) {
+      if (this.isTransitioning) return;
+      const nextStep = this.tutorialStep + direction;
+      if (nextStep >= 0 && nextStep < this.tutorialSteps.length) {
+        this.playTactileClick();
+        this.showTutorialStep(nextStep);
+      } else if (nextStep === this.tutorialSteps.length) {
+        // Automatically load the ALL-FEEDS tape to return to normal active workstation mode!
+        const tapeAll = document.getElementById('tapeAll');
+        if (tapeAll) {
+          this.ejectAndLoadTape(tapeAll, 'all');
+        } else {
+          this.ejectActiveTape();
+        }
+      }
+    }
+
+    private triggerSystemLoadingStatic() {
+      if (!this.crtStatic) return;
+
+      // Static overlays pop up across all monitors
+      const auxStatics = document.querySelectorAll('.aux-static-overlay');
+      gsap.to([this.crtStatic, ...Array.from(auxStatics)], { opacity: 0.95, duration: 0.1 });
+
+      setTimeout(() => {
+        this.updateConsoleTelemetry(false);
+
+        gsap.to([this.crtStatic, ...Array.from(auxStatics)], { opacity: 0, duration: 0.4, ease: 'power2.out', onComplete: () => {
+          this.isTransitioning = false;
+        }});
+      }, 750);
+    }
+
+    private navigate(direction: number) {
+      if (this.isTransitioning || this.activeFilteredData.length === 0) return;
+
+      let nextIdx = this.activeIndex + direction;
+      if (nextIdx < 0) nextIdx = this.activeFilteredData.length - 1;
+      if (nextIdx >= this.activeFilteredData.length) nextIdx = 0;
+
+      this.goToSlide(nextIdx);
+    }
+
+    private goToSlide(index: number) {
+      if (index === this.activeIndex || this.isTransitioning) return;
+      this.isTransitioning = true;
+      this.activeIndex = index;
+      this.auxPage = Math.floor(index / 6);
+
+      this.playProjectorClackSound();
+      this.triggerCrtSignalGlitch();
+    }
+
+    private triggerCrtSignalGlitch() {
+      if (!this.crtStatic || !this.crtImgR || !this.crtImgG || !this.crtImgB) return;
+
+      // Swap images inside active screen content
+      const data = this.activeFilteredData[this.activeIndex];
+      if (data) {
+        this.crtImgR.src = data.src;
+        this.crtImgG.src = data.src;
+        this.crtImgB.src = data.src;
+      }
+
+      const glTl = gsap.timeline();
+      
+      // Static bursts
+      glTl.to(this.crtStatic, { opacity: 0.82, duration: 0.07, ease: 'none' });
+      glTl.to(this.crtImgR, { x: -7, y: -2, duration: 0.07, ease: 'none' }, '<');
+      glTl.to(this.crtImgG, { x: 5, y: 3, duration: 0.07, ease: 'none' }, '<');
+      glTl.to(this.crtImgB, { x: -3, y: -4, duration: 0.07, ease: 'none' }, '<');
+
+      // V-Sync screen roll jitter
+      glTl.to('#screenContent', { y: 'random(-12, 12)', duration: 0.06, repeat: 3, yoyo: true }, '<');
+
+      // Static recovery
+      glTl.to(this.crtStatic, { opacity: 0, duration: 0.16, delay: 0.08, ease: 'power2.out' });
+      glTl.to([this.crtImgR, this.crtImgG, this.crtImgB], { x: 0, y: 0, duration: 0.12, ease: 'power2.out' }, '<');
+      glTl.to('#screenContent', { y: 0, duration: 0.1, ease: 'power2.out' }, '<');
+
+      glTl.add(() => {
+        this.updateConsoleTelemetry(false);
+        this.isTransitioning = false;
+      });
+    }
+
+    private updateConsoleTelemetry(isInitial: boolean = false) {
+      const auxPPrev = document.getElementById('auxPagePrev') as HTMLButtonElement;
+      const auxPNext = document.getElementById('auxPageNext') as HTMLButtonElement;
+      const auxPNum = document.getElementById('auxPageNum');
+
+      if (!this.isPowerOn) return;
+
+      // Ejected state
+      if (!this.activeTapeLoaded) {
+        if (auxPNum) auxPNum.textContent = '0/0';
+        if (auxPPrev) auxPPrev.disabled = true;
+        if (auxPNext) auxPNext.disabled = true;
+
+        if (this.activeFeedLabel) {
+          this.activeFeedLabel.textContent = 'SYSTEM FEED DISCONNECTED';
+        }
+        
+        if (this.cctvExif) this.cctvExif.textContent = '---';
+
+        // Set all 6 aux terminals to empty
+        for (let i = 1; i <= 6; i++) {
+          const auxImg = document.getElementById(`auxImg${i}`) as HTMLImageElement;
+          const auxLabel = document.getElementById(`auxLabel${i}`);
+          const auxAir = document.getElementById(`auxAir${i}`);
+          const auxTerm = document.getElementById(`auxTerm${i}`);
+
+          if (auxTerm) {
+            auxTerm.classList.add('aux-empty');
+            auxTerm.classList.remove('aux-on-air');
+          }
+          if (auxImg) auxImg.src = '';
+          if (auxLabel) auxLabel.textContent = 'CAM-EMPTY';
+          if (auxAir) auxAir.textContent = 'OFFLINE';
+        }
+
+        this.clearExifHUD();
+        const hudLocation = document.getElementById('hudLocation');
+        if (hudLocation) hudLocation.textContent = 'DISCONNECTED';
+        return;
+      }
+
+      // Tutorial state
+      if (this.isTutorialMode) {
+        if (auxPNum) auxPNum.textContent = '0/0';
+        if (auxPPrev) auxPPrev.disabled = true;
+        if (auxPNext) auxPNext.disabled = true;
+
+        // Set all 6 aux terminals to empty
+        for (let i = 1; i <= 6; i++) {
+          const auxImg = document.getElementById(`auxImg${i}`) as HTMLImageElement;
+          const auxLabel = document.getElementById(`auxLabel${i}`);
+          const auxAir = document.getElementById(`auxAir${i}`);
+          const auxTerm = document.getElementById(`auxTerm${i}`);
+
+          if (auxTerm) {
+            auxTerm.classList.add('aux-empty');
+            auxTerm.classList.remove('aux-on-air');
+          }
+          if (auxImg) auxImg.src = '';
+          if (auxLabel) auxLabel.textContent = 'CAM-EMPTY';
+          if (auxAir) auxAir.textContent = 'OFFLINE';
+        }
+
+        const hudLocation = document.getElementById('hudLocation');
+        if (hudLocation) hudLocation.textContent = 'SYSTEM DIAG DIAG-T';
+        return;
+      }
+
+      // Normal state
+      const totalLen = this.activeFilteredData.length;
+      if (totalLen === 0) return;
+
+      const data = this.activeFilteredData[this.activeIndex];
+      if (!data) return;
+
+      // Update location to N/A
+      const hudLocation = document.getElementById('hudLocation');
+      if (hudLocation) {
+        hudLocation.textContent = 'N/A';
+      }
+
+
+      // Update primary monitor indicators
+      if (this.activeFeedLabel) {
+        this.activeFeedLabel.textContent = data.label;
+      }
+      
+      if (this.cctvExif) {
+        this.cctvExif.textContent = `RAW 16b · ${data.exif.split(' · ')[0]}`;
+      }
+
+      // Ensure main monitor image sources are updated
+      if (this.crtImgR && this.crtImgG && this.crtImgB && data) {
+        this.crtImgR.src = data.src;
+        this.crtImgG.src = data.src;
+        this.crtImgB.src = data.src;
+      }
+
+      // Paging calculation
+      const totalPages = Math.ceil(totalLen / 6);
+      if (auxPNum) {
+        auxPNum.textContent = `${this.auxPage + 1}/${totalPages}`;
+      }
+      if (auxPPrev) auxPPrev.disabled = totalPages <= 1;
+      if (auxPNext) auxPNext.disabled = totalPages <= 1;
+
+      // Update the 6 auxiliary monitors based on current auxPage
+      for (let i = 1; i <= 6; i++) {
+        const itemIdx = this.auxPage * 6 + (i - 1);
+        
+        const auxImg = document.getElementById(`auxImg${i}`) as HTMLImageElement;
+        const auxLabel = document.getElementById(`auxLabel${i}`);
+        const auxAir = document.getElementById(`auxAir${i}`);
+        const auxTerm = document.getElementById(`auxTerm${i}`);
+
+        if (itemIdx < totalLen) {
+          const auxData = this.activeFilteredData[itemIdx];
+          
+          if (auxTerm) {
+            auxTerm.classList.remove('aux-empty');
+            if (itemIdx === this.activeIndex) {
+              auxAir.textContent = 'ON AIR';
+              auxTerm.classList.add('aux-on-air');
+            } else {
+              auxAir.textContent = 'STANDBY';
+              auxTerm.classList.remove('aux-on-air');
+            }
+          }
+          if (auxImg && auxData) {
+            auxImg.src = auxData.src;
+            auxImg.alt = auxData.title;
+          }
+          if (auxLabel && auxData) {
+            auxLabel.textContent = auxData.label.split(' · ')[0];
+          }
+        } else {
+          // Empty slot on last page
+          if (auxTerm) {
+            auxTerm.classList.add('aux-empty');
+            auxTerm.classList.remove('aux-on-air');
+          }
+          if (auxImg) auxImg.src = '';
+          if (auxLabel) auxLabel.textContent = 'CAM-EMPTY';
+          if (auxAir) auxAir.textContent = 'OFFLINE';
+        }
+      }
+
+      // Typewrite EXIF details panel
+      if (isInitial) {
+        if (this.hudSeries) this.hudSeries.textContent = data.series;
+        if (this.hudTitle) this.hudTitle.textContent = data.title.toUpperCase();
+        if (this.hudExif) this.hudExif.textContent = data.exif;
+      } else {
+        this.typewriteField(this.hudSeries, data.series);
+        this.typewriteField(this.hudTitle, data.title.toUpperCase());
+        this.typewriteField(this.hudExif, data.exif);
+      }
+    }
+
+    private typewriteField(element: HTMLElement | null, text: string) {
+      if (!element) return;
+      
+      gsap.killTweensOf(element);
+      element.textContent = '';
+      
+      let charIdx = 0;
+      const step = () => {
+        if (charIdx < text.length) {
+          element.textContent += text.charAt(charIdx);
+          
+          if (this.soundEnabled && charIdx % 2 === 0) {
+            this.playTypewriterTickSound();
+          }
+
+          charIdx++;
+          gsap.delayedCall(0.02, step);
+        }
+      };
+      step();
+    }
+
+    private clearExifHUD() {
+      if (this.hudSeries) this.hudSeries.textContent = '---';
+      if (this.hudTitle) this.hudTitle.textContent = '---';
+      if (this.hudExif) this.hudExif.textContent = '---';
+    }
+
+    private toggleAutoPlay() {
+      if (this.isAutoPlaying) {
+        this.stopAutoPlay();
+      } else {
+        this.startAutoPlay();
+      }
+    }
+
+    private startAutoPlay() {
+      if (this.isAutoPlaying) return;
+      this.isAutoPlaying = true;
+      this.btnAuto?.classList.add('active');
+      const vcrPlayBtn = document.getElementById('vcrPlay');
+      vcrPlayBtn?.classList.add('active');
+
+      if (this.autoPlayTimer) {
+        clearInterval(this.autoPlayTimer);
+      }
+
+      if ((window as any).vhsAudio) {
+        (window as any).vhsAudio.startWindingSpool();
+        setTimeout(() => {
+          if ((window as any).vhsAudio) (window as any).vhsAudio.stopWindingSpool();
+        }, 1200);
+      }
+
+      this.autoPlayTimer = setInterval(() => {
+        if ((window as any).vhsAudio) {
+          (window as any).vhsAudio.startWindingSpool();
+          setTimeout(() => {
+            if ((window as any).vhsAudio) (window as any).vhsAudio.stopWindingSpool();
+          }, 1200);
+        }
+        this.navigate(1);
+      }, 5500); // Swaps channels every 5.5s
+    }
+
+    private stopAutoPlay() {
+      this.isAutoPlaying = false;
+      this.btnAuto?.classList.remove('active');
+      const vcrPlayBtn = document.getElementById('vcrPlay');
+      vcrPlayBtn?.classList.remove('active');
+
+      if (this.autoPlayTimer) {
+        clearInterval(this.autoPlayTimer);
+        this.autoPlayTimer = null;
+      }
+      if ((window as any).vhsAudio) {
+        (window as any).vhsAudio.stopWindingSpool();
+      }
+    }
+
+    private createPhosphorDust() {
+      const dustContainer = document.getElementById('phosphorDust');
+      if (!dustContainer) return;
+
+      dustContainer.innerHTML = '';
+      const totalParticles = 8;
+
+      for (let i = 0; i < totalParticles; i++) {
+        const particle = document.createElement('div');
+        particle.className = 'dust-particle';
+        
+        const size = Math.random() * 1.5 + 1;
+        const left = Math.random() * 100;
+        const top = Math.random() * 100;
+        
+        gsap.set(particle, {
+          width: size,
+          height: size,
+          left: `${left}%`,
+          top: `${top}%`,
+          backgroundColor: '#ffffff', // Monochrome white glowing particles
+          opacity: Math.random() * 0.25 + 0.05
+        });
+
+        dustContainer.appendChild(particle);
+
+        gsap.to(particle, {
+          x: 'random(-15, 15)',
+          y: 'random(-15, 15)',
+          duration: 'random(6, 12)',
+          repeat: -1,
+          yoyo: true,
+          ease: 'power1.inOut'
+        });
+      }
+    }
+
+    private startCctvTimestampLoop() {
+      let startTime = Date.now();
+      this.timestampInterval = setInterval(() => {
+        if (!this.cctvTimestamp || !this.isPowerOn) return;
+        const elapsed = Date.now() - startTime;
+        const ms = Math.floor((elapsed % 1000) / 10).toString().padStart(2, '0');
+        const secs = Math.floor((elapsed / 1000) % 60).toString().padStart(2, '0');
+        const mins = Math.floor((elapsed / 60000) % 60).toString().padStart(2, '0');
+        this.cctvTimestamp.textContent = `PLAY 0:${mins}:${secs}:${ms}`;
+        
+        if (this.vcrTapeTime) {
+          this.vcrTapeTime.textContent = `${mins}:${secs}`;
+        }
+      }, 33);
+    }
+
+    // Audio Engine Hum Synthesis
+    private startSynthesizedHum() {
+      if (!this.soundEnabled) return;
+
+      try {
+        if (!this.audioCtx) {
+          this.audioCtx = new (window.AudioContext || (window as any).webkitAudioContext)();
+        }
+
+        if (this.audioCtx.state === 'suspended') {
+          this.audioCtx.resume();
+        }
+
+        // Low 60Hz cathode hum
+        this.fanHumSource = this.audioCtx.createOscillator();
+        this.fanHumSource.type = 'triangle';
+        this.fanHumSource.frequency.setValueAtTime(60, this.audioCtx.currentTime);
+
+        // White noise bandpass filter rush
+        const bufferSize = this.audioCtx.sampleRate * 2.0;
+        const noiseBuffer = this.audioCtx.createBuffer(1, bufferSize, this.audioCtx.sampleRate);
+        const output = noiseBuffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) {
+          output[i] = Math.random() * 2 - 1;
+        }
+
+        const whiteNoise = this.audioCtx.createBufferSource();
+        whiteNoise.buffer = noiseBuffer;
+        whiteNoise.loop = true;
+
+        this.fanHumFilter = this.audioCtx.createBiquadFilter();
+        this.fanHumFilter.type = 'bandpass';
+        this.fanHumFilter.frequency.setValueAtTime(320, this.audioCtx.currentTime);
+        this.fanHumFilter.Q.setValueAtTime(1.0, this.audioCtx.currentTime);
+
+        this.fanHumGain = this.audioCtx.createGain();
+        this.fanHumGain.gain.setValueAtTime(0, this.audioCtx.currentTime);
+        this.fanHumGain.gain.linearRampToValueAtTime(0.03, this.audioCtx.currentTime + 1.8);
+
+        this.fanHumSource.connect(this.fanHumGain);
+        whiteNoise.connect(this.fanHumFilter);
+        this.fanHumFilter.connect(this.fanHumGain);
+        this.fanHumGain.connect(this.audioCtx.destination);
+
+        this.fanHumSource.start(0);
+        whiteNoise.start(0);
+
+      } catch (err) {
+        console.warn('Audio Hum Synthesis Fail: ', err);
+      }
+    }
+
+    private stopSynthesizedHum() {
+      if (this.fanHumGain && this.audioCtx) {
+        try {
+          const t = this.audioCtx.currentTime;
+          this.fanHumGain.gain.cancelScheduledValues(t);
+          this.fanHumGain.gain.setValueAtTime(this.fanHumGain.gain.value, t);
+          this.fanHumGain.gain.exponentialRampToValueAtTime(0.0001, t + 1.2);
+          
+          setTimeout(() => {
+            this.fanHumSource?.stop();
+            this.fanHumSource?.disconnect();
+            this.fanHumSource = null;
+            this.fanHumGain = null;
+          }, 1300);
+        } catch (err) {
+          this.fanHumSource?.disconnect();
+          this.fanHumSource = null;
+          this.fanHumGain = null;
+        }
+      }
+    }
+
+    private playTactileClick() {
+      if ((window as any).vhsAudio) {
+        (window as any).vhsAudio.playMechanicalClick();
+      }
+    }
+
+    private playProjectorClackSound() {
+      if ((window as any).vhsAudio) {
+        (window as any).vhsAudio.playTypewriterClick();
+      }
+    }
+
+    private playTypewriterTickSound() {
+      if ((window as any).vhsAudio) {
+        (window as any).vhsAudio.playTypewriterClick();
+      }
+    }
+
+    private playTapeInsertSound() {
+      if ((window as any).vhsAudio) {
+        (window as any).vhsAudio.playTapeInsert();
+      }
+    }
+
+    private playTapeEjectSound() {
+      if ((window as any).vhsAudio) {
+        (window as any).vhsAudio.playTapeEject();
+      }
+    }
+
+    // Lightbox modal zoom opener
+    private openLightboxModal() {
+      const lightbox = document.getElementById('lightboxModal');
+      const lightboxImg = document.getElementById('lightboxImage') as HTMLImageElement;
+      const lightboxTitle = document.getElementById('lightboxTitle');
+      const lightboxSeries = document.getElementById('lightboxSeries');
+
+      const data = this.activeFilteredData[this.activeIndex];
+      if (!lightbox || !lightboxImg || !data) return;
+
+      this.playTactileClick();
+
+      lightboxImg.src = data.src;
+      lightboxImg.alt = data.title;
+      if (lightboxTitle) lightboxTitle.textContent = data.title;
+      if (lightboxSeries) lightboxSeries.textContent = data.series;
+
+      lightbox.classList.add('active');
+      lightbox.setAttribute('aria-hidden', 'false');
+      document.body.style.overflow = 'hidden';
+
+      gsap.fromTo('.lightbox-overlay', { opacity: 0 }, { opacity: 1, duration: 0.45, ease: 'power2.out' });
+      gsap.fromTo('.lightbox-image-wrap', 
+        { scale: 0.88, opacity: 0, rotationX: -10 },
+        { scale: 1, opacity: 1, rotationX: 0, duration: 0.75, ease: 'cubic-bezier(0.25, 1, 0.5, 1)' }
+      );
+      gsap.fromTo('.lightbox-info', { y: 15, opacity: 0 }, { y: 0, opacity: 1, duration: 0.5, delay: 0.2, ease: 'power2.out' });
+    }
+  }
+
+  // Initialize workstation scripts
+  let controlRoom: CCTVController | null = null;
+  let beforePrepListenerInitialized = false;
+
+  function initControlRoomPage() {
+    if (!document.getElementById('tapesRack')) return;
+
+    // Defensive check to avoid duplicate controller running
+    if (controlRoom) {
+      controlRoom.destroy();
+      controlRoom = null;
+    }
+
+    controlRoom = new CCTVController();
+    controlRoom.init();
+
+    if (!beforePrepListenerInitialized) {
+      beforePrepListenerInitialized = true;
+      document.addEventListener('astro:before-preparation', () => {
+        if (controlRoom) {
+          controlRoom.destroy();
+          controlRoom = null;
+        }
+      });
+    }
+    // Pin the VCR console chassis on scroll only if it fits vertically in viewport
+    const workstation = document.querySelector('.cctv-workstation');
+    const workstationHeight = workstation ? (workstation as HTMLElement).offsetHeight : 0;
+    if (window.innerWidth > 990 && window.innerHeight >= workstationHeight + 40) {
+      ScrollTrigger.create({
+        trigger: ".cctv-studio",
+        pin: true,
+        start: "top top",
+        end: "+=100%", // user scrolls 100% of viewport height before unpinning
+        pinSpacing: true
+      });
+    }
+
+
+    // Close lightbox actions
+    const lightbox = document.getElementById('lightboxModal');
+    const closeBtn = document.getElementById('lightboxClose');
+    const overlay = document.getElementById('lightboxOverlay');
+
+    const closeLightbox = () => {
+      if (!lightbox) return;
+      if ((window as any).vhsAudio) {
+        (window as any).vhsAudio.playMechanicalClick();
+      }
+
+      gsap.to('.lightbox-overlay', { opacity: 0, duration: 0.35, ease: 'power2.in' });
+      gsap.to('.lightbox-image-wrap', { scale: 0.9, opacity: 0, duration: 0.4, ease: 'power2.in' });
+      gsap.to('.lightbox-info', { y: 10, opacity: 0, duration: 0.3, ease: 'power2.in' });
+
+      setTimeout(() => {
+        lightbox.classList.remove('active');
+        lightbox.setAttribute('aria-hidden', 'true');
+        document.body.style.overflow = '';
+      }, 420);
+    };
+
+    closeBtn?.addEventListener('click', closeLightbox);
+    overlay?.addEventListener('click', closeLightbox);
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && lightbox?.classList.contains('active')) {
+        closeLightbox();
+      }
+    });
+  }
+
+  document.addEventListener('astro:page-load', initControlRoomPage);
+</script>
+
+<style>
+  /* Override global navbar styling to be absolute on the gallery page only */
+  :global(.nav-split-header) {
+    position: absolute !important;
+    transform: translate(-50%, 0) !important;
+    transition: opacity 0.8s var(--ease-premium) !important;
+  }
+
+  /* CCTV Console Studio Base */
+  .cctv-studio {
+    width: 100%;
+    min-height: 100vh;
+    background-color: #050505;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 85px 24px 40px 24px;
+    overflow-x: hidden;
+  }
+
+  /* Low-opacity background stamps */
+  .darkroom-bg-stamps {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    overflow: hidden;
+  }
+
+  .bg-stamp {
+    position: absolute;
+    font-family: var(--font-sans-space);
+    font-weight: 800;
+    font-size: clamp(2rem, 5vw, 4.5rem);
+    color: rgba(255, 255, 255, 0.025);
+    border: 3px double rgba(255, 255, 255, 0.025);
+    padding: 10px 24px;
+    border-radius: 4px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    user-select: none;
+  }
+
+  .stamp-1 { top: 10%; left: 5%; transform: rotate(-12deg); }
+  .stamp-2 { top: 80%; left: 8%; transform: rotate(15deg); }
+  .stamp-3 { top: 18%; right: 5%; transform: rotate(6deg); }
+  .stamp-4 { top: 72%; right: 6%; transform: rotate(-10deg); }
+
+  /* Double bezel borders utility */
+  .border-double {
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    box-shadow: inset 0 0 10px rgba(0,0,0,0.8);
+    background: #0d0d0d;
+    border-radius: 12px;
+  }
+
+  /* Core console chassis layout */
+  .cctv-workstation {
+    position: relative;
+    width: min(1040px, 95vw);
+    z-index: 5;
+    background: #0b0b0b;
+    border: 1px solid rgba(255, 255, 255, 0.03);
+    box-shadow: 
+      0 35px 80px rgba(0,0,0,0.9),
+      0 0 120px rgba(0,0,0,0.95);
+    border-radius: 20px;
+    padding: 6px;
+  }
+
+  .cctv-inner-grid {
+    border-radius: 14px;
+    background: #121212;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    box-shadow: inset 0 0 25px rgba(0,0,0,0.95);
+  }
+
+  /* Two-column monitors deck grid (Cabinet Left, Aux deck column Right) */
+  .monitors-deck {
+    display: grid;
+    grid-template-columns: 1fr 340px;
+    gap: 12px;
+    width: 100%;
+  }
+
+  /* Primary Monitor Frame styling */
+  .primary-terminal-outer {
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    background: #0f0f0f;
+  }
+
+  .embedded-telemetry-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    border-top: 1px solid rgba(255, 255, 255, 0.05);
+    padding-top: 8px;
+    margin-top: 2px;
+  }
+
+  .telemetry-readout-item {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    font-size: 0.65rem;
+    line-height: 1.3;
+  }
+
+  .tel-tag {
+    color: var(--color-gray-light);
+    font-weight: 500;
+    letter-spacing: 0.05em;
+  }
+
+  .tel-val {
+    color: var(--color-white);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .crt-cabinet-chassis-row {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 12px;
+    width: 100%;
+    align-items: stretch;
+  }
+
+  .terminal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+    padding-bottom: 8px;
+  }
+
+  .terminal-title {
+    font-size: clamp(0.75rem, 1.2vw, 0.85rem);
+    letter-spacing: 0.1em;
+    color: var(--color-gray-light);
+    font-weight: 500;
+  }
+
+  .active-tag {
+    font-family: var(--font-sans-space);
+    font-size: clamp(0.7rem, 1.1vw, 0.8rem);
+    color: var(--color-white);
+    background: rgba(255,255,255,0.08);
+    padding: 3px 8px;
+    border-radius: 4px;
+  }
+
+  .crt-screen-container {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16/10;
+    border-radius: 8px;
+    background-color: #000000;
+    overflow: hidden;
+    box-shadow: inset 0 0 40px rgba(0,0,0,1);
+    border: 1px solid rgba(255,255,255,0.05);
+  }
+
+  /* Classic Right TV Bezel vents & knobs */
+  .tv-bezel-right {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: center;
+    background: #0b0b0b;
+    border: 1px solid rgba(255,255,255,0.04);
+    box-shadow: inset 0 0 10px rgba(0,0,0,0.9);
+    padding: 10px 4px;
+    border-radius: 6px;
+  }
+
+  .tv-speaker-vent {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    padding: 4px 6px;
+  }
+
+  .tv-speaker-vent span {
+    height: 3px;
+    width: 100%;
+    background: rgba(255, 255, 255, 0.04);
+    border-radius: 1px;
+    box-shadow: inset 0 1px 1px rgba(0,0,0,0.8);
+  }
+
+  .tv-knobs-row {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    margin: auto 0;
+  }
+
+  .small-knob-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .knob-label {
+    font-size: 0.45rem;
+    color: var(--color-gray-light);
+    letter-spacing: 0.05em;
+  }
+
+  .small-knob {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: #161616;
+    border: 1.5px solid rgba(255,255,255,0.1);
+    box-shadow: 0 2px 4px rgba(0,0,0,0.7), inset 0 1px 1px rgba(255,255,255,0.1);
+    position: relative;
+  }
+
+  .knob-marker {
+    position: absolute;
+    top: 2px;
+    left: 50%;
+    width: 2px;
+    height: 6px;
+    background: #ffffff;
+    transform: translateX(-50%);
+    opacity: 0.7;
+  }
+
+  .tv-brand-label {
+    font-family: var(--font-sans-syne);
+    font-size: 0.58rem;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    color: var(--color-gray-med);
+    text-shadow: 0 -1px 0 rgba(0,0,0,0.9);
+  }
+
+  /* Curved Concentric tube glare and scanlines filter */
+  .crt-glass-tube {
+    position: absolute;
+    inset: 0;
+    z-index: 10;
+    pointer-events: none;
+  }
+
+  .crt-glare {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at 50% 12%, rgba(255, 255, 255, 0.06) 0%, rgba(255,255,255,0) 65%);
+    mix-blend-mode: screen;
+  }
+
+  .crt-scanlines {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      rgba(18, 16, 16, 0) 50%, 
+      rgba(0, 0, 0, 0.38) 50%
+    );
+    background-size: 100% 4px;
+    opacity: 0.4;
+  }
+
+  .crt-phosphor-dust {
+    position: absolute;
+    inset: 0;
+  }
+
+  .dust-particle {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(1px);
+    mix-blend-mode: screen;
+  }
+
+  /* White static system load noise */
+  .crt-static-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 9;
+    opacity: 0;
+    pointer-events: none;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+    background-size: 120px 120px;
+    filter: contrast(2.2) brightness(0.9) grayscale(1);
+    mix-blend-mode: screen;
+  }
+
+  /* Cathode shut collapse */
+  .crt-power-off-dot {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 95%;
+    height: 4px;
+    background: #ffffff;
+    box-shadow: 0 0 15px rgba(255, 255, 255, 0.8), 0 0 3px #fff;
+    transform: translate(-50%, -50%) scaleX(0);
+    z-index: 12;
+    display: none;
+  }
+
+  .crt-screen-content {
+    width: 100%;
+    height: 100%;
+    position: relative;
+    filter: contrast(var(--crt-contrast, 1.0));
+  }
+
+  .crt-image {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    will-change: transform;
+    cursor: zoom-in;
+  }
+
+  /* Monochrome chromatic split layer adjustments */
+  .rgb-r { filter: drop-shadow(4px 0px 0px rgba(255,255,255,0.45)) contrast(1.1) brightness(1.0); }
+  .rgb-g { filter: drop-shadow(-2px 1px 0px rgba(255,255,255,0.3)); mix-blend-mode: screen; }
+  .rgb-b { filter: drop-shadow(0px -2px 0px rgba(255,255,255,0.3)); mix-blend-mode: screen; }
+
+  .crt-vignette {
+    position: absolute;
+    inset: 0;
+    box-shadow: inset 0 0 50px rgba(0,0,0,0.85);
+    pointer-events: none;
+    mix-blend-mode: multiply;
+  }
+
+  /* Telemetry OSD text HUD styling */
+  .cctv-hud-overlay {
+    position: absolute;
+    inset: 0;
+    padding: 16px;
+    z-index: 8;
+    pointer-events: none;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .hud-corners .corner {
+    position: absolute;
+    width: 12px;
+    height: 12px;
+    border: 1px solid rgba(255,255,255,0.4);
+  }
+
+  .corner.tl { top: 12px; left: 12px; border-right: 0; border-bottom: 0; }
+  .corner.tr { top: 12px; right: 12px; border-left: 0; border-bottom: 0; }
+  .corner.bl { bottom: 12px; left: 12px; border-right: 0; border-top: 0; }
+  .corner.br { bottom: 12px; right: 12px; border-left: 0; border-top: 0; }
+
+  .cctv-item {
+    font-family: var(--font-sans-space);
+    font-size: 0.7rem;
+    font-weight: 500;
+    color: var(--color-white);
+    opacity: 0.65;
+    text-shadow: 0 0 3px rgba(0,0,0,0.8);
+    position: absolute;
+  }
+
+  .cctv-item.top-left { top: 18px; left: 18px; }
+  .cctv-item.top-right { top: 18px; right: 18px; }
+  .cctv-item.bottom-left { bottom: 18px; left: 18px; }
+  .cctv-item.bottom-right { bottom: 18px; right: 18px; }
+
+  .rec-dot {
+    color: #ffffff;
+    animation: blinkDot 1s infinite alternate;
+  }
+
+  @keyframes blinkDot {
+    0% { opacity: 0.1; }
+    100% { opacity: 1; }
+  }
+
+  /* Right Column: Auxiliary feeds container (Houses Horizontal remote & Aux screens grid) */
+  .aux-monitors-deck {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    width: 100%;
+  }
+
+  .aux-monitors-grid-container {
+    background: #0f0f0f;
+    padding: 12px;
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 12px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .aux-deck-header-interactive {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+    padding-bottom: 6px;
+    width: 100%;
+  }
+
+  .aux-deck-header-interactive .deck-header-label {
+    border-bottom: none !important;
+    padding-bottom: 0 !important;
+  }
+
+  .aux-drawer-toggle-btn {
+    background: transparent;
+    border: none;
+    color: var(--color-white);
+    font-family: var(--font-sans-space);
+    font-size: 0.65rem;
+    font-weight: 700;
+    cursor: pointer;
+    padding: 2px 8px;
+    border-radius: 4px;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    background-color: rgba(255, 255, 255, 0.03);
+    transition: all 0.2s ease;
+    display: none; /* Hidden by default on Desktop */
+  }
+
+  .aux-drawer-toggle-btn:hover {
+    background-color: var(--color-white);
+    color: #000000;
+    border-color: var(--color-white);
+  }
+
+  .aux-grid-collapsible {
+    display: block;
+    height: auto;
+    max-height: none;
+    opacity: 1;
+    overflow: visible;
+  }
+
+  .deck-header-label {
+    font-size: 0.72rem;
+    letter-spacing: 0.1em;
+    color: var(--color-gray-light);
+    font-weight: 500;
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+    padding-bottom: 6px;
+  }
+
+  .aux-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    height: 100%;
+  }
+
+  .aux-terminal {
+    background: #070707;
+    padding: 4px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    cursor: pointer;
+    transition: border-color 0.3s ease, background 0.3s ease;
+  }
+
+  .aux-terminal:hover,
+  .aux-terminal:active {
+    border-color: var(--color-white);
+    background: #111111;
+  }
+
+  .aux-terminal.aux-on-air {
+    border-color: var(--color-white);
+    background: #161616;
+  }
+
+  .aux-screen-header {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.58rem;
+    color: var(--color-gray-light);
+    padding: 2px 4px;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+  }
+
+  .aux-on-air-tag {
+    font-weight: 600;
+  }
+
+  .aux-terminal.aux-on-air .aux-on-air-tag {
+    color: var(--color-white);
+  }
+
+  .aux-screen-viewport {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16/10;
+    border-radius: 4px;
+    overflow: hidden;
+    background: #000;
+  }
+
+  .aux-thumb-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0.55;
+    transition: opacity 0.3s ease;
+  }
+
+  .aux-terminal.aux-on-air .aux-thumb-img {
+    opacity: 0.95;
+  }
+
+  .aux-static-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 5;
+    pointer-events: none;
+    opacity: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+    background-size: 100px 100px;
+    filter: contrast(2) grayscale(1);
+    mix-blend-mode: screen;
+  }
+
+  .aux-feed-label {
+    position: absolute;
+    bottom: 4px;
+    left: 6px;
+    font-size: 0.52rem;
+    color: #fff;
+    opacity: 0.7;
+    background: rgba(0,0,0,0.65);
+    padding: 1px 4px;
+    border-radius: 2px;
+  }
+
+  /* VCR Deck and Cassette Rack drawer */
+  .vcr-chassis-deck {
+    display: grid;
+    grid-template-columns: minmax(280px, 420px) 1fr;
+    gap: 16px;
+    width: 100%;
+  }
+
+  .vcr-machine {
+    padding: 12px 16px;
+    background: #0f0f0f;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  .vcr-logo {
+    font-size: 0.65rem;
+    letter-spacing: 0.15em;
+    color: var(--color-gray-light);
+    font-weight: 600;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+    padding-bottom: 6px;
+  }
+
+  .vcr-controls-wrap {
+    display: grid;
+    grid-template-columns: 1.2fr 1fr;
+    gap: 12px;
+  }
+
+  .vcr-tape-slot-outer {
+    background: #050505;
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 6px;
+    height: 48px;
+    position: relative;
+    overflow: hidden;
+    box-shadow: inset 0 2px 6px rgba(0,0,0,0.9);
+    align-self: center;
+  }
+
+  .vcr-slot-hinge {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: #090909;
+    transition: transform 0.4s ease;
+  }
+
+  .vcr-slot-door-text {
+    font-size: 0.55rem;
+    letter-spacing: 0.05em;
+    color: var(--color-gray-light);
+    font-weight: 500;
+  }
+
+  .vcr-active-tape-glow {
+    position: absolute;
+    bottom: 2px;
+    width: 80%;
+    height: 2px;
+    background: var(--color-white);
+    box-shadow: 0 0 6px var(--color-white);
+    opacity: 0;
+    transition: opacity 0.3s ease;
+  }
+
+  .vcr-led-display {
+    background: #070707;
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 6px;
+    padding: 6px 12px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    justify-content: center;
+    box-shadow: inset 0 0 8px rgba(0,0,0,0.85);
+  }
+
+  .vcr-display-header {
+    font-size: 0.5rem;
+    letter-spacing: 0.05em;
+    color: var(--color-gray-light);
+  }
+
+  .vcr-display-main {
+    font-size: 0.95rem;
+    color: var(--color-white);
+    font-weight: 600;
+    text-shadow: 0 0 5px rgba(255,255,255,0.25);
+  }
+
+  .vcr-display-small {
+    font-size: 0.55rem;
+    color: var(--color-gray-light);
+  }
+
+  .vcr-mech-buttons {
+    grid-column: span 2;
+    display: flex;
+    gap: 8px;
+    margin-top: 4px;
+  }
+
+  .vcr-btn {
+    flex: 1;
+    background: #181818;
+    border: 1px solid rgba(255,255,255,0.07);
+    border-radius: 4px;
+    padding: 6px;
+    color: var(--color-gray-light);
+    font-size: 0.62rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+
+  .vcr-btn:hover,
+  .vcr-btn:active {
+    background: #252525;
+    color: var(--color-white);
+  }
+
+  .vcr-btn.active {
+    background: #ffffff;
+    color: #000;
+    border-color: #ffffff;
+  }
+
+  /* VHS Cassette rack shelf */
+  .vhs-shelf-container {
+    background: #0f0f0f;
+    padding: 12px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    overflow: visible;
+    min-width: 0;
+  }
+
+  .vhs-shelf-header {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.65rem;
+    letter-spacing: 0.1em;
+    color: var(--color-gray-light);
+    font-weight: 500;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+    padding-bottom: 6px;
+  }
+
+  .vhs-tapes-rack {
+    display: flex;
+    gap: 12px;
+    overflow-x: auto;
+    padding-bottom: 6px;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(255, 255, 255, 0.15) rgba(255, 255, 255, 0.02);
+  }
+
+  .vhs-tapes-rack::-webkit-scrollbar {
+    height: 4px;
+  }
+
+  .vhs-tapes-rack::-webkit-scrollbar-track {
+    background: rgba(255, 255, 255, 0.02);
+    border-radius: 10px;
+  }
+
+  .vhs-tapes-rack::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.15);
+    border-radius: 10px;
+    transition: background 0.3s ease;
+  }
+
+  .vhs-tapes-rack::-webkit-scrollbar-thumb:hover {
+    background: rgba(255, 255, 255, 0.5);
+  }
+
+  .vhs-tape-card {
+    flex: 0 0 110px;
+    background: #0a0a0a;
+    height: 72px;
+    display: flex;
+    flex-direction: column;
+    cursor: pointer;
+    position: relative;
+    transition: transform 0.3s var(--ease-premium), border-color 0.3s ease;
+  }
+
+  .vhs-tape-card:hover,
+  .vhs-tape-card:active {
+    transform: translateY(-8px);
+    border-color: rgba(255,255,255,0.3);
+  }
+
+  .vhs-tape-card.tape-loaded-in-vcr {
+    border-color: var(--color-white);
+    box-shadow: 0 0 15px rgba(255,255,255,0.2);
+    transform: translateY(-4px) scale(0.95);
+    opacity: 0.6;
+  }
+
+  .vhs-spine {
+    background: #ffffff;
+    color: #000;
+    padding: 3px 6px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    border-bottom: 1px solid #222;
+    height: 38px;
+  }
+
+  .vhs-handwritten {
+    font-family: var(--font-sans-space);
+    font-size: 0.55rem;
+    font-weight: 700;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .vhs-code {
+    font-size: 0.45rem;
+    opacity: 0.7;
+    letter-spacing: 0.05em;
+  }
+
+  .vhs-body {
+    flex: 1;
+    background: #090909;
+    padding: 4px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+
+  .tape-window {
+    width: 70%;
+    height: 12px;
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 2px;
+    box-shadow: inset 0 1px 3px rgba(0,0,0,0.9);
+  }
+
+  /* Bottom Utility EXIF Desk Panel */
+  .desk-utilities-bar {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+
+  .exif-desk-panel {
+    padding: 16px 20px;
+    background: #0f0f0f;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    width: 100%;
+    max-width: 680px;
+  }
+
+  .utility-label {
+    font-size: 0.58rem;
+    letter-spacing: 0.15em;
+    color: var(--color-gray-light);
+    font-weight: 600;
+    text-transform: uppercase;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+    padding-bottom: 6px;
+    text-align: center;
+  }
+
+  .exif-grid-layout {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+  }
+
+  .exif-row {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-size: 0.72rem;
+    line-height: 1.4;
+  }
+
+  .exif-tag {
+    color: var(--color-gray-light);
+    font-weight: 500;
+    letter-spacing: 0.05em;
+  }
+
+  .exif-value {
+    color: var(--color-white);
+  }
+
+  /* Rack Mounted Horizontal Remote Panel styling */
+  .horizontal-remote-bar {
+    background: #0f0f0f;
+    padding: 10px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    width: 100%;
+  }
+
+  .remote-row-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+    padding-bottom: 6px;
+  }
+
+  .remote-brand-wrap {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .remote-brand {
+    font-size: 0.6rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    color: var(--color-gray-light);
+  }
+
+  .remote-status-led {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background-color: #181818;
+    transition: all 0.3s ease;
+  }
+
+  .remote-dial-wrap {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    width: 140px;
+  }
+
+  .dial-label {
+    font-size: 0.48rem;
+    color: var(--color-gray-light);
+    letter-spacing: 0.05em;
+    white-space: nowrap;
+  }
+
+  .remote-bar-glow {
+    height: 3px;
+    flex: 1;
+    background: #050505;
+    border-radius: 1px;
+    overflow: hidden;
+  }
+
+  .bar-fill {
+    height: 100%;
+    width: 100%;
+    background: #ffffff;
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.5s ease;
+  }
+
+  .remote-btn-row {
+    display: flex;
+    gap: 8px;
+    width: 100%;
+  }
+
+  .remote-btn {
+    flex: 1;
+    background: #181818;
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 4px;
+    padding: 6px 4px;
+    color: var(--color-gray-light);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+
+  .remote-btn:hover,
+  .remote-btn:active {
+    background: #252525;
+    color: var(--color-white);
+  }
+
+  .btn-icon {
+    font-size: 0.65rem;
+  }
+
+  .btn-label {
+    font-size: 0.55rem;
+    font-weight: 500;
+  }
+
+  .remote-btn.active {
+    background: #fff;
+    color: #000;
+    border-color: #fff;
+  }
+
+  /* Fullscreen Modal lightbox zoom styling */
+  .lightbox-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    display: none;
+    justify-content: center;
+    align-items: center;
+    padding: 24px;
+  }
+
+  .lightbox-modal.active {
+    display: flex;
+  }
+
+  .lightbox-overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.95);
+    backdrop-filter: blur(15px);
+    opacity: 0;
+  }
+
+  .lightbox-close {
+    position: absolute;
+    top: 30px;
+    right: 30px;
+    width: 50px;
+    height: 50px;
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 50%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    cursor: pointer;
+    z-index: 10;
+    transition: all 0.4s var(--ease-premium);
+  }
+
+  .lightbox-close:hover {
+    background: #ffffff;
+    border-color: #ffffff;
+    transform: scale(1.08) rotate(90deg);
+  }
+
+  .close-line-1, .close-line-2 {
+    position: absolute;
+    width: 18px;
+    height: 1.5px;
+    background: var(--color-white);
+    transition: background 0.4s ease;
+  }
+
+  .lightbox-close:hover .close-line-1,
+  .lightbox-close:hover .close-line-2 {
+    background: #000000;
+  }
+
+  .close-line-1 { transform: rotate(45deg); }
+  .close-line-2 { transform: rotate(-45deg); }
+
+  .lightbox-content {
+    position: relative;
+    z-index: 5;
+    max-width: 900px;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .lightbox-image-wrap {
+    width: 100%;
+    aspect-ratio: 16/10;
+    max-height: 75vh;
+  }
+
+  .lightbox-image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .lightbox-info {
+    text-align: center;
+    opacity: 0;
+  }
+
+  .lightbox-info h3 {
+    font-size: clamp(1.2rem, 3vw, 2.2rem);
+    color: var(--color-white);
+    margin-top: 4px;
+  }
+
+  /* ═══════════════════════════════════════════════════════════════
+     RESPONSIVE INTERPRETATION & LAYOUT REFLOWS
+     ═══════════════════════════════════════════════════════════════ */
+  
+  @media (max-width: 990px) {
+    .darkroom-bg-stamps {
+      display: none !important;
+    }
+
+    .cctv-studio {
+      padding: 95px 16px 40px 16px;
+      justify-content: flex-start !important;
+    }
+
+    .monitors-deck {
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+
+    .vcr-chassis-deck {
+      grid-template-columns: 1fr;
+    }
+
+    .vhs-shelf-container {
+      order: 1;
+    }
+
+    .vcr-machine {
+      order: 2;
+    }
+
+    .vhs-tapes-rack {
+      justify-content: flex-start;
+    }
+
+    .exif-grid-layout {
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    .aux-drawer-toggle-btn {
+      display: none !important;
+    }
+
+    .aux-grid-collapsible {
+      display: block;
+      height: auto;
+      max-height: none !important;
+      opacity: 1 !important;
+      overflow: visible !important;
+    }
+
+    .aux-grid {
+      grid-template-columns: repeat(3, 1fr);
+    }
+
+    .embedded-telemetry-row {
+      grid-template-columns: 1fr 1fr !important;
+      gap: 10px !important;
+    }
+  }
+
+  @media (max-width: 600px) {
+    .horizontal-remote-bar {
+      /* Keep remote bar visible on mobile for power control */
+      display: flex !important;
+    }
+
+    .aux-deck-header-interactive {
+      flex-wrap: wrap;
+      row-gap: 10px;
+      padding-bottom: 8px;
+    }
+
+    .aux-deck-header-interactive .deck-header-label {
+      display: inline-block !important;
+      flex: 0 1 auto;
+      font-size: 0.65rem !important;
+      order: 1;
+    }
+
+    .aux-drawer-toggle-btn {
+      display: block !important;
+      flex: 0 0 auto;
+      order: 2;
+    }
+
+    .aux-paging-bar {
+      width: 100%;
+      justify-content: center;
+      border-top: 1px dashed rgba(255, 255, 255, 0.06);
+      padding-top: 8px;
+      margin-top: 2px;
+      gap: 16px;
+      order: 3;
+    }
+
+    .aux-grid-collapsible {
+      max-height: 0 !important;
+      opacity: 0 !important;
+      overflow: hidden !important;
+      transition: max-height 0.4s cubic-bezier(0.25, 1, 0.5, 1), opacity 0.4s ease, margin-top 0.4s ease;
+      width: 100%;
+    }
+
+    .aux-grid-collapsible.expanded {
+      max-height: 520px !important;
+      opacity: 1 !important;
+      margin-top: 10px;
+    }
+
+    .aux-grid {
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .cctv-studio {
+      padding: 70px 10px 30px 10px;
+    }
+
+    .embedded-telemetry-row {
+      grid-template-columns: 1fr !important;
+      gap: 6px !important;
+      padding-top: 8px !important;
+    }
+
+    .telemetry-readout-item {
+      flex-direction: row;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .tel-val {
+      text-align: right;
+      max-width: 70%;
+      white-space: normal;
+      word-break: break-all;
+    }
+
+    .cctv-inner-grid {
+      padding: 10px;
+    }
+
+    .crt-cabinet-chassis-row {
+      grid-template-columns: 1fr;
+    }
+
+    .remote-row-top {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .remote-dial-wrap {
+      width: 100%;
+    }
+
+    .remote-btn-row {
+      flex-wrap: nowrap;
+      gap: 6px;
+    }
+
+    .remote-btn {
+      flex: 1;
+      padding: 6px 2px;
+      min-height: 44px;
+    }
+
+    .vcr-controls-wrap {
+      grid-template-columns: 1fr;
+    }
+
+    .vcr-btn {
+      min-height: 44px;
+    }
+
+    .vcr-led-display {
+      align-items: center;
+      padding: 8px;
+    }
+
+    .vcr-mech-buttons {
+      grid-column: span 1;
+    }
+
+    .vhs-tape-card {
+      flex: 0 0 95px;
+      height: 64px;
+    }
+
+    .vhs-spine {
+      height: 32px;
+    }
+  }
+
+  /* Prefers-reduced-motion triggers */
+  @media (prefers-reduced-motion: reduce) {
+    .crt-static-overlay, .aux-static-overlay {
+      background-image: none !important;
+    }
+
+    .dust-particle {
+      animation: none !important;
+    }
+  }
+
+  /* =========================================================================
+     VHS TRAINING TAPE TUTORIAL STYLING
+     ========================================================================= */
+
+  /* Special Yellow Spine Tutorial VHS Tape */
+  .special-tutorial-tape {
+    border-color: rgba(255, 165, 0, 0.35) !important;
+  }
+  .special-tutorial-tape:hover {
+    border-color: rgba(255, 165, 0, 0.8) !important;
+  }
+  .tutorial-spine {
+    background: #ffcc00 !important; /* Industrial Warning Yellow */
+    color: #000000 !important;
+  }
+  .tutorial-spine .vhs-handwritten {
+    font-weight: 800;
+  }
+
+  /* Focus and Highlight Styling */
+  .cctv-workstation.tutorial-active-mode .primary-terminal-outer,
+  .cctv-workstation.tutorial-active-mode .aux-monitors-grid-container,
+  .cctv-workstation.tutorial-active-mode .vcr-chassis-deck,
+  .cctv-workstation.tutorial-active-mode .horizontal-remote-bar {
+    transition: opacity 0.5s ease, box-shadow 0.5s ease, border-color 0.5s ease;
+  }
+
+  .cctv-workstation.tutorial-active-mode:not(.tutorial-highlighted) .aux-monitors-grid-container:not(.tutorial-highlighted),
+  .cctv-workstation.tutorial-active-mode:not(.tutorial-highlighted) .vcr-chassis-deck:not(.tutorial-highlighted),
+  .cctv-workstation.tutorial-active-mode:not(.tutorial-highlighted) .horizontal-remote-bar:not(.tutorial-highlighted) {
+    opacity: 0.25;
+    pointer-events: none;
+  }
+
+  .cctv-workstation.tutorial-active-mode:not(.tutorial-highlighted) .primary-terminal-outer:not(.tutorial-highlighted) {
+    /* Keep the primary terminal (CRT monitor) bright and active so the tutorial OSD is always readable and clickable */
+    opacity: 1;
+    pointer-events: auto !important;
+  }
+
+  .tutorial-highlighted {
+    position: relative;
+    z-index: 100;
+    opacity: 1 !important;
+    border-color: var(--color-osd-primary, var(--color-white)) !important;
+    box-shadow: 0 0 22px var(--color-osd-shadow, rgba(255, 255, 255, 0.25)), 
+                inset 0 0 12px var(--color-osd-shadow, rgba(255, 255, 255, 0.25)) !important;
+    animation: slowPulseHighlight 2.5s infinite alternate;
+  }
+
+  @keyframes slowPulseHighlight {
+    0% {
+      box-shadow: 0 0 12px var(--color-osd-shadow, rgba(255, 255, 255, 0.15)), 
+                  inset 0 0 6px var(--color-osd-shadow, rgba(255, 255, 255, 0.15));
+    }
+    100% {
+      box-shadow: 0 0 28px var(--color-osd-shadow, rgba(255, 255, 255, 0.45)), 
+                  inset 0 0 14px var(--color-osd-shadow, rgba(255, 255, 255, 0.45));
+    }
+  }
+
+  /* CRT Tutorial screen design */
+  .crt-tutorial-content {
+    position: absolute;
+    inset: 0;
+    z-index: 99;
+    background: #030303;
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    font-family: var(--font-sans-space);
+  }
+
+  .tutorial-inner {
+    width: 100%;
+    height: 100%;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    background: rgba(255, 255, 255, 0.01);
+    border-radius: 6px;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    box-sizing: border-box;
+  }
+
+  .tutorial-header-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    border-bottom: 1px dashed rgba(255, 255, 255, 0.15);
+    padding-bottom: 8px;
+    color: var(--color-osd-primary, var(--color-white));
+  }
+
+  .tutorial-pulse-dot {
+    font-size: 0.75rem;
+    color: var(--color-osd-primary, var(--color-white));
+    animation: blinkDot 1s infinite alternate;
+  }
+
+  .tutorial-title-text {
+    font-size: 0.85rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  .tutorial-body-text {
+    font-size: 0.72rem;
+    line-height: 1.6;
+    color: var(--color-gray-light);
+    white-space: pre-wrap;
+    min-height: 120px;
+    overflow-y: auto;
+    font-family: var(--font-sans-space);
+  }
+
+  .tutorial-nav-controls {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-top: 1px dashed rgba(255, 255, 255, 0.15);
+    padding-top: 10px;
+  }
+
+  .tut-nav-btn {
+    background: transparent;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    color: var(--color-gray-light);
+    font-family: var(--font-sans-space);
+    font-size: 0.65rem;
+    font-weight: 600;
+    cursor: pointer;
+    padding: 4px 10px;
+    border-radius: 4px;
+    transition: all 0.2s ease;
+  }
+
+  .tut-nav-btn:hover:not(:disabled) {
+    background: var(--color-osd-primary, var(--color-white));
+    color: #000000;
+    border-color: var(--color-osd-primary, var(--color-white));
+  }
+
+  .tut-nav-btn:disabled {
+    opacity: 0.3;
+    cursor: not-allowed;
+  }
+
+  /* Distinct glowing green NEXT button */
+  #tutNextBtn {
+    background: rgba(0, 255, 68, 0.05);
+    color: #00ff44;
+    border-color: rgba(0, 255, 68, 0.3);
+    box-shadow: 0 0 8px rgba(0, 255, 68, 0.1);
+  }
+
+  #tutNextBtn:hover:not(:disabled) {
+    background: #00ff44 !important;
+    color: #000000 !important;
+    border-color: #00ff44 !important;
+    box-shadow: 0 0 15px rgba(0, 255, 68, 0.6) !important;
+  }
+
+  .tut-step-dots {
+    display: flex;
+    gap: 6px;
+  }
+
+  .tut-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.15);
+    transition: background 0.3s ease, box-shadow 0.3s ease;
+  }
+
+  .tut-dot.active {
+    background: var(--color-osd-primary, var(--color-white));
+    box-shadow: 0 0 6px var(--color-osd-shadow, rgba(255, 255, 255, 0.4));
+  }
+
+  /* Responsive Mobile override for CRT Tutorial OSD */
+  @media (max-width: 768px) {
+    .crt-tutorial-content {
+      padding: 10px !important;
+    }
+
+    .tutorial-inner {
+      padding: 10px !important;
+    }
+
+    .tutorial-body-text {
+      min-height: 50px !important;
+      flex: 1 !important;
+      font-size: 0.65rem !important;
+      line-height: 1.4 !important;
+      margin: 6px 0 !important;
+    }
+
+    .tutorial-header-bar {
+      padding-bottom: 6px !important;
+      gap: 6px !important;
+    }
+
+    .tutorial-title-text {
+      font-size: 0.72rem !important;
+    }
+
+    .tutorial-nav-controls {
+      padding-top: 8px !important;
+    }
+
+    .tut-nav-btn {
+      font-size: 0.6rem !important;
+      padding: 3px 8px !important;
+    }
+
+    .tut-dot {
+      width: 5px !important;
+      height: 5px !important;
+    }
+  }
+
+  /* Theme Presets Variables Mapping */
+  :global(.theme-green) {
+    --color-osd-primary: #00ff44;
+    --color-osd-shadow: rgba(0, 255, 68, 0.4);
+  }
+  :global(.theme-amber) {
+    --color-osd-primary: #ffb000;
+    --color-osd-shadow: rgba(255, 176, 0, 0.4);
+  }
+  :global(:not(.theme-green):not(.theme-amber)) {
+    --color-osd-primary: #ffffff;
+    --color-osd-shadow: rgba(255, 255, 255, 0.25);
+  }
+
+  /* Power Button Boot Guide Pulse & Arrow */
+  .btn-power.pulse-boot-glow {
+    position: relative !important;
+    animation: pulseRedGlow 1s infinite alternate !important;
+    border-color: #ff3b30 !important;
+    color: #ff3b30 !important;
+  }
+
+  .btn-power.pulse-boot-glow::after {
+    content: "▼ เปิดเครื่องตรงนี้";
+    position: absolute;
+    bottom: calc(100% + 10px);
+    left: 50%;
+    transform: translateX(-50%);
+    background: #ff3b30;
+    color: #ffffff;
+    font-family: var(--font-sans-space);
+    font-size: 0.52rem;
+    font-weight: 700;
+    padding: 3px 7px;
+    border-radius: 3px;
+    white-space: nowrap;
+    box-shadow: 0 0 12px rgba(255, 59, 48, 0.7);
+    pointer-events: none;
+    z-index: 1000;
+    animation: bounceVertical 0.8s infinite alternate;
+  }
+
+  @keyframes bounceVertical {
+    0% {
+      transform: translate(-50%, 0);
+    }
+    100% {
+      transform: translate(-50%, -4px);
+    }
+  }
+
+  @keyframes pulseRedGlow {
+    0% {
+      box-shadow: 0 0 4px rgba(255, 59, 48, 0.2);
+    }
+    100% {
+      box-shadow: 0 0 15px rgba(255, 59, 48, 0.8);
+      background: rgba(255, 59, 48, 0.12);
+    }
+  }
+
+  /* Pagination styling for auxiliary monitors */
+  .aux-paging-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-family: var(--font-sans-space);
+  }
+  .aux-page-btn {
+    background: transparent;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    color: var(--color-gray-light);
+    font-size: 0.6rem;
+    cursor: pointer;
+    padding: 2px 6px;
+    border-radius: 3px;
+    transition: all 0.2s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .aux-page-btn:hover:not(:disabled),
+  .aux-page-btn:active:not(:disabled) {
+    background: #ffffff;
+    color: #000000;
+    border-color: #ffffff;
+  }
+  @media (max-width: 600px) {
+    .aux-page-btn {
+      min-height: 44px;
+      min-width: 44px;
+    }
+  }
+  .aux-page-btn:disabled {
+    opacity: 0.25;
+    cursor: not-allowed;
+  }
+  .aux-page-num {
+    font-size: 0.65rem;
+    color: var(--color-white);
+    min-width: 32px;
+    text-align: center;
+  }
+
+  /* Empty/offline aux monitors styling */
+  .aux-terminal.aux-empty {
+    pointer-events: none;
+    border-color: rgba(255, 255, 255, 0.02) !important;
+    background: #020202 !important;
+  }
+  .aux-terminal.aux-empty .aux-thumb-img {
+    opacity: 0 !important;
+    display: none;
+  }
+  .aux-terminal.aux-empty .aux-static-overlay {
+    opacity: 0.35 !important;
+  }
+  .aux-terminal.aux-empty .aux-feed-label {
+    opacity: 0.3;
+  }
+  .aux-terminal.aux-empty .aux-screen-header {
+    opacity: 0.3;
+  }
+
+  /* Retro blinking caution prompt for no-tape state */
+  .crt-no-tape-prompt {
+    position: absolute;
+    inset: 0;
+    z-index: 98;
+    background: #000;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+    box-sizing: border-box;
+  }
+  .no-tape-inner {
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    color: var(--color-osd-primary, var(--color-white));
+    text-shadow: 0 0 8px var(--color-osd-shadow, rgba(255, 255, 255, 0.4));
+  }
+  .warning-icon {
+    font-size: 2.2rem;
+    animation: warningBlink 1s infinite steps(2);
+  }
+  .warning-title {
+    font-size: 0.9rem;
+    font-weight: 700;
+    letter-spacing: 0.08rem;
+  }
+  .warning-subtitle {
+    font-size: 0.72rem;
+    opacity: 0.85;
+    animation: warningBlink 1.5s infinite steps(2);
+  }
+  @keyframes warningBlink {
+    0% { opacity: 0.2; }
+    100% { opacity: 1; }
+  }
+
+  /* Telemetry row visual updates and layout updates */
+  .embedded-telemetry-row {
+    display: grid;
+    grid-template-columns: 1fr 1.2fr 0.9fr 1.1fr 1fr;
+    gap: 12px;
+    border-top: 3px double rgba(255, 255, 255, 0.08);
+    padding: 10px 14px;
+    margin-top: auto;
+    background: rgba(0, 0, 0, 0.25);
+    box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.85);
+    border-radius: 6px;
+  }
+</style>

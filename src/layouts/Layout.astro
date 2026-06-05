@@ -1,0 +1,3276 @@
+---
+import '../styles/global.css';
+import GrainOverlay from '../components/GrainOverlay.astro';
+import CustomCursor from '../components/CustomCursor.astro';
+import Navigation from '../components/Navigation.astro';
+import { ClientRouter } from 'astro:transitions';
+
+interface Props {
+  title: string;
+  description?: string;
+}
+
+const { title, description = "Cinematic, Liminal, and Dreamcore Photo Gallery Portfolio" } = Astro.props;
+---
+
+<!DOCTYPE html>
+<html lang="th" transition:animate="none">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="generator" content={Astro.generator} />
+    
+    <!-- SEO Optimization -->
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <ClientRouter />
+  </head>
+  <body>
+
+
+    <!-- Top Progress Bar (Astro Page Transitions indicator) -->
+    <div class="route-progress-bar" id="routeProgressBar"></div>
+
+    <!-- Global CRT Screen Overlay (Always active, customized via CSS vars) -->
+    <div class="global-crt-screen" id="globalCrtScreen" aria-hidden="true" transition:persist>
+      <div class="global-scanlines"></div>
+      <div class="global-crt-vignette"></div>
+      <div class="global-vhs-distortion"></div>
+      <div class="global-color-filter"></div>
+    </div>
+
+
+
+    <!-- Full-screen VHS Tracking Failure Peak Scroll Overlay -->
+    <div class="vhs-tracking-failure-overlay" id="vhsTrackingFailure" aria-hidden="true" transition:persist></div>
+
+    <!-- VCR OSD Setup Menu Overlay -->
+    <div class="vhs-osd-menu hide-on-focus" id="vhsOsdMenu" transition:persist>
+      <div class="osd-menu-inner">
+        <div class="osd-title">SYSTEM SETUP</div>
+        <hr class="osd-divider" />
+        <div class="osd-item">
+          <span>GLITCH FX</span>
+          <div class="osd-control">
+            <span class="osd-btn-arrow" id="fxToggleDec" role="button" aria-label="Toggle Glitch FX">◀</span>
+            <span class="osd-val" id="fxToggleVal">ON</span>
+            <span class="osd-btn-arrow" id="fxToggleInc" role="button" aria-label="Toggle Glitch FX">▶</span>
+          </div>
+        </div>
+        <div class="osd-item">
+          <span>SCANLINES</span>
+          <div class="osd-control">
+            <span class="osd-btn-arrow" id="scanlinesDec" role="button" aria-label="Decrease Scanlines">◀</span>
+            <span class="osd-val" id="scanlinesVal">40%</span>
+            <span class="osd-btn-arrow" id="scanlinesInc" role="button" aria-label="Increase Scanlines">▶</span>
+          </div>
+        </div>
+        <div class="osd-item">
+          <span>FILM GRAIN</span>
+          <div class="osd-control">
+            <span class="osd-btn-arrow" id="grainDec" role="button" aria-label="Decrease Grain">◀</span>
+            <span class="osd-val" id="grainVal">25%</span>
+            <span class="osd-btn-arrow" id="grainInc" role="button" aria-label="Increase Grain">▶</span>
+          </div>
+        </div>
+        <div class="osd-item">
+          <span>VHS STATIC</span>
+          <div class="osd-control">
+            <span class="osd-btn-arrow" id="distDec" role="button" aria-label="Decrease Distortion">◀</span>
+            <span class="osd-val" id="distVal">20%</span>
+            <span class="osd-btn-arrow" id="distInc" role="button" aria-label="Increase Distortion">▶</span>
+          </div>
+        </div>
+        <div class="osd-item">
+          <span>SCREEN COLOR</span>
+          <div class="osd-control">
+            <span class="osd-btn-arrow" id="themeDec" role="button" aria-label="Previous Filter">◀</span>
+            <span class="osd-val" id="themeVal">MONO</span>
+            <span class="osd-btn-arrow" id="themeInc" role="button" aria-label="Next Filter">▶</span>
+          </div>
+        </div>
+        <div class="osd-item">
+          <span>MASTER VOL</span>
+          <div class="osd-control">
+            <span class="osd-btn-arrow" id="volMasterDec" role="button" aria-label="Decrease Master Vol">◀</span>
+            <span class="osd-val" id="volMasterVal">80%</span>
+            <span class="osd-btn-arrow" id="volMasterInc" role="button" aria-label="Increase Master Vol">▶</span>
+          </div>
+        </div>
+        <div class="osd-item">
+          <span>SYSTEM HUM</span>
+          <div class="osd-control">
+            <span class="osd-btn-arrow" id="volHumDec" role="button" aria-label="Decrease Hum Vol">◀</span>
+            <span class="osd-val" id="volHumVal">60%</span>
+            <span class="osd-btn-arrow" id="volHumInc" role="button" aria-label="Increase Hum Vol">▶</span>
+          </div>
+        </div>
+        <div class="osd-item">
+          <span>EFFECTS</span>
+          <div class="osd-control">
+            <span class="osd-btn-arrow" id="volEffectsDec" role="button" aria-label="Decrease Effects Vol">◀</span>
+            <span class="osd-val" id="volEffectsVal">80%</span>
+            <span class="osd-btn-arrow" id="volEffectsInc" role="button" aria-label="Increase Effects Vol">▶</span>
+          </div>
+        </div>
+        <div class="osd-footer">[SETUP TO EXIT]</div>
+      </div>
+    </div>
+
+    <!-- Fullscreen VHS Glitch & CRT Static Page Transition Overlay is created dynamically in JS and attached to html to prevent FOUC / detaching flash -->
+
+    <!-- Fullscreen VHS Analog Horror & Dreamcore Loader -->
+    <div class="darkroom-loader" id="darkroomLoader" transition:persist>
+      <!-- CRT Screen Effect Overlays -->
+      <div class="crt-overlay"></div>
+      <div class="scanlines"></div>
+      
+      <!-- VHS Camcorder Tape Telemetry -->
+      <div class="vhs-telemetry font-sans-space">
+        <div class="vhs-left">
+          <div class="vhs-rec-wrap">
+            <span class="vhs-rec-dot"></span>
+            <span>REC</span>
+          </div>
+          <div class="vhs-time" id="vhsTime">PLAY 0:00:00</div>
+        </div>
+        <div class="vhs-right">
+          <span>AUTO</span>
+          <span>BATT ■■■■□</span>
+        </div>
+      </div>
+
+      <div class="loader-content">
+        <!-- Vintage Film Countdown Leader -->
+        <div class="film-countdown-wrap">
+          <svg class="countdown-svg" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="50" cy="50" r="42" fill="none" stroke="rgba(255, 255, 255, 0.15)" stroke-width="0.75" />
+            <circle cx="50" cy="50" r="38" fill="none" stroke="rgba(255, 255, 255, 0.08)" stroke-width="1.5" />
+            <line x1="50" y1="2" x2="50" y2="98" stroke="rgba(255, 255, 255, 0.05)" stroke-width="0.5" />
+            <line x1="2" y1="50" x2="98" y2="50" stroke="rgba(255, 255, 255, 0.05)" stroke-width="0.5" />
+            <!-- Rotating Radar Sweep Line -->
+            <line class="radar-sweep" x1="50" y1="50" x2="50" y2="8" stroke="rgba(255, 255, 255, 0.3)" stroke-width="1" style="transform-origin: 50px 50px;" />
+          </svg>
+          <div class="countdown-number" id="countdownNum">5</div>
+        </div>
+
+        <!-- Glitching Dreamcore Alerts HUD -->
+        <div class="loader-hud font-sans-space">
+          <div class="loader-status" id="loaderStatus">CONNECTING SECURE TAPE T120...</div>
+          <div class="loader-message-log" id="loaderLog">
+            <div class="log-line">> SYSTEM STATE: CALIBRATING</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Grain Overlay for Film Texture -->
+    <GrainOverlay />
+
+    <!-- Custom Cursor Ring -->
+    <CustomCursor />
+
+    <!-- Floating Glass Pill Navigation -->
+    <Navigation />
+
+    <!-- Main Content Area -->
+    <main id="mainContent" transition:animate="none">
+      <slot />
+    </main>
+
+    <!-- Liquid Warp SVG Filter (Used by images during scroll) -->
+    <svg class="hidden-svg-filter" width="0" height="0" xmlns="http://www.w3.org/2000/svg" style="position: absolute; visibility: hidden; width: 0; height: 0; pointer-events: none;">
+      <defs>
+        <filter id="scrollDistortion">
+          <feTurbulence type="fractalNoise" baseFrequency="0 0" numOctaves="1" result="noise" />
+          <feDisplacementMap in="SourceGraphic" in2="noise" scale="0" xChannelSelector="R" yChannelSelector="G" />
+        </filter>
+      </defs>
+    </svg>
+
+    <!-- Lenis smooth scrolling & SVG Filter distortion controller -->
+    <script>
+      import Lenis from 'lenis';
+      import { gsap } from 'gsap';
+      import { ScrollTrigger } from 'gsap/ScrollTrigger';
+
+      gsap.registerPlugin(ScrollTrigger);
+
+      let lenis: Lenis | null = null;
+      let gsapTickerHandler: ((time: number) => void) | null = null;
+      let skewTickerHandler: (() => void) | null = null;
+      let loaderHasRun = false;
+
+      function setupLoader() {
+        const loader = document.getElementById('darkroomLoader');
+        const countdownNum = document.getElementById('countdownNum');
+        const loaderStatus = document.getElementById('loaderStatus');
+        const loaderLog = document.getElementById('loaderLog');
+        const radarSweep = document.querySelector('.radar-sweep');
+        const vhsTime = document.getElementById('vhsTime');
+        if (!loader) return;
+
+        runCountdownLoader();
+
+        function runCountdownLoader() {
+          const audio = window.vhsAudio;
+          if (audio && audio.startVuMeterLoop) {
+            audio.startVuMeterLoop();
+          }
+
+          if (loaderHasRun) {
+            loader.style.display = 'none';
+            document.documentElement.classList.add('loader-run');
+            return;
+          }
+
+          loaderHasRun = true;
+
+          gsap.set(loader, {
+            display: 'flex',
+            scaleX: 1,
+            scaleY: 1,
+            backgroundColor: '#000000',
+            opacity: 1
+          });
+          gsap.set(['.loader-content', '.vhs-telemetry'], {
+            opacity: 1
+          });
+          if (radarSweep) {
+            gsap.set(radarSweep, { rotation: 0 });
+          }
+          if (countdownNum) {
+            gsap.set(countdownNum, {
+              textContent: '5',
+              x: 0,
+              y: 0,
+              scale: 1,
+              opacity: 1
+            });
+          }
+
+          if (lenis) lenis.stop();
+          document.body.classList.add('loading-active');
+
+          let startTime = Date.now();
+          const vhsInterval = setInterval(() => {
+            if (!vhsTime) return;
+            const elapsed = Date.now() - startTime;
+            const ms = Math.floor((elapsed % 1000) / 10).toString().padStart(2, '0');
+            const secs = Math.floor((elapsed / 1000) % 60).toString().padStart(2, '0');
+            const mins = Math.floor((elapsed / 60000) % 60).toString().padStart(2, '0');
+            vhsTime.textContent = `PLAY 0:${mins}:${secs}:${ms}`;
+          }, 33);
+
+          const logLines = [
+            '> CONNECTING SECURE TAPE T120...',
+            '> LOADING MEMORY BLOCKS [OK]',
+            '> STABILIZING LIMINAL VECTOR...',
+            '> DREAM ENGINE INITIALIZED',
+            '> EXPOSING FRAGMENTS...'
+          ];
+
+          const loaderTl = gsap.timeline({
+          onComplete: () => {
+            clearInterval(vhsInterval);
+            // Re-enable scrolling
+            if (lenis) lenis.start();
+            document.body.classList.remove('loading-active');
+            
+            // Mark loader as run on html element to prevent transition flashes
+            document.documentElement.classList.add('loader-run');
+            
+            // Trigger the hero autofocus focus breathing animation
+            const heroImg = document.querySelector('.hero-image');
+            if (heroImg) {
+              gsap.fromTo(heroImg, 
+                { filter: 'blur(30px)' }, 
+                { filter: 'blur(0px)', duration: 1.8, ease: 'power2.out' }
+              );
+            }
+
+            // Dispatch event to notify that loading is complete
+            document.dispatchEvent(new CustomEvent('loader-complete'));
+          }
+        });
+
+        // 1. Countdown steps 5 to 1
+        const countdownValues = ['5', '4', '3', '2', '1'];
+
+        // Each step takes 0.6 seconds and rotates the radar sweep
+        countdownValues.forEach((val, idx) => {
+          loaderTl
+            // Trigger text and HUD changes dynamically in the timeline
+            .call(() => {
+              if (countdownNum) {
+                countdownNum.textContent = val;
+                // Add organic film shake
+                gsap.fromTo(countdownNum, 
+                  { x: 'random(-5, 5)', y: 'random(-5, 5)', scale: 'random(0.95, 1.05)', opacity: 0.8 },
+                  { x: 0, y: 0, scale: 1, opacity: 1, duration: 0.15, ease: 'power1.out' }
+                );
+              }
+              
+              // Update terminal log lines
+              if (loaderLog && logLines[idx]) {
+                const newLine = document.createElement('div');
+                newLine.className = 'log-line';
+                newLine.textContent = logLines[idx];
+                loaderLog.appendChild(newLine);
+                loaderLog.scrollTop = loaderLog.scrollHeight;
+              }
+
+              if (loaderStatus) {
+                if (idx === 2) loaderStatus.textContent = 'DREAM VECTOR UNSTABLE';
+                if (idx === 4) loaderStatus.textContent = 'COLLAPSING REALITY...';
+              }
+            })
+            // Rotate the radar sweep line 360 degrees over 0.6 seconds
+            .to(radarSweep, {
+              rotation: 360,
+              duration: 0.6,
+              ease: 'none'
+            });
+        });
+
+        // 2. CRT TV Shutdown effect
+        loaderTl
+          // A. Fade out elements
+          .to('.loader-content, .vhs-telemetry', {
+            opacity: 0,
+            duration: 0.15,
+            ease: 'power2.out'
+          }, '+=0.1')
+          // B. Collapse vertically to horizontal white strip
+          .to(loader, {
+            backgroundColor: '#ffffff',
+            scaleY: 0.003,
+            duration: 0.3,
+            ease: 'power3.inOut'
+          })
+          // C. Collapse horizontally to zero
+          .to(loader, {
+            scaleX: 0,
+            duration: 0.25,
+            ease: 'power4.in',
+            onComplete: () => {
+              loader.style.display = 'none';
+            }
+          });
+        }
+      }
+
+      // Astro transition top-edge progress bar animation
+      let progressBarListenersInitialized = false;
+
+      function setupTransitionBar() {
+        const progressBar = document.getElementById('routeProgressBar');
+        if (!progressBar) return;
+
+        if (progressBarListenersInitialized) return;
+        progressBarListenersInitialized = true;
+
+        document.addEventListener('astro:before-preparation', () => {
+          gsap.killTweensOf(progressBar);
+          gsap.set(progressBar, { width: '0%', opacity: 1 });
+          gsap.to(progressBar, {
+            width: '75%',
+            duration: 0.8,
+            ease: 'power1.out'
+          });
+        });
+
+        document.addEventListener('astro:page-load', () => {
+          // If loader is running, don't show route progress
+          if (!loaderHasRun) return;
+
+          gsap.killTweensOf(progressBar);
+          gsap.to(progressBar, {
+            width: '100%',
+            duration: 0.3,
+            ease: 'power2.out',
+            onComplete: () => {
+              gsap.to(progressBar, {
+                opacity: 0,
+                duration: 0.2,
+                onComplete: () => {
+                  gsap.set(progressBar, { width: '0%' });
+                }
+              });
+            }
+          });
+        });
+      }
+
+      // VHSSoundController - Real-time web audio VCR synthesizer
+      class VHSSoundController {
+        ctx: any = null;
+        humNodes: any = null;
+        droneNodes: any = null;
+        soundEnabled: boolean = false;
+        hasInteracted: boolean = false;
+        currentTape: number = 0; // 0: Midnight, 1: Liminal, 2: Dreamstate
+        themeSoundscape: number = -1; // -1: tape deck, 0: Cinematic, 1: Liminal, 2: Dreamcore, 3: Horror
+        _stopGeiger: any = null;
+        pitchMultiplier: number = 1.0;
+
+        // Scroll audio nodes
+        scrollOsc: any = null;
+        scrollNoise: any = null;
+        scrollGain: any = null;
+        scrollStopTimeout: any = null;
+
+        // TV Static scroll nodes
+        tvStaticSource: any = null;
+        tvStaticGain: any = null;
+        tvStaticStopTimeout: any = null;
+
+        // Tracking static nodes
+        trackingStaticSource: any = null;
+        trackingStaticGain: any = null;
+        trackingDeviation: number = 0;
+
+        
+        // Volumes (0.0 to 1.0)
+        masterVol: number = 1.0;
+        systemHum: number = 0.8;
+        effectsVol: number = 0.8;
+
+        // Sub-gain nodes
+        _effectsGain: any = null;
+        _humGain: any = null;
+        _droneGain: any = null;
+
+        // Winding motor nodes
+        _windingNodes: any = null;
+
+        // VU meter interval
+        _vuInterval: any = null;
+    constructor() {
+          if (typeof window !== 'undefined') {
+            this.soundEnabled = localStorage.getItem('vhs_sound') !== 'false';
+            
+            const loadVol = (key: string, defVal: number) => {
+              const val = localStorage.getItem(key);
+              return val !== null ? parseFloat(val) : defVal;
+            };
+            this.masterVol = loadVol('vhs_vol_master', 1.0);
+            this.systemHum = loadVol('vhs_vol_hum', 0.8);
+            this.effectsVol = loadVol('vhs_vol_effects', 0.8);
+          }
+        }
+
+        init() {
+          if (!this.ctx && typeof window !== 'undefined') {
+            const AudioCtx = window.AudioContext || (window as any).webkitAudioContext;
+            if (AudioCtx) {
+              this.ctx = new AudioCtx();
+            }
+          }
+          if (this.ctx && this.ctx.state === 'suspended') {
+            this.ctx.resume().catch(() => {});
+          }
+        }
+
+        toggleSound() {
+          this.soundEnabled = !this.soundEnabled;
+          if (typeof window !== 'undefined') {
+            localStorage.setItem('vhs_sound', this.soundEnabled ? 'true' : 'false');
+          }
+          if (!this.soundEnabled) {
+            this.stopHum();
+            this.stopDrone();
+          } else {
+            this.init();
+            this.startDrone();
+          }
+          document.dispatchEvent(new CustomEvent('vhs-sound-toggle', { detail: { enabled: this.soundEnabled } }));
+          return this.soundEnabled;
+        }
+
+        changeTape(index: number) {
+          if (index === this.currentTape) return;
+          
+          // Eject click sound
+          this.playMechanicalClick();
+          
+          this.currentTape = index;
+          if (this.soundEnabled && this.hasInteracted) {
+            this.stopDrone();
+            setTimeout(() => {
+              this.startDrone();
+            }, 900);
+          }
+          document.dispatchEvent(new CustomEvent('vhs-tape-changed', { detail: { tape: index } }));
+        }
+
+        setThemeSoundscape(index: number) {
+          if (index === this.themeSoundscape) return;
+          
+          this.themeSoundscape = index;
+          if (this.soundEnabled && this.hasInteracted) {
+            this.stopDrone();
+            // Faster fade in when moving between showcase sections to keep it immersive
+            setTimeout(() => {
+              this.startDrone();
+            }, 100);
+          }
+        }
+
+        playScannerWhine() {
+          if (!this.soundEnabled || !this.ctx) return;
+          const t = this.ctx.currentTime;
+          
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          
+          osc.type = 'sine';
+          // Sweep from 1000Hz up to 3200Hz, simulating optical photocopy charging whine
+          osc.frequency.setValueAtTime(1000, t);
+          osc.frequency.exponentialRampToValueAtTime(3200, t + 1.2);
+          
+          gain.gain.setValueAtTime(0.0001, t);
+          gain.gain.linearRampToValueAtTime(0.025, t + 0.15); // soft volume rise
+          gain.gain.linearRampToValueAtTime(0.025, t + 0.9);
+          gain.gain.exponentialRampToValueAtTime(0.0001, t + 1.6);
+          
+          osc.connect(gain);
+          gain.connect(this.getEffectsDest());
+          osc.start(t);
+          osc.stop(t + 1.7);
+        }
+
+        setPitch(multiplier: number) {
+          this.pitchMultiplier = multiplier;
+          if (this.droneNodes && this.ctx) {
+            const t = this.ctx.currentTime;
+            const baseFreqs = this.droneNodes.baseFreqs;
+            if (baseFreqs) {
+              this.droneNodes.oscs.forEach((osc: any, idx: number) => {
+                if (baseFreqs[idx] && osc.frequency) {
+                  osc.frequency.setTargetAtTime(baseFreqs[idx] * multiplier, t, 0.1);
+                }
+              });
+            }
+          }
+        }
+
+        isSoundEnabled() {
+          return this.soundEnabled;
+        }
+
+        playMechanicalClick() {
+          if (!this.soundEnabled) return;
+          this.init();
+          if (!this.ctx) return;
+
+          const t = this.ctx.currentTime;
+          
+          // Solenoid click
+          const clickOsc = this.ctx.createOscillator();
+          const clickGain = this.ctx.createGain();
+          clickOsc.type = 'triangle';
+          clickOsc.frequency.setValueAtTime(120, t);
+          clickOsc.frequency.exponentialRampToValueAtTime(30, t + 0.05);
+          clickGain.gain.setValueAtTime(0.12, t);
+          clickGain.gain.exponentialRampToValueAtTime(0.001, t + 0.05);
+          
+          clickOsc.connect(clickGain);
+          clickGain.connect(this.getEffectsDest());
+          clickOsc.start(t);
+          clickOsc.stop(t + 0.06);
+
+          // Deep mechanical clunk
+          const thudOsc = this.ctx.createOscillator();
+          const thudGain = this.ctx.createGain();
+          thudOsc.type = 'sine';
+          thudOsc.frequency.setValueAtTime(65, t + 0.04);
+          thudOsc.frequency.exponentialRampToValueAtTime(20, t + 0.25);
+          thudGain.gain.setValueAtTime(0.0, t);
+          thudGain.gain.setValueAtTime(0.35, t + 0.04);
+          thudGain.gain.exponentialRampToValueAtTime(0.001, t + 0.25);
+          
+          thudOsc.connect(thudGain);
+          thudGain.connect(this.getEffectsDest());
+          thudOsc.start(t + 0.04);
+          thudOsc.stop(t + 0.26);
+
+          // Metallic friction/spring noise
+          const bufferSize = this.ctx.sampleRate * 0.12;
+          const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+          const data = buffer.getChannelData(0);
+          for (let i = 0; i < bufferSize; i++) {
+            data[i] = Math.random() * 2 - 1;
+          }
+          
+          const noiseSource = this.ctx.createBufferSource();
+          noiseSource.buffer = buffer;
+          
+          const filter = this.ctx.createBiquadFilter();
+          filter.type = 'bandpass';
+          filter.frequency.setValueAtTime(450, t + 0.04);
+          filter.Q.setValueAtTime(1.5, t + 0.04);
+
+          const noiseGain = this.ctx.createGain();
+          noiseGain.gain.setValueAtTime(0.0, t);
+          noiseGain.gain.setValueAtTime(0.06, t + 0.04);
+          noiseGain.gain.exponentialRampToValueAtTime(0.001, t + 0.12);
+
+          noiseSource.connect(filter);
+          filter.connect(noiseGain);
+          noiseGain.connect(this.getEffectsDest());
+          noiseSource.start(t + 0.04);
+          noiseSource.stop(t + 0.15);
+        }
+
+        playMechanicalRelease() {
+          if (!this.soundEnabled) return;
+          this.init();
+          if (!this.ctx) return;
+
+          const t = this.ctx.currentTime;
+
+          // Solenoid release click
+          const clickOsc = this.ctx.createOscillator();
+          const clickGain = this.ctx.createGain();
+          clickOsc.type = 'triangle';
+          clickOsc.frequency.setValueAtTime(180, t);
+          clickOsc.frequency.exponentialRampToValueAtTime(80, t + 0.04);
+          clickGain.gain.setValueAtTime(0.08, t);
+          clickGain.gain.exponentialRampToValueAtTime(0.001, t + 0.04);
+          
+          clickOsc.connect(clickGain);
+          clickGain.connect(this.getEffectsDest());
+          clickOsc.start(t);
+          clickOsc.stop(t + 0.05);
+
+          // Mechanical spring release thud
+          const resOsc = this.ctx.createOscillator();
+          const resGain = this.ctx.createGain();
+          resOsc.type = 'sine';
+          resOsc.frequency.setValueAtTime(110, t + 0.02);
+          resGain.gain.setValueAtTime(0.0, t);
+          resGain.gain.setValueAtTime(0.12, t + 0.02);
+          resGain.gain.exponentialRampToValueAtTime(0.001, t + 0.15);
+          
+          resOsc.connect(resGain);
+          resGain.connect(this.getEffectsDest());
+          resOsc.start(t + 0.02);
+          resOsc.stop(t + 0.16);
+        }
+
+        playTapeInsert() {
+          if (!this.soundEnabled) return;
+          this.init();
+          if (!this.ctx) return;
+          const t = this.ctx.currentTime;
+
+          // 1. Sliding friction noise (0s to 0.3s)
+          const bufferSize = this.ctx.sampleRate * 0.3;
+          const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+          const data = buffer.getChannelData(0);
+          for (let i = 0; i < bufferSize; i++) {
+            data[i] = Math.random() * 2 - 1;
+          }
+          const slideSource = this.ctx.createBufferSource();
+          slideSource.buffer = buffer;
+          const slideFilter = this.ctx.createBiquadFilter();
+          slideFilter.type = 'bandpass';
+          slideFilter.frequency.setValueAtTime(350, t);
+          slideFilter.Q.setValueAtTime(0.8, t);
+          const slideGain = this.ctx.createGain();
+          slideGain.gain.setValueAtTime(0.12, t);
+          slideGain.gain.linearRampToValueAtTime(0.06, t + 0.1);
+          slideGain.gain.exponentialRampToValueAtTime(0.001, t + 0.3);
+
+          slideSource.connect(slideFilter);
+          slideFilter.connect(slideGain);
+          slideGain.connect(this.getEffectsDest());
+          slideSource.start(t);
+          slideSource.stop(t + 0.3);
+
+          // 2. Carriage motor down sweep & thud (starts at 0.25s)
+          const tThud = t + 0.25;
+          const motorOsc = this.ctx.createOscillator();
+          const motorGain = this.ctx.createGain();
+          motorOsc.type = 'triangle';
+          motorOsc.frequency.setValueAtTime(140, tThud);
+          motorOsc.frequency.exponentialRampToValueAtTime(70, tThud + 0.25);
+          motorGain.gain.setValueAtTime(0.0, t);
+          motorGain.gain.setValueAtTime(0.24, tThud);
+          motorGain.gain.linearRampToValueAtTime(0.24, tThud + 0.15);
+          motorGain.gain.exponentialRampToValueAtTime(0.001, tThud + 0.25);
+
+          motorOsc.connect(motorGain);
+          motorGain.connect(this.getEffectsDest());
+          motorOsc.start(tThud);
+          motorOsc.stop(tThud + 0.26);
+
+          // 3. Heavy mechanical clunk / latch locking thud (starts at 0.45s)
+          const tLatch = t + 0.45;
+          const thumpOsc = this.ctx.createOscillator();
+          const thumpGain = this.ctx.createGain();
+          thumpOsc.type = 'sine';
+          thumpOsc.frequency.setValueAtTime(55, tLatch);
+          thumpOsc.frequency.exponentialRampToValueAtTime(15, tLatch + 0.3);
+          thumpGain.gain.setValueAtTime(0.0, t);
+          thumpGain.gain.setValueAtTime(0.9, tLatch);
+          thumpGain.gain.exponentialRampToValueAtTime(0.001, tLatch + 0.3);
+
+          thumpOsc.connect(thumpGain);
+          thumpGain.connect(this.getEffectsDest());
+          thumpOsc.start(tLatch);
+          thumpOsc.stop(tLatch + 0.31);
+
+          const clatterOsc = this.ctx.createOscillator();
+          const clatterGain = this.ctx.createGain();
+          clatterOsc.type = 'triangle';
+          clatterOsc.frequency.setValueAtTime(160, tLatch);
+          clatterOsc.frequency.exponentialRampToValueAtTime(40, tLatch + 0.08);
+          clatterGain.gain.setValueAtTime(0.0, t);
+          clatterGain.gain.setValueAtTime(0.5, tLatch);
+          clatterGain.gain.exponentialRampToValueAtTime(0.001, tLatch + 0.08);
+
+          clatterOsc.connect(clatterGain);
+          clatterGain.connect(this.getEffectsDest());
+          clatterOsc.start(tLatch);
+          clatterOsc.stop(tLatch + 0.09);
+
+          const clickOsc = this.ctx.createOscillator();
+          const clickGain = this.ctx.createGain();
+          clickOsc.type = 'sine';
+          clickOsc.frequency.setValueAtTime(1800, tLatch);
+          clickOsc.frequency.exponentialRampToValueAtTime(900, tLatch + 0.02);
+          clickGain.gain.setValueAtTime(0.0, t);
+          clickGain.gain.setValueAtTime(0.1, tLatch);
+          clickGain.gain.exponentialRampToValueAtTime(0.001, tLatch + 0.02);
+
+          clickOsc.connect(clickGain);
+          clickGain.connect(this.getEffectsDest());
+          clickOsc.start(tLatch);
+          clickOsc.stop(tLatch + 0.03);
+
+          // 4. Head engage wind motor pitch slide (0.5s to 0.85s)
+          const tEngage = t + 0.55;
+          const headOsc = this.ctx.createOscillator();
+          const headGain = this.ctx.createGain();
+          headOsc.type = 'sine';
+          headOsc.frequency.setValueAtTime(320, tEngage);
+          headOsc.frequency.exponentialRampToValueAtTime(480, tEngage + 0.25);
+          headGain.gain.setValueAtTime(0.0, t);
+          headGain.gain.setValueAtTime(0.04, tEngage);
+          headGain.gain.exponentialRampToValueAtTime(0.001, tEngage + 0.25);
+
+          headOsc.connect(headGain);
+          headGain.connect(this.getEffectsDest());
+          headOsc.start(tEngage);
+          headOsc.stop(tEngage + 0.26);
+        }
+
+        playTapeEject() {
+          if (!this.soundEnabled) return;
+          this.init();
+          if (!this.ctx) return;
+          const t = this.ctx.currentTime;
+
+          // 1. Solenoid unlock click (0s)
+          const clickOsc = this.ctx.createOscillator();
+          const clickGain = this.ctx.createGain();
+          clickOsc.type = 'triangle';
+          clickOsc.frequency.setValueAtTime(220, t);
+          clickOsc.frequency.exponentialRampToValueAtTime(60, t + 0.05);
+          clickGain.gain.setValueAtTime(0.45, t);
+          clickGain.gain.exponentialRampToValueAtTime(0.001, t + 0.05);
+
+          clickOsc.connect(clickGain);
+          clickGain.connect(this.getEffectsDest());
+          clickOsc.start(t);
+          clickOsc.stop(t + 0.06);
+
+          // Heavy mechanical lift thud (starts at 0.02s)
+          const thumpOsc = this.ctx.createOscillator();
+          const thumpGain = this.ctx.createGain();
+          thumpOsc.type = 'sine';
+          thumpOsc.frequency.setValueAtTime(90, t + 0.02);
+          thumpOsc.frequency.exponentialRampToValueAtTime(30, t + 0.18);
+          thumpGain.gain.setValueAtTime(0.0, t);
+          thumpGain.gain.setValueAtTime(0.65, t + 0.02);
+          thumpGain.gain.exponentialRampToValueAtTime(0.001, t + 0.18);
+
+          thumpOsc.connect(thumpGain);
+          thumpGain.connect(this.getEffectsDest());
+          thumpOsc.start(t + 0.02);
+          thumpOsc.stop(t + 0.19);
+
+          // 2. Carriage motor lifting sweep (0.12s to 0.4s)
+          const tMotor = t + 0.12;
+          const motorOsc = this.ctx.createOscillator();
+          const motorGain = this.ctx.createGain();
+          motorOsc.type = 'triangle';
+          motorOsc.frequency.setValueAtTime(80, tMotor);
+          motorOsc.frequency.exponentialRampToValueAtTime(160, tMotor + 0.25);
+          motorGain.gain.setValueAtTime(0.0, t);
+          motorGain.gain.setValueAtTime(0.18, tMotor);
+          motorGain.gain.linearRampToValueAtTime(0.18, tMotor + 0.15);
+          motorGain.gain.exponentialRampToValueAtTime(0.001, tMotor + 0.25);
+
+          motorOsc.connect(motorGain);
+          motorGain.connect(this.getEffectsDest());
+          motorOsc.start(tMotor);
+          motorOsc.stop(tMotor + 0.26);
+
+          // 3. Sliding friction out noise (0.3s to 0.6s)
+          const tSlide = t + 0.3;
+          const bufferSize = this.ctx.sampleRate * 0.3;
+          const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+          const data = buffer.getChannelData(0);
+          for (let i = 0; i < bufferSize; i++) {
+            data[i] = Math.random() * 2 - 1;
+          }
+          const slideSource = this.ctx.createBufferSource();
+          slideSource.buffer = buffer;
+          const slideFilter = this.ctx.createBiquadFilter();
+          slideFilter.type = 'bandpass';
+          slideFilter.frequency.setValueAtTime(450, tSlide);
+          slideFilter.Q.setValueAtTime(0.9, tSlide);
+          const slideGain = this.ctx.createGain();
+          slideGain.gain.setValueAtTime(0.0, t);
+          slideGain.gain.setValueAtTime(0.1, tSlide);
+          slideGain.gain.exponentialRampToValueAtTime(0.001, tSlide + 0.3);
+
+          slideSource.connect(slideFilter);
+          slideFilter.connect(slideGain);
+          slideGain.connect(this.getEffectsDest());
+          slideSource.start(tSlide);
+          slideSource.stop(tSlide + 0.3);
+
+          // Final pop out click at 0.55s
+          const tPop = t + 0.55;
+          const popOsc = this.ctx.createOscillator();
+          const popGain = this.ctx.createGain();
+          popOsc.type = 'triangle';
+          popOsc.frequency.setValueAtTime(350, tPop);
+          popOsc.frequency.exponentialRampToValueAtTime(80, tPop + 0.05);
+          popGain.gain.setValueAtTime(0.0, t);
+          popGain.gain.setValueAtTime(0.24, tPop);
+          popGain.gain.exponentialRampToValueAtTime(0.001, tPop + 0.05);
+
+          popOsc.connect(popGain);
+          popGain.connect(this.getEffectsDest());
+          popOsc.start(tPop);
+          popOsc.stop(tPop + 0.06);
+        }
+
+        startHum() {
+          if (!this.soundEnabled) return;
+          this.init();
+          if (!this.ctx) return;
+          if (this.humNodes) return; // already humming
+
+          const t = this.ctx.currentTime;
+          const masterGain = this.ctx.createGain();
+          masterGain.gain.setValueAtTime(0, t);
+          masterGain.gain.linearRampToValueAtTime(1.0, t + 0.2); // fade in hum
+          masterGain.connect(this.getHumDest());
+
+          // 50Hz VCR Ground Loop Hum (Louder)
+          const humOsc = this.ctx.createOscillator();
+          const humGain = this.ctx.createGain();
+          humOsc.type = 'sine';
+          humOsc.frequency.setValueAtTime(50, t);
+          humGain.gain.setValueAtTime(0.045, t); // quiet hum
+          humOsc.connect(humGain);
+          humGain.connect(masterGain);
+          humOsc.start(t);
+
+          // VCR buzzer overtones (150Hz) (Louder)
+          const buzzerOsc = this.ctx.createOscillator();
+          const buzzerGain = this.ctx.createGain();
+          buzzerOsc.type = 'triangle';
+          buzzerOsc.frequency.setValueAtTime(150, t);
+          buzzerGain.gain.setValueAtTime(0.012, t);
+          buzzerOsc.connect(buzzerGain);
+          buzzerGain.connect(masterGain);
+          buzzerOsc.start(t);
+
+          // VCR tape static hiss
+          const bufferSize = this.ctx.sampleRate * 2.0;
+          const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+          const data = buffer.getChannelData(0);
+          for (let i = 0; i < bufferSize; i++) {
+            data[i] = Math.random() * 2 - 1;
+          }
+          const noiseSource = this.ctx.createBufferSource();
+          noiseSource.buffer = buffer;
+          noiseSource.loop = true;
+
+          const filter = this.ctx.createBiquadFilter();
+          filter.type = 'bandpass';
+          filter.frequency.setValueAtTime(650, t);
+          filter.Q.setValueAtTime(0.4, t);
+
+          const noiseGain = this.ctx.createGain();
+          noiseGain.gain.setValueAtTime(0.015, t); // quiet static
+
+          // Tape wow/flutter LFO volume modulator (0.8Hz)
+          const lfo = this.ctx.createOscillator();
+          const lfoGain = this.ctx.createGain();
+          lfo.type = 'sine';
+          lfo.frequency.setValueAtTime(0.8, t);
+          lfoGain.gain.setValueAtTime(0.002, t);
+          lfo.connect(lfoGain);
+          lfoGain.connect(noiseGain.gain); // modulate noise gain
+          lfo.start(t);
+
+          noiseSource.connect(filter);
+          filter.connect(noiseGain);
+          noiseGain.connect(masterGain);
+          noiseSource.start(t);
+
+          this.humNodes = {
+            noise: noiseSource,
+            osc: humOsc,
+            gain: masterGain
+          };
+        }
+
+        stopHum() {
+          if (!this.humNodes || !this.ctx) return;
+          const t = this.ctx.currentTime;
+          const masterGain = this.humNodes.gain;
+          
+          masterGain.gain.setValueAtTime(masterGain.gain.value, t);
+          masterGain.gain.linearRampToValueAtTime(0, t + 0.15); // fade out hum
+          
+          const nodes = this.humNodes;
+          setTimeout(() => {
+            try {
+              nodes.noise.stop();
+              nodes.osc.stop();
+            } catch(e) {}
+          }, 200);
+
+          this.humNodes = null;
+        }
+
+        startDrone() {
+          if (!this.soundEnabled) return;
+          this.init();
+          if (!this.ctx) return;
+          if (this.droneNodes) return; // already playing
+          
+          const t = this.ctx.currentTime;
+          
+          // Master Gain for Drone
+          const droneGain = this.ctx.createGain();
+          droneGain.gain.setValueAtTime(0, t);
+          
+          // Low drone oscillators & frequencies based on tape index
+          let oscs: any[] = [];
+          let baseFreqs: number[] = [];
+          let mixGain = this.ctx.createGain();
+          
+          // Wow and Flutter LFOs to simulate tape deck mechanical speed fluctuations
+          const wowLfo = this.ctx.createOscillator();
+          const wowGain = this.ctx.createGain();
+          wowLfo.frequency.setValueAtTime(2.5, t); // Wow LFO around 2.5Hz
+          wowGain.gain.setValueAtTime(2.8, t); // Pitch deviation +/- 2.8Hz
+          wowLfo.connect(wowGain);
+          wowLfo.start(t);
+          
+          const flutterLfo = this.ctx.createOscillator();
+          const flutterGain = this.ctx.createGain();
+          flutterLfo.frequency.setValueAtTime(8.0, t); // Flutter LFO around 8Hz
+          flutterGain.gain.setValueAtTime(1.5, t); // Pitch deviation +/- 1.5Hz
+          flutterLfo.connect(flutterGain);
+          flutterLfo.start(t);
+          
+          let mode = this.themeSoundscape >= 0 ? this.themeSoundscape : this.currentTape;
+          
+          if (mode === 0) {
+            // TAPE 01: Midnight Signal (Blood Red — Sub-bass Horror Pressure)
+            droneGain.gain.linearRampToValueAtTime(0.30, t + 2.0); // Slow fade-in
+            
+            const osc1 = this.ctx.createOscillator();
+            osc1.type = 'sine';
+            osc1.frequency.setValueAtTime(27.5 * this.pitchMultiplier, t);
+            
+            const osc2 = this.ctx.createOscillator();
+            osc2.type = 'sawtooth';
+            osc2.frequency.setValueAtTime(28.1 * this.pitchMultiplier, t);
+            
+            const osc3 = this.ctx.createOscillator();
+            osc3.type = 'sine';
+            osc3.frequency.setValueAtTime(110 * this.pitchMultiplier, t);
+            
+            const filter = this.ctx.createBiquadFilter();
+            filter.type = 'lowpass';
+            filter.frequency.setValueAtTime(220, t);
+            
+            const bandpass = this.ctx.createBiquadFilter();
+            bandpass.type = 'bandpass';
+            bandpass.Q.setValueAtTime(3.0, t);
+            
+            const lfo = this.ctx.createOscillator();
+            const lfoGain = this.ctx.createGain();
+            lfo.frequency.setValueAtTime(0.03, t); // ~33s period
+            lfoGain.gain.setValueAtTime(40, t);
+            lfo.connect(lfoGain);
+            lfoGain.connect(bandpass.frequency);
+            
+            // Connect wow & flutter
+            wowGain.connect(osc1.frequency);
+            wowGain.connect(osc2.frequency);
+            wowGain.connect(osc3.frequency);
+            flutterGain.connect(osc1.frequency);
+            flutterGain.connect(osc2.frequency);
+            flutterGain.connect(osc3.frequency);
+            
+            osc1.connect(filter);
+            osc2.connect(filter);
+            osc3.connect(bandpass);
+            
+            filter.connect(mixGain);
+            bandpass.connect(mixGain);
+            mixGain.gain.setValueAtTime(0.7, t);
+            
+            oscs = [osc1, osc2, osc3, lfo, wowLfo, flutterLfo];
+            baseFreqs = [27.5, 28.1, 110];
+            
+            lfo.start(t);
+            osc1.start(t);
+            osc2.start(t);
+            osc3.start(t);
+            
+          } else if (mode === 1) {
+            // TAPE 02: Cursed Frequency (Geiger Green — Ghost Radio Sweep)
+            droneGain.gain.linearRampToValueAtTime(0.28, t + 2.0); // Slow fade-in
+            
+            const osc1 = this.ctx.createOscillator();
+            osc1.type = 'sine';
+            osc1.frequency.setValueAtTime(30 * this.pitchMultiplier, t); // Subbass
+            
+            const osc2 = this.ctx.createOscillator();
+            osc2.type = 'square';
+            osc2.frequency.setValueAtTime(185 * this.pitchMultiplier, t);
+            
+            const osc3 = this.ctx.createOscillator();
+            osc3.type = 'sine';
+            osc3.frequency.setValueAtTime(523.25 * this.pitchMultiplier, t); // resonance
+            
+            const filter = this.ctx.createBiquadFilter();
+            filter.type = 'lowpass';
+            filter.frequency.setValueAtTime(260, t);
+            
+            const bandpass = this.ctx.createBiquadFilter();
+            bandpass.type = 'bandpass';
+            bandpass.Q.setValueAtTime(5.0, t);
+            bandpass.frequency.setValueAtTime(523.25, t);
+            
+            const volumeLfo = this.ctx.createOscillator();
+            const volumeGain = this.ctx.createGain();
+            volumeLfo.frequency.setValueAtTime(0.02, t); // 50s wind volume cycle
+            volumeGain.gain.setValueAtTime(0.025, t);
+            volumeLfo.connect(volumeGain);
+            volumeLfo.start(t);
+            
+            // Connect LFO to modulate volume of high resonance tone
+            const resonanceGain = this.ctx.createGain();
+            resonanceGain.gain.setValueAtTime(0.02, t);
+            volumeGain.connect(resonanceGain.gain);
+            
+            // Connect wow & flutter
+            wowGain.connect(osc1.frequency);
+            wowGain.connect(osc2.frequency);
+            wowGain.connect(osc3.frequency);
+            flutterGain.connect(osc1.frequency);
+            flutterGain.connect(osc2.frequency);
+            flutterGain.connect(osc3.frequency);
+            
+            osc1.connect(filter);
+            osc2.connect(filter);
+            osc3.connect(bandpass);
+            
+            filter.connect(mixGain);
+            bandpass.connect(resonanceGain);
+            resonanceGain.connect(mixGain);
+            mixGain.gain.setValueAtTime(0.7, t);
+            
+            oscs = [osc1, osc2, osc3, volumeLfo, wowLfo, flutterLfo];
+            baseFreqs = [30, 185, 523.25];
+            
+            osc1.start(t);
+            osc2.start(t);
+            osc3.start(t);
+            
+          } else if (mode === 2) {
+            // TAPE 03: Restless Echoes (Spectral Violet — Detuned Organ Chords)
+            droneGain.gain.linearRampToValueAtTime(0.26, t + 2.0); // Slow fade-in
+            
+            const osc1 = this.ctx.createOscillator();
+            osc1.type = 'sine';
+            osc1.frequency.setValueAtTime(61.7 * this.pitchMultiplier, t); // Db2
+            
+            const osc2 = this.ctx.createOscillator();
+            osc2.type = 'sine';
+            osc2.frequency.setValueAtTime(92.5 * this.pitchMultiplier, t); // detuned Gb2
+            
+            const osc3 = this.ctx.createOscillator();
+            osc3.type = 'sine';
+            osc3.frequency.setValueAtTime(123.5 * this.pitchMultiplier, t); // detuned B2
+            
+            const osc4 = this.ctx.createOscillator();
+            osc4.type = 'sawtooth';
+            osc4.frequency.setValueAtTime(185 * this.pitchMultiplier, t); // detuned Gb3
+            
+            // Warm filter
+            const filter = this.ctx.createBiquadFilter();
+            filter.type = 'lowpass';
+            filter.frequency.setValueAtTime(380, t);
+            
+            // Slowly modulate the volume of overtones separately
+            const lfo1 = this.ctx.createOscillator();
+            const lfo1Gain = this.ctx.createGain();
+            lfo1.frequency.setValueAtTime(0.04, t);
+            lfo1Gain.gain.setValueAtTime(0.25, t);
+            lfo1.connect(lfo1Gain);
+            
+            const lfo2 = this.ctx.createOscillator();
+            const lfo2Gain = this.ctx.createGain();
+            lfo2.frequency.setValueAtTime(0.025, t);
+            lfo2Gain.gain.setValueAtTime(0.2, t);
+            lfo2.connect(lfo2Gain);
+            
+            const osc2Gain = this.ctx.createGain();
+            osc2Gain.gain.setValueAtTime(0.35, t);
+            lfo1Gain.connect(osc2Gain.gain);
+            
+            const osc4Gain = this.ctx.createGain();
+            osc4Gain.gain.setValueAtTime(0.2, t);
+            lfo2Gain.connect(osc4Gain.gain);
+            
+            // Connect wow & flutter
+            wowGain.connect(osc1.frequency);
+            wowGain.connect(osc2.frequency);
+            wowGain.connect(osc3.frequency);
+            wowGain.connect(osc4.frequency);
+            flutterGain.connect(osc1.frequency);
+            flutterGain.connect(osc2.frequency);
+            flutterGain.connect(osc3.frequency);
+            flutterGain.connect(osc4.frequency);
+            
+            osc1.connect(filter);
+            osc2.connect(osc2Gain);
+            osc2Gain.connect(filter);
+            osc3.connect(filter);
+            osc4.connect(osc4Gain);
+            osc4Gain.connect(filter);
+            
+            filter.connect(mixGain);
+            mixGain.gain.setValueAtTime(0.7, t);
+            
+            oscs = [osc1, osc2, osc3, osc4, lfo1, lfo2, wowLfo, flutterLfo];
+            baseFreqs = [61.7, 92.5, 123.5, 185];
+            
+            lfo1.start(t);
+            lfo2.start(t);
+            osc1.start(t);
+            osc2.start(t);
+            osc3.start(t);
+            osc4.start(t);
+          } else if (mode === 3) {
+            // TAPE 04: Conceptual Horror (Searing sub-bass drone + randomized geiger clicks)
+            droneGain.gain.linearRampToValueAtTime(0.35, t + 1.5);
+            
+            const osc1 = this.ctx.createOscillator();
+            osc1.type = 'sawtooth';
+            osc1.frequency.setValueAtTime(30 * this.pitchMultiplier, t);
+            
+            const osc2 = this.ctx.createOscillator();
+            osc2.type = 'sine';
+            osc2.frequency.setValueAtTime(60.2 * this.pitchMultiplier, t);
+            
+            const filter = this.ctx.createBiquadFilter();
+            filter.type = 'lowpass';
+            filter.frequency.setValueAtTime(240, t);
+            
+            // Connect wow & flutter
+            wowGain.connect(osc1.frequency);
+            wowGain.connect(osc2.frequency);
+            flutterGain.connect(osc1.frequency);
+            flutterGain.connect(osc2.frequency);
+            
+            osc1.connect(filter);
+            osc2.connect(filter);
+            filter.connect(mixGain);
+            mixGain.gain.setValueAtTime(0.85, t);
+            
+            oscs = [osc1, osc2, wowLfo, flutterLfo];
+            baseFreqs = [30, 60.2];
+            
+            osc1.start(t);
+            osc2.start(t);
+
+            // Geiger clicks generator
+            let geigerActive = true;
+            const playGeigerClick = () => {
+              if (!geigerActive || !this.ctx || !this.soundEnabled) return;
+              const clickTime = this.ctx.currentTime;
+              
+              // Very short noise/click pulse
+              const clickOsc = this.ctx.createOscillator();
+              const clickGain = this.ctx.createGain();
+              clickOsc.type = 'triangle';
+              clickOsc.frequency.setValueAtTime(100 + Math.random() * 80, clickTime);
+              clickOsc.frequency.exponentialRampToValueAtTime(10, clickTime + 0.008);
+              
+              clickGain.gain.setValueAtTime(0.06 + Math.random() * 0.08, clickTime);
+              clickGain.gain.exponentialRampToValueAtTime(0.0001, clickTime + 0.008);
+              
+              clickOsc.connect(clickGain);
+              clickGain.connect(this.getEffectsDest());
+              clickOsc.start(clickTime);
+              clickOsc.stop(clickTime + 0.01);
+              
+              // Schedule next click randomly between 40ms and 600ms
+              const nextDelay = 40 + Math.random() * 560;
+              setTimeout(playGeigerClick, nextDelay);
+            };
+            
+            // Start the geiger loop
+            playGeigerClick();
+            
+            // Store cleanup function in droneNodes to stop geiger loop
+            this._stopGeiger = () => {
+              geigerActive = false;
+            };
+          }
+          
+          mixGain.connect(droneGain);
+          droneGain.connect(this.getDroneDest());
+          
+          this.droneNodes = {
+            gain: droneGain,
+            oscs: oscs,
+            baseFreqs: baseFreqs,
+            wowLfo: wowLfo,
+            flutterLfo: flutterLfo,
+            mix: mixGain
+          };
+        }
+
+        stopDrone() {
+          if (!this.droneNodes || !this.ctx) return;
+          const t = this.ctx.currentTime;
+          const droneGain = this.droneNodes.gain;
+          
+          droneGain.gain.setValueAtTime(droneGain.gain.value, t);
+          droneGain.gain.linearRampToValueAtTime(0, t + 0.8); // Fade out over 0.8s
+          
+          if (this._stopGeiger) {
+            try { this._stopGeiger(); } catch(e) {}
+            this._stopGeiger = null;
+          }
+          
+          const nodes = this.droneNodes;
+          setTimeout(() => {
+            try {
+              nodes.oscs.forEach((o: any) => o.stop());
+              if (nodes.wowLfo) nodes.wowLfo.stop();
+              if (nodes.flutterLfo) nodes.flutterLfo.stop();
+            } catch(e) {}
+          }, 900);
+          
+          this.droneNodes = null;
+
+          if (this.trackingStaticSource) {
+            try {
+              this.trackingStaticSource.stop();
+            } catch(e) {}
+            this.trackingStaticSource = null;
+            this.trackingStaticGain = null;
+          }
+        }
+
+        setTrackingDeviation(deviation: number) {
+          this.trackingDeviation = deviation;
+          if (!this.soundEnabled || !this.hasInteracted) return;
+          this.init();
+          if (!this.ctx) return;
+
+          const t = this.ctx.currentTime;
+
+          if (deviation > 0.01) {
+            this.setupTrackingStatic();
+            if (this.trackingStaticGain) {
+              const vol = deviation * 0.15;
+              this.trackingStaticGain.gain.setTargetAtTime(vol, t, 0.05);
+            }
+            
+            if (this.droneNodes) {
+              const baseWow = 2.5 + deviation * 15;
+              const baseFlutter = 8.0 + deviation * 30;
+              
+              if (this.droneNodes.wowLfo && this.droneNodes.wowLfo.frequency) {
+                this.droneNodes.wowLfo.frequency.setTargetAtTime(baseWow, t, 0.1);
+              }
+              if (this.droneNodes.flutterLfo && this.droneNodes.flutterLfo.frequency) {
+                this.droneNodes.flutterLfo.frequency.setTargetAtTime(baseFlutter, t, 0.1);
+              }
+            }
+          } else {
+            if (this.trackingStaticGain) {
+              this.trackingStaticGain.gain.setTargetAtTime(0, t, 0.1);
+            }
+            
+            if (this.droneNodes) {
+              if (this.droneNodes.wowLfo && this.droneNodes.wowLfo.frequency) {
+                this.droneNodes.wowLfo.frequency.setTargetAtTime(2.5, t, 0.2);
+              }
+              if (this.droneNodes.flutterLfo && this.droneNodes.flutterLfo.frequency) {
+                this.droneNodes.flutterLfo.frequency.setTargetAtTime(8.0, t, 0.2);
+              }
+            }
+          }
+        }
+
+        setupTrackingStatic() {
+          if (!this.ctx || this.trackingStaticSource) return;
+          const t = this.ctx.currentTime;
+          
+          this.trackingStaticGain = this.ctx.createGain();
+          this.trackingStaticGain.gain.setValueAtTime(0, t);
+          this.trackingStaticGain.connect(this.getHumDest());
+          
+          const bufferSize = this.ctx.sampleRate * 2.0;
+          const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+          const data = buffer.getChannelData(0);
+          for (let i = 0; i < bufferSize; i++) {
+            let noise = Math.random() * 2 - 1;
+            if (Math.random() < 0.005) {
+              noise += (Math.random() * 2 - 1) * 8;
+            }
+            data[i] = noise * 0.4;
+          }
+          
+          this.trackingStaticSource = this.ctx.createBufferSource();
+          this.trackingStaticSource.buffer = buffer;
+          this.trackingStaticSource.loop = true;
+          
+          const filter = this.ctx.createBiquadFilter();
+          filter.type = 'bandpass';
+          filter.frequency.setValueAtTime(800, t);
+          filter.Q.setValueAtTime(0.7, t);
+          
+          this.trackingStaticSource.connect(filter);
+          filter.connect(this.trackingStaticGain);
+          this.trackingStaticSource.start(t);
+        }
+
+        setupScrollWhir() {
+          if (!this.soundEnabled || !this.ctx) return;
+          if (this.scrollOsc) return; // already active
+
+          const t = this.ctx.currentTime;
+          this.scrollGain = this.ctx.createGain();
+          this.scrollGain.gain.setValueAtTime(0, t);
+          this.scrollGain.connect(this.getEffectsDest());
+
+          // 1. Low frequency whir oscillator
+          this.scrollOsc = this.ctx.createOscillator();
+          this.scrollOsc.type = 'triangle';
+          this.scrollOsc.frequency.setValueAtTime(80, t); // default 80Hz
+          this.scrollOsc.connect(this.scrollGain);
+          this.scrollOsc.start(t);
+
+          // 2. High frequency filter noise for mechanical tape drag friction
+          const bufferSize = this.ctx.sampleRate * 1.0;
+          const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+          const data = buffer.getChannelData(0);
+          for (let i = 0; i < bufferSize; i++) {
+            data[i] = Math.random() * 2 - 1;
+          }
+          this.scrollNoise = this.ctx.createBufferSource();
+          this.scrollNoise.buffer = buffer;
+          this.scrollNoise.loop = true;
+
+          const filter = this.ctx.createBiquadFilter();
+          filter.type = 'bandpass';
+          filter.frequency.setValueAtTime(400, t);
+          filter.Q.setValueAtTime(1.0, t);
+
+          this.scrollNoise.connect(filter);
+          filter.connect(this.scrollGain);
+          this.scrollNoise.start(t);
+        }
+
+        updateScrollSound(velocity: number) {
+          if (!this.soundEnabled || !this.hasInteracted) return;
+          this.init();
+          if (!this.ctx) return;
+
+          // Ensure scroll whir nodes are created
+          this.setupScrollWhir();
+
+          const t = this.ctx.currentTime;
+          const speed = Math.abs(velocity);
+
+          if (speed > 0.05) {
+            // Cancel any pending stop timeout
+            if (this.scrollStopTimeout) {
+              clearTimeout(this.scrollStopTimeout);
+              this.scrollStopTimeout = null;
+            }
+
+            // Map speed to frequency and volume
+            // Pitch range: 80Hz to 180Hz
+            const targetFreq = 80 + Math.min(speed * 15, 100);
+            // Volume range: 0 to 0.08
+            const targetVol = Math.min(speed * 0.015, 0.08);
+
+            if (this.scrollOsc && this.scrollGain) {
+              this.scrollOsc.frequency.setTargetAtTime(targetFreq, t, 0.05);
+              this.scrollGain.gain.setTargetAtTime(targetVol, t, 0.05);
+            }
+            
+            // Set timeout to fade out when scrolling stops
+            this.scrollStopTimeout = setTimeout(() => {
+              this.stopScrollWhir();
+            }, 150);
+          }
+        }
+
+        stopScrollWhir() {
+          if (!this.scrollGain || !this.ctx) return;
+          const t = this.ctx.currentTime;
+          
+          this.scrollGain.gain.setTargetAtTime(0, t, 0.08);
+          
+          const osc = this.scrollOsc;
+          const noise = this.scrollNoise;
+          
+          this.scrollOsc = null;
+          this.scrollNoise = null;
+          this.scrollGain = null;
+
+          setTimeout(() => {
+            try {
+              if (osc) osc.stop();
+              if (noise) noise.stop();
+            } catch(e) {}
+          }, 200);
+        }
+
+        playTelemetryStatic() {
+          if (!this.soundEnabled) return;
+          this.init();
+          if (!this.ctx) return;
+          const t = this.ctx.currentTime;
+          
+          const bufferSize = this.ctx.sampleRate * 0.15; // 150ms
+          const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+          const data = buffer.getChannelData(0);
+          for (let i = 0; i < bufferSize; i++) {
+            data[i] = Math.random() * 2 - 1;
+          }
+          
+          const noiseSource = this.ctx.createBufferSource();
+          noiseSource.buffer = buffer;
+          
+          const filter = this.ctx.createBiquadFilter();
+          filter.type = 'bandpass';
+          filter.frequency.setValueAtTime(1200, t);
+          filter.Q.setValueAtTime(1.5, t);
+          
+          const staticGain = this.ctx.createGain();
+          staticGain.gain.setValueAtTime(0.04, t);
+          staticGain.gain.exponentialRampToValueAtTime(0.001, t + 0.12);
+          
+          noiseSource.connect(filter);
+          filter.connect(staticGain);
+          staticGain.connect(this.getEffectsDest());
+          
+          noiseSource.start(t);
+          noiseSource.stop(t + 0.15);
+        }
+
+        playRelayClick() {
+          if (!this.soundEnabled) return;
+          this.init();
+          if (!this.ctx) return;
+          const t = this.ctx.currentTime;
+          
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(2500, t);
+          osc.frequency.exponentialRampToValueAtTime(1200, t + 0.015);
+          
+          gain.gain.setValueAtTime(0.02, t);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + 0.015);
+          
+          osc.connect(gain);
+          gain.connect(this.getEffectsDest());
+          osc.start(t);
+          osc.stop(t + 0.02);
+        }
+
+        playProjectorClack() {
+          if (!this.soundEnabled) return;
+          this.init();
+          if (!this.ctx) return;
+          const t = this.ctx.currentTime;
+          
+          // Low heavy mechanical thud
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(130, t);
+          osc.frequency.exponentialRampToValueAtTime(10, t + 0.16);
+          
+          gain.gain.setValueAtTime(0.3, t);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + 0.16);
+          
+          osc.connect(gain);
+          gain.connect(this.getEffectsDest());
+          osc.start(t);
+          osc.stop(t + 0.17);
+          
+          // Spring rattle noise
+          const bufferSize = this.ctx.sampleRate * 0.12;
+          const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+          const data = buffer.getChannelData(0);
+          for (let i = 0; i < bufferSize; i++) {
+            data[i] = Math.random() * 2 - 1;
+          }
+          
+          const noise = this.ctx.createBufferSource();
+          noise.buffer = buffer;
+          const filter = this.ctx.createBiquadFilter();
+          filter.type = 'bandpass';
+          filter.frequency.setValueAtTime(3200, t);
+          filter.Q.setValueAtTime(2.2, t);
+          
+          const noiseGain = this.ctx.createGain();
+          noiseGain.gain.setValueAtTime(0.05, t);
+          noiseGain.gain.exponentialRampToValueAtTime(0.001, t + 0.12);
+          
+          noise.connect(filter);
+          filter.connect(noiseGain);
+          noiseGain.connect(this.getEffectsDest());
+          noise.start(t);
+          noise.stop(t + 0.12);
+        }
+
+        playWetDrip() {
+          if (!this.soundEnabled) return;
+          this.init();
+          if (!this.ctx) return;
+          const t = this.ctx.currentTime;
+          
+          // Drop sine sweeps downwards
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(600 + Math.random() * 200, t);
+          osc.frequency.exponentialRampToValueAtTime(100, t + 0.12);
+          
+          gain.gain.setValueAtTime(0.05, t);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + 0.12);
+          
+          // Wet bubble noise splash
+          const bufferSize = this.ctx.sampleRate * 0.08;
+          const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+          const data = buffer.getChannelData(0);
+          for (let i = 0; i < bufferSize; i++) {
+            data[i] = Math.random() * 2 - 1;
+          }
+          const noise = this.ctx.createBufferSource();
+          noise.buffer = buffer;
+          const filter = this.ctx.createBiquadFilter();
+          filter.type = 'bandpass';
+          filter.frequency.setValueAtTime(220, t);
+          filter.Q.setValueAtTime(2.0, t);
+          
+          const noiseGain = this.ctx.createGain();
+          noiseGain.gain.setValueAtTime(0.02, t);
+          noiseGain.gain.exponentialRampToValueAtTime(0.001, t + 0.06);
+          
+          osc.connect(gain);
+          gain.connect(this.getEffectsDest());
+          
+          noise.connect(filter);
+          filter.connect(noiseGain);
+          noiseGain.connect(this.getEffectsDest());
+          
+          osc.start(t);
+          osc.stop(t + 0.13);
+          noise.start(t);
+          noise.stop(t + 0.08);
+        }
+
+        playTypewriterClick() {
+          try {
+            if (!this.soundEnabled) return;
+            this.init();
+            if (!this.ctx) return;
+            const t = this.ctx.currentTime;
+            
+            // Very short click burst
+            const bufferSize = this.ctx.sampleRate * 0.025;
+            const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+            const data = buffer.getChannelData(0);
+            for (let i = 0; i < bufferSize; i++) {
+              data[i] = Math.random() * 2 - 1;
+            }
+            const noise = this.ctx.createBufferSource();
+            noise.buffer = buffer;
+            
+            const filter = this.ctx.createBiquadFilter();
+            filter.type = 'bandpass';
+            filter.frequency.setValueAtTime(3200 + Math.random() * 800, t);
+            filter.Q.setValueAtTime(7.0, t);
+            
+            const gain = this.ctx.createGain();
+            gain.gain.setValueAtTime(0.015, t);
+            gain.gain.exponentialRampToValueAtTime(0.001, t + 0.022);
+            
+            // Mechanical body thud
+            const osc = this.ctx.createOscillator();
+            const oscGain = this.ctx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(150 + Math.random() * 50, t);
+            oscGain.gain.setValueAtTime(0.008, t);
+            oscGain.gain.exponentialRampToValueAtTime(0.001, t + 0.02);
+            
+            noise.connect(filter);
+            filter.connect(gain);
+            const effectsDest = this.getEffectsDest();
+            if (effectsDest) {
+              gain.connect(effectsDest);
+            }
+            
+            osc.connect(oscGain);
+            if (effectsDest) {
+              oscGain.connect(effectsDest);
+            }
+            
+            noise.start(t);
+            noise.stop(t + 0.025);
+            osc.start(t);
+            osc.stop(t + 0.025);
+          } catch (e) {
+            console.warn("Failed to play typewriter click sound:", e);
+          }
+        }
+
+        playTvStaticBurst(durationMs = 150) {
+          if (!this.soundEnabled) return;
+          this.init();
+          if (!this.ctx) return;
+          const t = this.ctx.currentTime;
+          
+          const bufferSize = this.ctx.sampleRate * (durationMs / 1000);
+          const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+          const data = buffer.getChannelData(0);
+          for (let i = 0; i < bufferSize; i++) {
+            const rawNoise = Math.random() * 2 - 1;
+            const mod = 0.5 + 0.5 * Math.sin(i * 0.01) * Math.sin(i * 0.003);
+            data[i] = rawNoise * mod;
+          }
+          const noiseSource = this.ctx.createBufferSource();
+          noiseSource.buffer = buffer;
+          
+          const filter = this.ctx.createBiquadFilter();
+          filter.type = 'bandpass';
+          filter.frequency.setValueAtTime(1000, t);
+          filter.Q.setValueAtTime(1.0, t);
+          
+          const staticGain = this.ctx.createGain();
+          staticGain.gain.setValueAtTime(0.06, t);
+          staticGain.gain.exponentialRampToValueAtTime(0.001, t + (durationMs / 1000) - 0.02);
+          
+          noiseSource.connect(filter);
+          filter.connect(staticGain);
+          staticGain.connect(this.getHumDest());
+          
+          noiseSource.start(t);
+          noiseSource.stop(t + (durationMs / 1000));
+        }
+
+        playPaperShuffle() {
+          if (!this.soundEnabled) return;
+          this.init();
+          if (!this.ctx) return;
+          const t = this.ctx.currentTime;
+          
+          const duration = 0.35;
+          const bufferSize = this.ctx.sampleRate * duration;
+          const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+          const data = buffer.getChannelData(0);
+          for (let i = 0; i < bufferSize; i++) {
+            const rawNoise = Math.random() * 2 - 1;
+            const mod = 0.3 + 0.7 * Math.sin(i * 0.05) * Math.sin(i * 0.01);
+            data[i] = rawNoise * mod;
+          }
+          const noiseSource = this.ctx.createBufferSource();
+          noiseSource.buffer = buffer;
+          
+          const filter = this.ctx.createBiquadFilter();
+          filter.type = 'highpass';
+          filter.frequency.setValueAtTime(2500, t);
+          
+          const bandpass = this.ctx.createBiquadFilter();
+          bandpass.type = 'bandpass';
+          bandpass.frequency.setValueAtTime(4500, t);
+          bandpass.Q.setValueAtTime(0.8, t);
+          
+          const gain = this.ctx.createGain();
+          gain.gain.setValueAtTime(0, t);
+          gain.gain.linearRampToValueAtTime(0.05, t + 0.04);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + duration - 0.03);
+          
+          noiseSource.connect(filter);
+          filter.connect(bandpass);
+          bandpass.connect(gain);
+          gain.connect(this.getEffectsDest());
+          
+          noiseSource.start(t);
+          noiseSource.stop(t + duration);
+        }
+
+        setupTvStaticScroll() {
+          if (!this.soundEnabled || !this.ctx) return;
+          if (this.tvStaticSource) return;
+
+          const t = this.ctx.currentTime;
+          this.tvStaticGain = this.ctx.createGain();
+          this.tvStaticGain.gain.setValueAtTime(0, t);
+          this.tvStaticGain.connect(this.getHumDest());
+
+          const bufferSize = this.ctx.sampleRate * 2.0;
+          const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+          const data = buffer.getChannelData(0);
+          for (let i = 0; i < bufferSize; i++) {
+            data[i] = Math.random() * 2 - 1;
+          }
+
+          this.tvStaticSource = this.ctx.createBufferSource();
+          this.tvStaticSource.buffer = buffer;
+          this.tvStaticSource.loop = true;
+
+          const filter = this.ctx.createBiquadFilter();
+          filter.type = 'bandpass';
+          filter.frequency.setValueAtTime(1400, t);
+          filter.Q.setValueAtTime(0.65, t);
+
+          this.tvStaticSource.connect(filter);
+          filter.connect(this.tvStaticGain);
+          this.tvStaticSource.start(t);
+        }
+
+        updateTvStaticScroll(velocity: number) {
+          if (!this.soundEnabled || !this.hasInteracted) return;
+          this.init();
+          if (!this.ctx) return;
+
+          this.setupTvStaticScroll();
+
+          const t = this.ctx.currentTime;
+          const speed = Math.abs(velocity);
+
+          if (speed > 0.015) {
+            if (this.tvStaticStopTimeout) {
+              clearTimeout(this.tvStaticStopTimeout);
+              this.tvStaticStopTimeout = null;
+            }
+
+            const targetVol = Math.min(speed * 0.05, 0.12);
+
+            if (this.tvStaticGain) {
+              this.tvStaticGain.gain.setTargetAtTime(targetVol, t, 0.04);
+            }
+
+            this.tvStaticStopTimeout = setTimeout(() => {
+              this.stopTvStaticScroll();
+            }, 1000);
+          }
+        }
+
+        stopTvStaticScroll() {
+          if (!this.tvStaticGain || !this.ctx) return;
+          const t = this.ctx.currentTime;
+          
+          this.tvStaticGain.gain.setTargetAtTime(0, t, 0.18);
+          
+          const source = this.tvStaticSource;
+          this.tvStaticSource = null;
+          this.tvStaticGain = null;
+
+          setTimeout(() => {
+            try {
+              if (source) source.stop();
+            } catch(e) {}
+          }, 450);
+        }
+      
+        getEffectsDest() {
+          this.init();
+          if (!this.ctx) return null;
+          if (!this._effectsGain) {
+            this._effectsGain = this.ctx.createGain();
+            this._effectsGain.connect(this.ctx.destination);
+          }
+          const enabled = this.soundEnabled && this.hasInteracted;
+          this._effectsGain.gain.setValueAtTime(enabled ? (this.masterVol * this.effectsVol) : 0, this.ctx.currentTime);
+          return this._effectsGain;
+        }
+
+        getHumDest() {
+          this.init();
+          if (!this.ctx) return null;
+          if (!this._humGain) {
+            this._humGain = this.ctx.createGain();
+            this._humGain.connect(this.ctx.destination);
+          }
+          const enabled = this.soundEnabled && this.hasInteracted;
+          this._humGain.gain.setValueAtTime(enabled ? (this.masterVol * this.systemHum) : 0, this.ctx.currentTime);
+          return this._humGain;
+        }
+
+        getDroneDest() {
+          this.init();
+          if (!this.ctx) return null;
+          if (!this._droneGain) {
+            this._droneGain = this.ctx.createGain();
+            this._droneGain.connect(this.ctx.destination);
+          }
+          const enabled = this.soundEnabled && this.hasInteracted;
+          this._droneGain.gain.setValueAtTime(enabled ? (this.masterVol * this.systemHum) : 0, this.ctx.currentTime);
+          return this._droneGain;
+        }
+
+        updateVolumes() {
+          if (!this.ctx) return;
+          const t = this.ctx.currentTime;
+          const enabled = this.soundEnabled && this.hasInteracted;
+          if (this._effectsGain) {
+            this._effectsGain.gain.setTargetAtTime(enabled ? (this.masterVol * this.effectsVol) : 0, t, 0.05);
+          }
+          if (this._humGain) {
+            this._humGain.gain.setTargetAtTime(enabled ? (this.masterVol * this.systemHum) : 0, t, 0.05);
+          }
+          if (this._droneGain) {
+            this._droneGain.gain.setTargetAtTime(enabled ? (this.masterVol * this.systemHum) : 0, t, 0.05);
+          }
+        }
+
+        playHumPreview() {
+          if (!this.soundEnabled || !this.ctx) return;
+          const t = this.ctx.currentTime;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(80, t);
+          gain.gain.setValueAtTime(0.08, t);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + 0.35);
+          osc.connect(gain);
+          gain.connect(this.getHumDest());
+          osc.start(t);
+          osc.stop(t + 0.36);
+        }
+
+        playRemoteClick() {
+          if (!this.soundEnabled || !this.ctx) return;
+          const t = this.ctx.currentTime;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(1400, t);
+          osc.frequency.exponentialRampToValueAtTime(700, t + 0.04);
+          gain.gain.setValueAtTime(0.04, t);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + 0.04);
+          osc.connect(gain);
+          gain.connect(this.getEffectsDest());
+          osc.start(t);
+          osc.stop(t + 0.05);
+        }
+
+        playPowerClick() {
+          this.playRelayClick();
+          if (!this.soundEnabled || !this.ctx) return;
+          const t = this.ctx.currentTime;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(40, t);
+          osc.frequency.exponentialRampToValueAtTime(120, t + 0.8);
+          gain.gain.setValueAtTime(0.001, t);
+          gain.gain.linearRampToValueAtTime(0.08, t + 0.2);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + 0.8);
+          osc.connect(gain);
+          gain.connect(this.getHumDest());
+          osc.start(t);
+          osc.stop(t + 0.85);
+        }
+
+        startWindingSpool() {
+          if (!this.soundEnabled || !this.ctx) return;
+          if (this._windingNodes) return;
+          const t = this.ctx.currentTime;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(120, t);
+          osc.frequency.exponentialRampToValueAtTime(800, t + 2.5);
+          
+          gain.gain.setValueAtTime(0.001, t);
+          gain.gain.linearRampToValueAtTime(0.15, t + 0.5);
+          
+          osc.connect(gain);
+          gain.connect(this.getEffectsDest());
+          osc.start(t);
+          
+          this._windingNodes = { osc, gain };
+        }
+
+        stopWindingSpool() {
+          if (!this._windingNodes || !this.ctx) return;
+          const t = this.ctx.currentTime;
+          const osc = this._windingNodes.osc;
+          const gain = this._windingNodes.gain;
+          
+          try {
+            osc.frequency.setValueAtTime(osc.frequency.value, t);
+            osc.frequency.exponentialRampToValueAtTime(60, t + 0.8);
+            gain.gain.setValueAtTime(gain.gain.value, t);
+            gain.gain.exponentialRampToValueAtTime(0.001, t + 0.8);
+          } catch(e) {}
+          
+          const nodes = this._windingNodes;
+          this._windingNodes = null;
+          setTimeout(() => {
+            try {
+              nodes.osc.stop();
+            } catch(e) {}
+          }, 900);
+        }
+
+        startVuMeterLoop() {
+          if (this._vuInterval) return;
+          this._vuInterval = setInterval(() => {
+            const hudVu = document.getElementById('hudVuMeter');
+            if (!hudVu) return;
+            
+            let level = 0;
+            if (this.soundEnabled && this.hasInteracted && this.ctx && this.ctx.state === 'running' && this.masterVol > 0) {
+              if (this.droneNodes) {
+                level = Math.round(this.masterVol * 3.5);
+                level += Math.floor(Math.random() * 2);
+              } else if (this.humNodes) {
+                level = Math.round(this.masterVol * 1.5);
+                level += Math.floor(Math.random() * 2);
+              }
+              
+              if (this.scrollGain && this.scrollGain.gain.value > 0.01) {
+                level += 2;
+              }
+              
+              level = Math.max(0, Math.min(6, level));
+            }
+            
+            let bars = '';
+            for (let i = 0; i < 6; i++) {
+              if (i < level) {
+                bars += '■';
+              } else {
+                bars += '□';
+              }
+            }
+            
+            hudVu.textContent = `VU [${bars}]`;
+          }, 120);
+        }
+}
+
+      // Initialize global VCR Audio instance
+      if (typeof window !== 'undefined' && !(window as any).vhsAudio) {
+        (window as any).vhsAudio = new VHSSoundController();
+      }
+
+
+
+      // Listen to first click/interaction to start ambient drone if sound is enabled
+      if (typeof window !== 'undefined') {
+        const startAmbient = () => {
+          const audio = (window as any).vhsAudio;
+          if (audio) {
+            audio.hasInteracted = true;
+            if (audio.isSoundEnabled()) {
+              audio.startDrone();
+            }
+            // Only clean up listeners once the AudioContext is running
+            if (audio.ctx && audio.ctx.state === 'running') {
+              window.removeEventListener('click', startAmbient, true);
+              window.removeEventListener('touchstart', startAmbient, true);
+              window.removeEventListener('keydown', startAmbient, true);
+              window.removeEventListener('mousedown', startAmbient, true);
+              window.removeEventListener('pointerdown', startAmbient, true);
+            }
+          }
+        };
+        window.addEventListener('click', startAmbient, true);
+        window.addEventListener('touchstart', startAmbient, true);
+        window.addEventListener('keydown', startAmbient, true);
+        window.addEventListener('mousedown', startAmbient, true);
+        window.addEventListener('pointerdown', startAmbient, true);
+      }
+
+      // VHS Glitch & CRT TV Turn-on Page Transition Controller
+      let pageTransitionListenersInitialized = false;
+      let transTimeInterval: any = null;
+
+      function ensureTransitionOverlay() {
+        let overlay = document.getElementById('routeTransitionOverlay');
+        if (!overlay) {
+          overlay = document.createElement('div');
+          overlay.id = 'routeTransitionOverlay';
+          overlay.className = 'route-transition-overlay';
+          
+          const crt = document.createElement('div');
+          crt.className = 'crt-overlay';
+          
+          const scanlines = document.createElement('div');
+          scanlines.className = 'scanlines';
+          
+          const glitch = document.createElement('div');
+          glitch.className = 'vhs-static-glitch';
+          
+          const telemetry = document.createElement('div');
+          telemetry.className = 'vhs-transition-telemetry';
+          telemetry.innerHTML = `
+            <div class="vhs-trans-left">
+              <div class="vhs-trans-play">▶ PLAY</div>
+              <div class="vhs-trans-time" id="vhsTransTime">0:00:00:00</div>
+            </div>
+            <div class="vhs-trans-center" id="vhsTransAlert">SEARCHING...</div>
+            <div class="vhs-trans-right">
+              <div>SP</div>
+              <div>AUTO</div>
+            </div>
+          `;
+          
+          const trackingBar = document.createElement('div');
+          trackingBar.className = 'vhs-tracking-bar';
+          
+          overlay.appendChild(crt);
+          overlay.appendChild(scanlines);
+          overlay.appendChild(glitch);
+          overlay.appendChild(telemetry);
+          overlay.appendChild(trackingBar);
+          
+          document.documentElement.appendChild(overlay);
+        }
+        return overlay;
+      }
+
+      function setupPageTransitions() {
+        if (pageTransitionListenersInitialized) return;
+        pageTransitionListenersInitialized = true;
+
+        // Outro transition (when page link is clicked)
+        document.addEventListener('astro:before-preparation', (e) => {
+          // Stop Lenis smooth scroll during transition to prevent scroll jumping/jitter
+          if (lenis) lenis.stop();
+
+          const transitionOverlay = ensureTransitionOverlay();
+          const mainContent = document.getElementById('mainContent');
+          const trackingBar = transitionOverlay.querySelector('.vhs-tracking-bar');
+          
+          const originalLoader = e.loader;
+          
+          e.loader = async () => {
+            const startHoldTime = Date.now();
+
+            // Play mechanical eject release sound and start tape hum/hiss
+            if ((window as any).vhsAudio) {
+              (window as any).vhsAudio.playMechanicalRelease(); // EJECT TAPE!
+              (window as any).vhsAudio.startHum();
+            }
+
+            // Wait for our custom outro animation to finish
+            await new Promise((resolve) => {
+              // Reset overlay styles
+              gsap.killTweensOf(transitionOverlay);
+              if (trackingBar) gsap.killTweensOf(trackingBar);
+              
+              gsap.set(transitionOverlay, {
+                display: 'block',
+                opacity: 0,
+                scaleY: 1,
+                scaleX: 1,
+                skewX: 0
+              });
+
+              if (trackingBar) {
+                gsap.set(trackingBar, {
+                  y: '-100%',
+                  opacity: 0
+                });
+              }
+
+              // Start VHS timecode simulator and sequential alerts
+              if (transTimeInterval) clearInterval(transTimeInterval);
+              const transTimeEl = document.getElementById('vhsTransTime');
+              const alertEl = document.getElementById('vhsTransAlert');
+              const transPlayEl = transitionOverlay.querySelector('.vhs-trans-play');
+              const startTransTime = Date.now();
+
+              if (transPlayEl) {
+                transPlayEl.textContent = '⏏ EJECT';
+              }
+
+              if (alertEl) {
+                alertEl.textContent = 'TAPE OUT...';
+                alertEl.style.color = '#ff3333'; // Red alert during eject
+                
+                setTimeout(() => { if (alertEl) { alertEl.textContent = 'INSERTING TAPE...'; alertEl.style.color = '#ffaa00'; } }, 700);
+                setTimeout(() => { 
+                  if (alertEl) { 
+                    alertEl.textContent = 'SIGNAL SYNC...'; 
+                    alertEl.style.color = '#00ff66'; 
+                  }
+                  if (transPlayEl) {
+                    transPlayEl.textContent = '▶ PLAY';
+                  }
+                }, 1300);
+                setTimeout(() => { if (alertEl) { alertEl.textContent = 'TAPE LOCK'; } }, 1800);
+              }
+
+              if (transTimeEl) {
+                transTimeInterval = setInterval(() => {
+                  const elapsed = Date.now() - startTransTime;
+                  const ms = Math.floor((elapsed % 1000) / 10).toString().padStart(2, '0');
+                  const secs = Math.floor((elapsed / 1000) % 60).toString().padStart(2, '0');
+                  const mins = Math.floor((elapsed / 60000) % 60).toString().padStart(2, '0');
+                  transTimeEl.textContent = `0:${mins}:${secs}:${ms}`;
+                }, 33);
+              }
+
+              // Play Fade to Black Timeline
+              const outroTl = gsap.timeline({
+                onComplete: resolve
+              });
+
+              outroTl
+                // Slowly fade overlay to fully visible black
+                .to(transitionOverlay, {
+                  opacity: 1,
+                  duration: 0.5,
+                  ease: 'power2.inOut'
+                }, 0)
+                // Simultaneously fade main content to completely invisible
+                .to(mainContent, {
+                  opacity: 0,
+                  duration: 0.5,
+                  ease: 'power2.inOut'
+                }, 0);
+
+              // Sweep VCR tracking bar down the screen
+              if (trackingBar) {
+                outroTl.to(trackingBar, {
+                  y: '100vh',
+                  opacity: 0.65,
+                  duration: 0.45,
+                  ease: 'power1.inOut'
+                }, 0);
+              }
+            });
+
+            // Trigger the actual page content swap
+            await originalLoader();
+
+            // Hold the black screen for at least 2.0 seconds total to let content load/render
+            const elapsed = Date.now() - startHoldTime;
+            const remaining = 2000 - elapsed;
+            if (remaining > 0) {
+              await new Promise((resolve) => setTimeout(resolve, remaining));
+            }
+          };
+        });
+
+        // Intercept swap to style new page content as invisible BEFORE it enters the DOM
+        // This completely eliminates the Flash of Unstyled Content (FOUC) warp
+        document.addEventListener('astro:before-swap', (e: any) => {
+          // Preserve loader run class on HTML
+          if (document.documentElement.classList.contains('loader-run')) {
+            e.newDocument.documentElement.classList.add('loader-run');
+          }
+
+          const newMain = e.newDocument?.getElementById('mainContent');
+          if (newMain) {
+            newMain.style.opacity = '0';
+            newMain.style.filter = 'none';
+            newMain.style.transform = 'none';
+          }
+        });
+
+        // Intro transition (after new page content is swapped and loaded)
+        document.addEventListener('astro:page-load', () => {
+          const transitionOverlay = ensureTransitionOverlay();
+          const mainContent = document.getElementById('mainContent');
+          const trackingBar = transitionOverlay.querySelector('.vhs-tracking-bar');
+
+          // If the main loader is currently running, don't play the transition intro
+          if (!loaderHasRun) return;
+
+          // Check if overlay is visible (indicating we just navigated)
+          if (getComputedStyle(transitionOverlay).display === 'block') {
+            gsap.killTweensOf(transitionOverlay);
+            if (trackingBar) gsap.killTweensOf(trackingBar);
+
+            // Play mechanical VCR insertion click sound and fade out tape hum
+            if ((window as any).vhsAudio) {
+              (window as any).vhsAudio.playMechanicalClick();
+              (window as any).vhsAudio.stopHum();
+            }
+
+            // Freeze scroll position during entry animation
+            if (lenis) lenis.stop();
+
+            // Force clean starting properties on the newly swapped mainContent
+            if (mainContent) {
+              gsap.killTweensOf(mainContent);
+              gsap.set(mainContent, {
+                opacity: 0,
+                y: 0,
+                filter: 'none'
+              });
+            }
+
+            // Clean timecode interval
+            if (transTimeInterval) {
+              clearInterval(transTimeInterval);
+              transTimeInterval = null;
+            }
+
+            // VCR tracking/flicker and fade in timeline
+            const introTl = gsap.timeline({
+              onComplete: () => {
+                gsap.set(transitionOverlay, { display: 'none' });
+                // Re-enable smooth scroll now that animation has finished
+                if (lenis) lenis.start();
+                // Clear transforms on mainContent to prevent breaking position: fixed pinning
+                if (mainContent) {
+                  gsap.set(mainContent, { clearProps: 'transform, y, filter' });
+                }
+              }
+            });
+            introTl
+              .set(transitionOverlay, {
+                opacity: 1,
+                scaleX: 1,
+                scaleY: 1,
+                skewX: 0
+              })
+              // Soft, subtle initial flicker (opacity 0.97 -> 1)
+              .to(transitionOverlay, { opacity: 0.97, duration: 0.06 })
+              .to(transitionOverlay, { opacity: 1, duration: 0.06 })
+              // Smooth, gradual 2.0s fade out as per user feedback
+              .to(transitionOverlay, {
+                opacity: 0,
+                duration: 2.0,
+                ease: 'power2.inOut'
+              })
+              // Smooth, gradual 2.0s fade in of new page content simultaneously
+              .to(mainContent, {
+                opacity: 1,
+                duration: 2.0,
+                ease: 'power2.inOut'
+              }, '<');
+
+            // Quick second tracking sweep at top of screen just fading out
+            if (trackingBar) {
+              introTl.fromTo(trackingBar, 
+                { y: '0vh', opacity: 0.4 },
+                { y: '30vh', opacity: 0, duration: 0.45, ease: 'power2.out' },
+                '<'
+              );
+            }
+
+            // Trigger the focus breathing on the new page
+            const heroImg = document.querySelector('.hero-image, .slide-photo-wrap img, .gallery-image');
+            if (heroImg) {
+              gsap.fromTo(heroImg, 
+                { filter: 'blur(20px)' }, 
+                { filter: 'blur(0px)', duration: 1.2, ease: 'power2.out' }
+              );
+            }
+          }
+        });
+      }
+
+      function initScrollSystem() {
+        // Kill existing ScrollTriggers to prevent leaks and duplication across page transitions
+        ScrollTrigger.getAll().forEach(trigger => trigger.kill());
+
+        // Destroy existing instance if any from window to prevent client-side navigation memory leaks
+        if ((window as any).lenis) {
+          (window as any).lenis.destroy();
+        }
+        if ((window as any).gsapTickerHandler) {
+          gsap.ticker.remove((window as any).gsapTickerHandler);
+        }
+        if ((window as any).skewTickerHandler) {
+          gsap.ticker.remove((window as any).skewTickerHandler);
+        }
+
+        // Initialize Lenis Smooth Scroll
+        const newLenis = new Lenis({
+          duration: 1.4,
+          easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)), // Clean easeOutExponential
+          orientation: 'vertical',
+          gestureOrientation: 'vertical',
+          smoothWheel: true,
+          wheelMultiplier: 1,
+          touchMultiplier: 1.5,
+        });
+        lenis = newLenis;
+        (window as any).lenis = newLenis;
+
+        // Set up GSAP quickSetters for GPU-accelerated scroll skewing
+        const skewTargets = document.querySelectorAll('.distort-on-scroll');
+        const skewSetters = Array.from(skewTargets).map(el => {
+          return gsap.quickSetter(el, "skewY", "deg");
+        });
+
+        const turbEl = document.querySelector('#scrollDistortion feTurbulence');
+        const dispEl = document.querySelector('#scrollDistortion feDisplacementMap');
+        const rgbHeadingsEl = document.querySelectorAll('.glitch-rgb-text');
+        const distortionOverlay = document.querySelector('.global-vhs-distortion') as HTMLElement;
+
+        let targetSkew = 0;
+        let currentSkew = 0;
+        let lastSkew = -9999;
+
+        let targetDistortion = 0;
+        let currentDistortion = 0;
+        let lastDistortion = -9999;
+
+        let targetDistortionScale = 0;
+        let currentDistortionScale = 0;
+
+        let targetRgbOffset = 0;
+        let currentRgbOffset = 0;
+        let lastScaleVal = -1;
+
+        // Cache localStorage values to avoid synchronous I/O every frame
+        let cachedGlitchFx = localStorage.getItem('vhs_glitch_fx') !== 'OFF';
+        let cachedBaseNoise = parseInt(localStorage.getItem('vhs_distortion') || '20') / 100;
+
+        // Update cache when OSD settings change
+        const updateOsdCache = () => {
+          cachedGlitchFx = localStorage.getItem('vhs_glitch_fx') !== 'OFF';
+          cachedBaseNoise = parseInt(localStorage.getItem('vhs_distortion') || '20') / 100;
+        };
+        const osdObserver = new MutationObserver(updateOsdCache);
+        osdObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+        document.addEventListener('click', (e) => {
+          const target = e.target as HTMLElement;
+          if (target?.closest?.('.osd-menu-inner')) updateOsdCache();
+        });
+
+        // Sync GSAP ScrollTrigger with Lenis
+        (window as any).lenis.on('scroll', (e: any) => {
+          const speed = e.velocity;
+          const absSpeed = Math.abs(speed);
+          
+          // 1. Modulate scrolling sound
+          if ((window as any).vhsAudio) {
+            (window as any).vhsAudio.updateScrollSound(speed);
+          }
+
+          // 2. Calculate target skew
+          const rawSkew = speed * 0.35;
+          targetSkew = Math.max(-6, Math.min(6, rawSkew));
+
+          // 3. Calculate target distortion opacity based on scroll velocity
+          const speedFactor = Math.min(0.20, Math.abs(speed) * 0.04);
+          targetDistortion = cachedBaseNoise + speedFactor;
+
+          // 4. Liquid displacement scale target
+          targetDistortionScale = Math.min(absSpeed * 15, 35);
+
+          // 5. Chromatic aberration offset target
+          targetRgbOffset = Math.min(absSpeed * 6, 12);
+        });
+
+        // Sync Lenis with GSAP Ticker
+        const newGsapTickerHandler = (time: number) => {
+          (window as any).lenis?.raf(time * 1000);
+        };
+        gsapTickerHandler = newGsapTickerHandler;
+        (window as any).gsapTickerHandler = newGsapTickerHandler;
+        gsap.ticker.add(newGsapTickerHandler);
+        gsap.ticker.lagSmoothing(0);
+
+        // Smoothly interpolate skew and distortion in the ticker loop
+        const tickHandler = () => {
+          // Damping interpolation (lerp) for skew
+          currentSkew += (targetSkew - currentSkew) * 0.08;
+          
+          if (Math.abs(targetSkew - currentSkew) < 0.01) {
+            currentSkew = targetSkew;
+          }
+
+          // Only update elements skew style if it actually changed
+          const roundedSkew = parseFloat(currentSkew.toFixed(3));
+          if (roundedSkew !== lastSkew) {
+            skewSetters.forEach(setter => {
+              setter(roundedSkew);
+            });
+            lastSkew = roundedSkew;
+          }
+
+          // Decay target skew towards 0 when not scrolling
+          targetSkew += (0 - targetSkew) * 0.08;
+
+          // Damping interpolation (lerp) for distortion noise opacity
+          if (!cachedGlitchFx) {
+            if (lastDistortion !== 0) {
+              if (distortionOverlay) {
+                distortionOverlay.style.opacity = '0';
+              } else {
+                document.documentElement.style.setProperty('--distortion-opacity', '0');
+              }
+              lastDistortion = 0;
+            }
+          } else {
+            const trackingDev = (window as any).vhsTrackingDeviation || 0;
+            const currentTarget = targetDistortion + trackingDev * 0.45;
+            
+            currentDistortion += (currentTarget - currentDistortion) * 0.15;
+            
+            const roundedDistortion = parseFloat(currentDistortion.toFixed(4));
+            if (roundedDistortion !== lastDistortion) {
+              if (distortionOverlay) {
+                distortionOverlay.style.opacity = roundedDistortion.toString();
+              } else {
+                document.documentElement.style.setProperty('--distortion-opacity', roundedDistortion.toString());
+              }
+              lastDistortion = roundedDistortion;
+            }
+            
+            // Decay target distortion back to base
+            targetDistortion += (cachedBaseNoise - targetDistortion) * 0.1;
+          }
+
+          // Interpolation for liquid warp SVG filter attributes using cached elements
+          currentDistortionScale += (targetDistortionScale - currentDistortionScale) * 0.1;
+          if (turbEl && dispEl) {
+            const scaleVal = Math.abs(currentDistortionScale);
+            const roundedScale = parseFloat(scaleVal.toFixed(1));
+            if (roundedScale !== lastScaleVal) {
+              if (roundedScale > 0.1) {
+                skewTargets.forEach(el => {
+                  if (!el.classList.contains('distorting')) {
+                    el.classList.add('distorting');
+                  }
+                });
+                dispEl.setAttribute('scale', roundedScale.toString());
+                const freqVal = 0.01 + roundedScale * 0.002;
+                turbEl.setAttribute('baseFrequency', `0 ${freqVal.toFixed(4)}`);
+              } else {
+                skewTargets.forEach(el => {
+                  if (el.classList.contains('distorting')) {
+                    el.classList.remove('distorting');
+                  }
+                });
+                dispEl.setAttribute('scale', '0');
+                turbEl.setAttribute('baseFrequency', '0 0');
+              }
+              lastScaleVal = roundedScale;
+            }
+          }
+          // Decay liquid warp scale towards 0
+          targetDistortionScale += (0 - targetDistortionScale) * 0.1;
+
+          // Interpolation for RGB split headings using cached elements
+          currentRgbOffset += (targetRgbOffset - currentRgbOffset) * 0.15;
+          if (currentRgbOffset > 0.15) {
+            const offsetStr = `${currentRgbOffset.toFixed(1)}px`;
+            if (offsetStr !== (window as any).lastRgbOffsetStr) {
+              (window as any).lastRgbOffsetStr = offsetStr;
+              rgbHeadingsEl.forEach(h => {
+                if (!h.classList.contains('glitching')) {
+                  h.classList.add('glitching');
+                }
+                (h as HTMLElement).style.setProperty('--rgb-offset', offsetStr);
+              });
+            }
+          } else {
+            if ((window as any).lastRgbOffsetStr !== '0px') {
+              (window as any).lastRgbOffsetStr = '0px';
+              rgbHeadingsEl.forEach(h => {
+                if (h.classList.contains('glitching')) {
+                  h.classList.remove('glitching');
+                }
+              });
+            }
+          }
+          // Decay RGB split offset towards 0
+          targetRgbOffset += (0 - targetRgbOffset) * 0.1;
+        };
+
+        skewTickerHandler = tickHandler;
+        (window as any).skewTickerHandler = tickHandler;
+        gsap.ticker.add(tickHandler);
+
+        // Right-Click Lock on Images to Protect CopyRight
+        document.addEventListener('contextmenu', (e) => {
+          const target = e.target as HTMLElement;
+          if (target.tagName === 'IMG' || target.closest('img') || target.classList.contains('gallery-image')) {
+            e.preventDefault();
+          }
+        });
+
+        // Expose to window for debugging
+        (window as any).lenis = lenis;
+        (window as any).gsap = gsap;
+        (window as any).ScrollTrigger = ScrollTrigger;
+
+
+        // Micro-Interaction: Magnetic cursor snapping elements registration
+        ScrollTrigger.refresh();
+      }
+
+      // OSD Setup Menu Logic
+      const OSD_THEMES = ['DEFAULT', 'MONO', 'GREEN', 'AMBER', 'TEAL', 'SEPIA', 'PINK'];
+
+      function applyOsdSettings() {
+        if (typeof window === 'undefined') return;
+        const scanlines = parseInt(localStorage.getItem('vhs_scanlines') || '40');
+        const grain = parseInt(localStorage.getItem('vhs_grain') || '25');
+        const distortion = parseInt(localStorage.getItem('vhs_distortion') || '20');
+        const theme = localStorage.getItem('vhs_theme') || 'MONO';
+        const glitchFx = localStorage.getItem('vhs_glitch_fx') !== 'OFF'; // default ON
+
+        const fxToggleVal = document.getElementById('fxToggleVal');
+        if (fxToggleVal) fxToggleVal.textContent = glitchFx ? 'ON' : 'OFF';
+
+        if (!glitchFx) {
+          document.documentElement.style.setProperty('--scanlines-opacity', '0');
+          document.documentElement.style.setProperty('--grain-opacity', '0');
+          document.documentElement.style.setProperty('--distortion-opacity', '0');
+          document.documentElement.style.setProperty('--vignette-opacity', '0');
+          document.documentElement.classList.add('glitch-fx-disabled');
+        } else {
+          document.documentElement.style.setProperty('--scanlines-opacity', (scanlines / 100).toString());
+          document.documentElement.style.setProperty('--grain-opacity', (grain / 100).toString());
+          document.documentElement.style.setProperty('--distortion-opacity', (distortion / 100).toString());
+          document.documentElement.style.setProperty('--vignette-opacity', '0.85');
+          document.documentElement.classList.remove('glitch-fx-disabled');
+        }
+
+        const masterVol = parseFloat(localStorage.getItem('vhs_vol_master') || '1.0');
+        const systemHum = parseFloat(localStorage.getItem('vhs_vol_hum') || '0.8');
+        const effectsVol = parseFloat(localStorage.getItem('vhs_vol_effects') || '0.8');
+
+        const volMasterVal = document.getElementById('volMasterVal');
+        const volHumVal = document.getElementById('volHumVal');
+        const volEffectsVal = document.getElementById('volEffectsVal');
+
+        const formatVol = (val) => val === 0 ? 'MUTED' : `${Math.round(val * 100)}%`;
+
+        if (volMasterVal) volMasterVal.textContent = formatVol(masterVol);
+        if (volHumVal) volHumVal.textContent = formatVol(systemHum);
+        if (volEffectsVal) volEffectsVal.textContent = formatVol(effectsVol);
+
+        const scanlinesVal = document.getElementById('scanlinesVal');
+        const grainVal = document.getElementById('grainVal');
+        const distVal = document.getElementById('distVal');
+        const themeVal = document.getElementById('themeVal');
+
+        if (scanlinesVal) scanlinesVal.textContent = `${scanlines}%`;
+        if (grainVal) grainVal.textContent = `${grain}%`;
+        if (distVal) distVal.textContent = `${distortion}%`;
+        if (themeVal) themeVal.textContent = theme;
+
+        document.documentElement.classList.remove('theme-mono', 'theme-green', 'theme-amber', 'theme-teal', 'theme-sepia', 'theme-pink');
+        if (theme !== 'DEFAULT') {
+          document.documentElement.classList.add(`theme-${theme.toLowerCase()}`);
+        }
+      }
+
+      function adjustFxToggle() {
+        const current = localStorage.getItem('vhs_glitch_fx') !== 'OFF';
+        const newVal = current ? 'OFF' : 'ON';
+        localStorage.setItem('vhs_glitch_fx', newVal);
+        applyOsdSettings();
+      }
+
+      function adjustScanlines(delta: number) {
+        let val = parseInt(localStorage.getItem('vhs_scanlines') || '40');
+        val = Math.max(0, Math.min(100, val + delta));
+        localStorage.setItem('vhs_scanlines', val.toString());
+        applyOsdSettings();
+      }
+
+      function adjustGrain(delta: number) {
+        let val = parseInt(localStorage.getItem('vhs_grain') || '25');
+        val = Math.max(0, Math.min(100, val + delta));
+        localStorage.setItem('vhs_grain', val.toString());
+        applyOsdSettings();
+      }
+
+      function adjustDistortion(delta: number) {
+        let val = parseInt(localStorage.getItem('vhs_distortion') || '20');
+        val = Math.max(0, Math.min(20, val + delta));
+        localStorage.setItem('vhs_distortion', val.toString());
+        applyOsdSettings();
+      }
+
+      function adjustTheme(delta: number) {
+        const theme = localStorage.getItem('vhs_theme') || 'MONO';
+        let idx = OSD_THEMES.indexOf(theme);
+        if (idx === -1) idx = 1;
+        idx = (idx + delta + OSD_THEMES.length) % OSD_THEMES.length;
+        localStorage.setItem('vhs_theme', OSD_THEMES[idx]);
+        applyOsdSettings();
+      }
+      function adjustVolume(type, delta) {
+        const key = `vhs_vol_${type}`;
+        const levels = [0.0, 0.2, 0.4, 0.6, 0.8, 1.0];
+        
+        let currentVal = parseFloat(localStorage.getItem(key) || (type === 'master' ? '1.0' : type === 'hum' ? '0.8' : '0.8'));
+        let idx = levels.findIndex(l => Math.abs(l - currentVal) < 0.05);
+        if (idx === -1) idx = type === 'master' ? 5 : type === 'hum' ? 4 : 4;
+        
+        idx = Math.max(0, Math.min(levels.length - 1, idx + delta));
+        localStorage.setItem(key, levels[idx].toString());
+        
+        if (window.vhsAudio) {
+          if (type === 'master') window.vhsAudio.masterVol = levels[idx];
+          if (type === 'hum') window.vhsAudio.systemHum = levels[idx];
+          if (type === 'effects') window.vhsAudio.effectsVol = levels[idx];
+          window.vhsAudio.updateVolumes();
+        }
+        
+        applyOsdSettings();
+        
+        if (window.vhsAudio) {
+          if (type === 'hum') {
+            window.vhsAudio.playHumPreview();
+          } else {
+            window.vhsAudio.playTypewriterClick();
+          }
+        }
+      }
+  
+
+      if (typeof window !== 'undefined' && !(window as any).osdListenersInitialized) {
+        (window as any).osdListenersInitialized = true;
+        
+        document.addEventListener('click', (e) => {
+          const target = e.target as HTMLElement;
+          if (!target) return;
+
+          if (target.id === 'fxToggleDec' || target.id === 'fxToggleInc') {
+            adjustFxToggle();
+            playAdjustSound();
+          } else if (target.id === 'scanlinesDec') {
+            adjustScanlines(-10);
+            playAdjustSound();
+          } else if (target.id === 'scanlinesInc') {
+            adjustScanlines(10);
+            playAdjustSound();
+          } else if (target.id === 'grainDec') {
+            adjustGrain(-5);
+            playAdjustSound();
+          } else if (target.id === 'grainInc') {
+            adjustGrain(5);
+            playAdjustSound();
+          } else if (target.id === 'distDec') {
+            adjustDistortion(-2);
+            playAdjustSound();
+          } else if (target.id === 'distInc') {
+            adjustDistortion(2);
+            playAdjustSound();
+          } else if (target.id === 'volMasterDec') {
+            adjustVolume('master', -1);
+          } else if (target.id === 'volMasterInc') {
+            adjustVolume('master', 1);
+          } else if (target.id === 'volHumDec') {
+            adjustVolume('hum', -1);
+          } else if (target.id === 'volHumInc') {
+            adjustVolume('hum', 1);
+          } else if (target.id === 'volEffectsDec') {
+            adjustVolume('effects', -1);
+          } else if (target.id === 'volEffectsInc') {
+            adjustVolume('effects', 1);
+          } else if (target.id === 'themeDec') {
+            adjustTheme(-1);
+            playAdjustSound();
+          } else if (target.id === 'themeInc') {
+            adjustTheme(1);
+            playAdjustSound();
+          } else if (target.classList.contains('osd-footer') || target.id === 'vhsOsdMenu') {
+            const osdMenu = document.getElementById('vhsOsdMenu');
+            if (osdMenu) {
+              osdMenu.classList.remove('osd-active');
+              if ((window as any).vhsAudio) {
+                (window as any).vhsAudio.playMechanicalRelease();
+              }
+            }
+          }
+
+          // Click outside OSD menu to close it
+          const osdMenu = document.getElementById('vhsOsdMenu');
+          const osdToggleBtn = document.getElementById('osdToggleBtn');
+          if (osdMenu && osdMenu.classList.contains('osd-active')) {
+            const isClickInside = osdMenu.querySelector('.osd-menu-inner')?.contains(target) || target.closest('#osdToggleBtn') || target === osdToggleBtn;
+            if (!isClickInside) {
+              osdMenu.classList.remove('osd-active');
+              if ((window as any).vhsAudio) {
+                (window as any).vhsAudio.playMechanicalRelease();
+              }
+            }
+          }
+        });
+      }
+
+      function playAdjustSound() {
+        if ((window as any).vhsAudio) {
+          (window as any).vhsAudio.playMechanicalClick();
+        }
+      }
+
+      // Re-run on Astro View Transitions navigation
+      document.addEventListener('astro:page-load', () => {
+        try { initScrollSystem(); } catch (e) { console.error('Scroll System Init Failed:', e); }
+        try { setupLoader(); } catch (e) { console.error('Loader Init Failed:', e); }
+        try { setupTransitionBar(); } catch (e) { console.error('Transition Bar Init Failed:', e); }
+        try { setupPageTransitions(); } catch (e) { console.error('Page Transitions Init Failed:', e); }
+        try { applyOsdSettings(); } catch (e) { console.error('OSD Settings Init Failed:', e); }
+      });
+      document.addEventListener('astro:after-swap', () => {
+        ScrollTrigger.refresh();
+      });
+    </script>
+</html>
+
+<style is:global>
+  /* Tracking adjustments dynamic styles */
+  /* NOTE: No CSS transition on main — GSAP ScrollTrigger controls transforms directly.
+     Adding transition here causes rubber-banding/jank because CSS interpolates between
+     GSAP's per-frame transform updates. */
+
+  .tracking-active main {
+    transform: skewX(var(--tracking-skew, 0deg)) translateX(calc(var(--tracking-chromatic, 0px) * 0.5));
+    filter: blur(var(--tracking-blur, 0px));
+    transition: transform 0.05s ease, filter 0.05s ease;
+  }
+
+  .tracking-active .global-scanlines {
+    transform: translateY(calc(var(--tracking-chromatic, 0px) * 1.5));
+  }
+
+  /* Global CRT Screen Overlay styling */
+  .global-crt-screen {
+    position: fixed;
+    inset: 0;
+    z-index: 9990;
+    pointer-events: none;
+    mix-blend-mode: screen;
+  }
+
+  .global-scanlines {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    background: linear-gradient(
+      rgba(18, 16, 16, 0) 50%, 
+      rgba(0, 0, 0, 0.4) 50%
+    );
+    background-size: 100% 4px;
+    opacity: var(--scanlines-opacity, 0.4);
+    will-change: opacity;
+  }
+
+  .global-crt-vignette {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    background: radial-gradient(circle, rgba(0,0,0,0) 60%, rgba(0,0,0,0.6) 100%);
+    box-shadow: inset 0 0 100px rgba(0,0,0,0.8);
+    opacity: var(--vignette-opacity, 0.85);
+    transition: opacity 0.4s ease;
+  }
+
+  .global-vhs-distortion {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    opacity: var(--distortion-opacity, 0.20);
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='1' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+    background-size: 180px 180px;
+    animation: staticNoise 0.3s steps(3) infinite;
+    will-change: opacity;
+  }
+
+  .global-color-filter {
+    position: absolute;
+    inset: 0;
+    z-index: 4;
+    mix-blend-mode: color;
+    pointer-events: none;
+    transition: background-color 0.5s ease;
+  }
+
+  /* Color presets */
+  html.theme-mono {
+    filter: grayscale(100%) contrast(1.1);
+  }
+  html.theme-mono .global-color-filter {
+    background-color: transparent;
+  }
+  html.theme-green {
+    filter: grayscale(100%) contrast(1.15) brightness(0.95);
+  }
+  html.theme-green .global-color-filter {
+    background-color: rgba(0, 255, 102, 0.15);
+  }
+  html.theme-green .global-scanlines {
+    background: linear-gradient(
+      rgba(0, 255, 102, 0) 50%, 
+      rgba(0, 40, 10, 0.45) 50%
+    );
+    background-size: 100% 4px;
+  }
+  html.theme-amber {
+    filter: grayscale(100%) contrast(1.12);
+  }
+  html.theme-amber .global-color-filter {
+    background-color: rgba(255, 170, 0, 0.15);
+  }
+  html.theme-amber .global-scanlines {
+    background: linear-gradient(
+      rgba(255, 170, 0, 0) 50%, 
+      rgba(50, 30, 0, 0.45) 50%
+    );
+    background-size: 100% 4px;
+  }
+  html.theme-teal .global-color-filter {
+    background-color: rgba(0, 240, 255, 0.12);
+  }
+  html.theme-sepia .global-color-filter {
+    background-color: rgba(210, 180, 140, 0.18);
+  }
+  html.theme-pink .global-color-filter {
+    background-color: rgba(255, 119, 170, 0.15);
+  }
+
+  /* Adjust film grain based on variable */
+  .film-grain-overlay {
+    opacity: var(--grain-opacity, 0.25) !important;
+    will-change: opacity;
+  }
+
+
+  /* VCR OSD Setup Menu Drawer styling */
+  .vhs-osd-menu {
+    position: fixed;
+    top: 0;
+    right: 0;
+    width: min(100vw, 360px);
+    height: 100vh;
+    z-index: 9995;
+    background-color: rgba(5, 5, 5, 0.85);
+    backdrop-filter: blur(15px);
+    border-left: 1px solid rgba(0, 255, 102, 0.3);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    transform: translateX(100%);
+    pointer-events: auto;
+    transition: transform 0.45s cubic-bezier(0.25, 1, 0.5, 1);
+    will-change: transform;
+    box-shadow: -10px 0 40px rgba(0, 0, 0, 0.6);
+  }
+
+  .vhs-osd-menu.osd-active {
+    transform: translateX(0);
+  }
+
+  .osd-menu-inner {
+    background-color: transparent;
+    border: none;
+    padding: 40px 30px;
+    width: 100%;
+    height: 100%;
+    box-shadow: none;
+    font-family: monospace, Courier, "Courier New";
+    color: #00ff66;
+    text-shadow: 0 0 5px rgba(0, 255, 102, 0.5);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  .osd-title {
+    font-size: clamp(16px, 2vw, 20px);
+    font-weight: bold;
+    text-align: center;
+    letter-spacing: 0.15em;
+  }
+
+  .osd-divider {
+    border: none;
+    border-top: 1px solid #00ff66;
+    margin: 20px 0;
+    opacity: 0.5;
+  }
+
+  .osd-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+    font-size: clamp(12px, 1.5vw, 15px);
+    letter-spacing: 0.1em;
+  }
+
+  .osd-control {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+  }
+
+  .osd-btn-arrow {
+    cursor: pointer;
+    user-select: none;
+    transition: transform 0.2s ease, opacity 0.2s ease;
+    padding: 8px 12px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 40px;
+    min-height: 40px;
+  }
+
+  .osd-btn-arrow:hover {
+    transform: scale(1.3);
+    color: #ffffff;
+    text-shadow: 0 0 8px #ffffff;
+  }
+
+  .osd-val {
+    width: 60px;
+    text-align: center;
+    font-weight: bold;
+    color: #ffffff;
+    text-shadow: 0 0 5px #ffffff;
+  }
+
+  .osd-footer {
+    margin-top: 30px;
+    text-align: center;
+    font-size: clamp(10px, 1.2vw, 12px);
+    letter-spacing: 0.1em;
+    cursor: pointer;
+    opacity: 0.8;
+    transition: opacity 0.2s ease, color 0.2s ease;
+  }
+
+  .osd-footer:hover {
+    opacity: 1;
+    color: #ffffff;
+    text-shadow: 0 0 5px #ffffff;
+  }
+
+  /* 1. Fullscreen CRT VHS Loader overlay styling */
+  .darkroom-loader {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    background-color: #000000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    pointer-events: auto;
+    will-change: opacity, transform;
+    transform-origin: center center;
+  }
+
+  /* CRT glass curvature vignette */
+  .crt-overlay {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 5;
+    background: radial-gradient(circle, rgba(0,0,0,0) 50%, rgba(0,0,0,0.85) 100%),
+                radial-gradient(circle, rgba(255,255,255,0.03) 0%, rgba(0,0,0,0) 80%);
+    box-shadow: inset 0 0 100px rgba(0,0,0,1);
+  }
+
+  /* CRT Scanlines moving vertically */
+  .scanlines {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 4;
+    background: linear-gradient(
+      rgba(18, 16, 16, 0) 50%, 
+      rgba(0, 0, 0, 0.35) 50%
+    );
+    background-size: 100% 4px;
+    opacity: 0.8;
+  }
+
+  /* VHS Telemetry HUD */
+  .vhs-telemetry {
+    position: absolute;
+    top: 5%;
+    left: 6%;
+    right: 6%;
+    z-index: 6;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    color: rgba(255, 255, 255, 0.7);
+    font-size: clamp(9px, 1.2vw, 12px);
+    letter-spacing: 0.1em;
+    text-shadow: 0 0 4px rgba(255, 255, 255, 0.3);
+  }
+
+  .vhs-left, .vhs-right {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .vhs-rec-wrap {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .vhs-rec-dot {
+    width: clamp(7px, 1vw, 9px);
+    height: clamp(7px, 1vw, 9px);
+    border-radius: 50%;
+    background-color: #ffffff;
+    box-shadow: 0 0 8px #ffffff;
+    animation: vhsBlink 1s steps(2, start) infinite;
+  }
+
+  @keyframes vhsBlink {
+    to { visibility: hidden; }
+  }
+
+  .loader-content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 40px;
+    z-index: 3;
+    will-change: opacity;
+  }
+
+  /* Vintage Film Countdown Leader styling */
+  .film-countdown-wrap {
+    width: min(28vw, 180px);
+    aspect-ratio: 1;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .countdown-svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+
+  .countdown-number {
+    font-family: var(--font-serif-cormorant);
+    font-size: clamp(55px, 8vw, 75px);
+    font-weight: 700;
+    font-style: italic;
+    color: var(--color-white);
+    position: relative;
+    z-index: 2;
+    line-height: 1;
+    text-shadow: 0 0 10px rgba(255, 255, 255, 0.3);
+    will-change: transform, opacity;
+  }
+
+  /* Glitching HUD layout styling */
+  .loader-hud {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    text-align: center;
+  }
+
+  .loader-status {
+    font-size: clamp(8px, 1.2vw, 10px);
+    letter-spacing: 0.18em;
+    color: var(--color-gray-light);
+    text-transform: uppercase;
+    text-shadow: 0 0 5px rgba(255, 255, 255, 0.2);
+  }
+
+  .loader-message-log {
+    font-family: var(--font-sans-space);
+    font-size: clamp(8px, 1vw, 11px);
+    color: var(--color-gray-dim);
+    letter-spacing: 0.05em;
+    height: 20px;
+    overflow: hidden;
+  }
+
+  /* 2. Sleek Top-edge progress bar for route transition indicator */
+  .route-progress-bar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    height: 3px;
+    background: linear-gradient(90deg, #555555, #ffffff, #555555);
+    z-index: 10000;
+    width: 0%;
+    opacity: 0;
+    box-shadow: 0 0 10px rgba(255, 255, 255, 0.6);
+    transition: width 0.3s ease, opacity 0.3s ease;
+  }
+
+  /* 3. Fullscreen VHS Glitch & CRT Static Page Transition Overlay styling */
+  .route-transition-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 9998;
+    background-color: #000000;
+    display: none;
+    pointer-events: none;
+    will-change: opacity, transform;
+    transform-origin: center center;
+  }
+
+  .vhs-static-glitch {
+    position: absolute;
+    inset: 0;
+    opacity: 0.15;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='1' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+    background-size: 180px 180px;
+    animation: staticNoise 0.15s steps(4) infinite;
+  }
+
+  @keyframes staticNoise {
+    0% { background-position: 0 0; }
+    25% { background-position: 10px 20px; }
+    50% { background-position: -20px 10px; }
+    75% { background-position: 15px -5px; }
+    100% { background-position: 0 0; }
+  }
+
+  /* VHS Transition Telemetry styling */
+  .vhs-transition-telemetry {
+    position: absolute;
+    top: 6%;
+    left: 8%;
+    right: 8%;
+    z-index: 6;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    color: #00ff66; /* Phosphor VCR green */
+    font-size: clamp(12px, 1.5vw, 15px);
+    letter-spacing: 0.1em;
+    font-family: monospace, Courier, "Courier New";
+    font-weight: bold;
+    text-transform: uppercase;
+    text-shadow: 2px 2px 0px #000000; /* Crisp block drop shadow */
+    pointer-events: none;
+  }
+
+  .vhs-trans-left, .vhs-trans-right {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .vhs-trans-center {
+    font-weight: bold;
+    letter-spacing: 0.15em;
+    animation: vhsAlertBlink 0.6s steps(2, start) infinite;
+  }
+
+  @keyframes vhsAlertBlink {
+    to { visibility: hidden; }
+  }
+
+  /* Animated VCR Tracking Error Bar */
+  .vhs-tracking-bar {
+    position: absolute;
+    left: 0;
+    width: 100%;
+    height: 70px;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.95' numOctaves='1' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+    background-size: 120px 120px;
+    background-color: rgba(255, 255, 255, 0.18);
+    mix-blend-mode: overlay;
+    filter: blur(1.5px);
+    opacity: 0;
+    pointer-events: none;
+    z-index: 5;
+    will-change: transform, opacity;
+  }
+
+  /* If loader has already run, hide it completely to prevent flashes */
+  html.loader-run #darkroomLoader {
+    display: none !important;
+  }
+
+  /* Tablet Responsive OSD adjustments */
+  @media (max-width: 820px) {
+    .vhs-osd-menu {
+      width: min(100vw, 340px);
+    }
+  }
+
+  /* Mobile Responsive OSD adjustments */
+  @media (max-width: 480px) {
+    .vhs-osd-menu {
+      width: 100vw !important;
+    }
+    .osd-menu-inner {
+      padding: 30px 20px;
+    }
+    .osd-item {
+      margin-bottom: 24px;
+    }
+    .osd-control {
+      gap: 6px;
+    }
+    .osd-btn-arrow {
+      min-width: 36px;
+      min-height: 36px;
+      padding: 6px 10px;
+    }
+  }
+
+
+</style>

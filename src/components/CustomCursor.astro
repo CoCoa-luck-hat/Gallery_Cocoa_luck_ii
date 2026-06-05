@@ -1,0 +1,408 @@
+---
+---
+<div class="custom-cursor" id="customCursor" aria-hidden="true">
+  <canvas id="cursorCanvas" class="cursor-canvas"></canvas>
+  <div class="cursor-ring"></div>
+  <div class="cursor-dot"></div>
+  <span class="cursor-text" id="cursorText"></span>
+</div>
+
+<script>
+  let cursor: HTMLElement | null = null;
+  let ring: HTMLElement | null = null;
+  let dot: HTMLElement | null = null;
+  let textEl: HTMLElement | null = null;
+
+  let mouseX = 0;
+  let mouseY = 0;
+  let ringX = 0;
+  let ringY = 0;
+  let dotX = 0;
+  let dotY = 0;
+  let isHovered = false;
+  let isMagnetic = false;
+  let targetElement: HTMLElement | null = null;
+  let cursorInitialized = false;
+
+  // Blood splatter system variables
+  let canvas: HTMLCanvasElement | null = null;
+  let ctx: CanvasRenderingContext2D | null = null;
+
+  interface Drop {
+    x: number;
+    y: number;
+    vx: number;
+    vy: number;
+    radius: number;
+    color: string;
+    alpha: number;
+    decay: number;
+    gravity: number;
+    drips: { x: number; y: number; length: number; maxLength: number; speed: number }[];
+  }
+
+  let particles: Drop[] = [];
+  let canvasIsClean = true;
+  let lastRingX = -9999;
+  let lastRingY = -9999;
+  let lastDotX = -9999;
+  let lastDotY = -9999;
+
+  function initCursor() {
+    cursor = document.getElementById('customCursor');
+    ring = document.querySelector('.cursor-ring');
+    dot = document.querySelector('.cursor-dot');
+    textEl = document.getElementById('cursorText');
+    canvas = document.getElementById('cursorCanvas') as HTMLCanvasElement;
+
+    if (!cursor || !ring || !dot || !textEl || !canvas) return;
+
+    // Disable custom cursor JS animation and tracking on touch devices for performance
+    if (window.matchMedia('(pointer: coarse)').matches) {
+      cursor.style.display = 'none';
+      return;
+    }
+
+    ctx = canvas.getContext('2d');
+
+    // Dynamic hover listeners for links, buttons, and custom data-cursor elements
+    setupHoverListeners();
+
+    // Clean up previous event listeners just in case of hot reload or Astro page loads
+    window.removeEventListener('resize', resizeCanvas);
+    window.removeEventListener('click', triggerBloodSplatter);
+
+    resizeCanvas();
+    window.addEventListener('resize', resizeCanvas);
+    window.addEventListener('click', triggerBloodSplatter);
+
+    if (cursorInitialized) return;
+    cursorInitialized = true;
+
+    // Listen to mouse movement
+    window.addEventListener('mousemove', onMouseMove);
+    
+    // Animate cursor loop
+    requestAnimationFrame(updateCursor);
+  }
+
+  function resizeCanvas() {
+    if (!canvas) return;
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+  }
+
+  function triggerBloodSplatter(e: MouseEvent) {
+    // Generate splatter at e.clientX, e.clientY
+    if ((window as any).vhsAudio) {
+      (window as any).vhsAudio.playWetDrip();
+    }
+
+    const count = 12 + Math.floor(Math.random() * 8);
+    for (let i = 0; i < count; i++) {
+      const angle = Math.random() * Math.PI * 2;
+      const speed = 2 + Math.random() * 4.5;
+      const radius = 1.0 + Math.random() * 2.5;
+
+      // Dark red shades for realistic forensic blood stains
+      const reds = [
+        'rgba(102, 0, 0, ',   // Deep dry blood
+        'rgba(136, 0, 5, ',   // Crimson
+        'rgba(74, 0, 0, ',    // Dark clotted
+        'rgba(180, 0, 10, '   // Saturated wet
+      ];
+      const baseColor = reds[Math.floor(Math.random() * reds.length)];
+
+      const hasDrip = Math.random() < 0.35;
+      const drips = hasDrip ? [{
+        x: e.clientX,
+        y: e.clientY,
+        length: 0,
+        maxLength: 15 + Math.random() * 25,
+        speed: 0.3 + Math.random() * 0.6
+      }] : [];
+
+      particles.push({
+        x: e.clientX,
+        y: e.clientY,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed - 1.2, // shoot slightly upwards initially
+        radius: radius,
+        color: baseColor,
+        alpha: 1.0,
+        decay: 0.012 + Math.random() * 0.015,
+        gravity: 0.12 + Math.random() * 0.14,
+        drips: drips
+      });
+    }
+  }
+
+  function drawParticles() {
+    if (!ctx || !canvas) return;
+    
+    if (particles.length === 0) {
+      if (!canvasIsClean) {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        canvasIsClean = true;
+      }
+      return;
+    }
+
+    canvasIsClean = false;
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    for (let i = particles.length - 1; i >= 0; i--) {
+      const p = particles[i];
+      p.x += p.vx;
+      p.y += p.vy;
+      p.vy += p.gravity;
+      p.vx *= 0.95; // air friction
+      p.alpha -= p.decay;
+
+      if (p.alpha <= 0) {
+        particles.splice(i, 1);
+        continue;
+      }
+
+      // Update and draw drip trails
+      p.drips.forEach(drip => {
+        if (drip.length < drip.maxLength) {
+          drip.length += drip.speed;
+        }
+        ctx!.beginPath();
+        ctx!.strokeStyle = `${p.color}${p.alpha * 0.7})`;
+        ctx!.lineWidth = p.radius * 0.6;
+        ctx!.lineCap = 'round';
+        ctx!.moveTo(p.x, p.y);
+        ctx!.lineTo(p.x, p.y + drip.length);
+        ctx!.stroke();
+      });
+
+      // Draw main splatter droplet
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+      ctx.fillStyle = `${p.color}${p.alpha})`;
+      ctx.fill();
+    }
+  }
+
+  function onMouseMove(e: MouseEvent) {
+    mouseX = e.clientX;
+    mouseY = e.clientY;
+  }
+
+  function updateCursor() {
+    if (!cursor || !ring || !dot || !textEl) return;
+
+    // Redraw and update blood splatter canvas particles
+    drawParticles();
+
+    if (isMagnetic && targetElement) {
+      const rect = targetElement.getBoundingClientRect();
+      const targetCenterX = rect.left + rect.width / 2;
+      const targetCenterY = rect.top + rect.height / 2;
+
+      // Magnetic snap with friction
+      // Magnetic snap with friction (Faster response)
+      ringX += (targetCenterX - ringX) * 0.3;
+      ringY += (targetCenterY - ringY) * 0.3;
+
+      dotX += (targetCenterX - dotX) * 0.5;
+      dotY += (targetCenterY - dotY) * 0.5;
+    } else {
+      // Linear interpolation (lerp) for smooth lag (Increased speed from 0.08/0.25 to 0.20/0.55)
+      ringX += (mouseX - ringX) * 0.20;
+      ringY += (mouseY - ringY) * 0.20;
+
+      dotX += (mouseX - dotX) * 0.55;
+      dotY += (mouseY - dotY) * 0.55;
+    }
+
+    const roundedRingX = parseFloat(ringX.toFixed(1));
+    const roundedRingY = parseFloat(ringY.toFixed(1));
+    const roundedDotX = parseFloat(dotX.toFixed(1));
+    const roundedDotY = parseFloat(dotY.toFixed(1));
+
+    if (roundedRingX !== lastRingX || roundedRingY !== lastRingY) {
+      ring.style.transform = `translate3d(${roundedRingX}px, ${roundedRingY}px, 0) translate(-50%, -50%)`;
+      textEl.style.transform = `translate3d(${roundedRingX}px, ${roundedRingY}px, 0) translate(-50%, -50%)`;
+      lastRingX = roundedRingX;
+      lastRingY = roundedRingY;
+    }
+
+    if (roundedDotX !== lastDotX || roundedDotY !== lastDotY) {
+      dot.style.transform = `translate3d(${roundedDotX}px, ${roundedDotY}px, 0) translate(-50%, -50%)`;
+      lastDotX = roundedDotX;
+      lastDotY = roundedDotY;
+    }
+
+    requestAnimationFrame(updateCursor);
+  }
+
+  function setupHoverListeners() {
+    const interactiveElements = document.querySelectorAll('a, button, [role="button"], input, textarea, [data-cursor-hover], .gallery-item, [data-cursor-text], .small-knob, .vhs-tape-card, .aux-terminal');
+    
+    interactiveElements.forEach((el) => {
+      const htmlEl = el as HTMLElement;
+      
+      htmlEl.addEventListener('mouseenter', () => {
+        isHovered = true;
+        cursor?.classList.add('cursor-active');
+
+        // Check if there is cursor text
+        const cursorText = htmlEl.getAttribute('data-cursor-text');
+        if (cursorText && textEl) {
+          textEl.textContent = cursorText;
+          cursor?.classList.add('cursor-has-text');
+        }
+
+        // Check for magnetic attract
+        if (htmlEl.hasAttribute('data-magnetic')) {
+          isMagnetic = true;
+          targetElement = htmlEl;
+          cursor?.classList.add('cursor-magnetic');
+          
+          // Kinetic button tilt
+          htmlEl.style.transition = 'transform 0.4s cubic-bezier(0.25, 1, 0.5, 1)';
+          htmlEl.addEventListener('mousemove', onMagneticMove);
+          htmlEl.addEventListener('mouseleave', resetMagnetic);
+        }
+      });
+
+      htmlEl.addEventListener('mouseleave', () => {
+        isHovered = false;
+        isMagnetic = false;
+        targetElement = null;
+        cursor?.classList.remove('cursor-active', 'cursor-has-text', 'cursor-magnetic');
+        if (textEl) textEl.textContent = '';
+      });
+    });
+  }
+
+  function onMagneticMove(e: MouseEvent) {
+    if (!targetElement) return;
+    const rect = targetElement.getBoundingClientRect();
+    const x = e.clientX - rect.left - rect.width / 2;
+    const y = e.clientY - rect.top - rect.height / 2;
+
+    // Pull target element slightly toward mouse
+    targetElement.style.transform = `translate3d(${x * 0.25}px, ${y * 0.25}px, 0) scale(0.98)`;
+  }
+
+  function resetMagnetic(e: Event) {
+    const el = e.currentTarget as HTMLElement;
+    el.style.transform = 'translate3d(0, 0, 0) scale(1)';
+    el.removeEventListener('mousemove', onMagneticMove);
+    el.removeEventListener('mouseleave', resetMagnetic);
+  }
+
+  // Initialize on Astro view transition page swaps
+  document.addEventListener('astro:page-load', initCursor);
+</script>
+
+<style>
+  /* Custom Cursor Container */
+  .custom-cursor {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 10000;
+  }
+
+  /* Full Screen Canvas Overlay */
+  .cursor-canvas {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    pointer-events: none;
+    z-index: 9999;
+  }
+
+  /* Only display on screens with pointer capability */
+  @media (pointer: coarse) {
+    .custom-cursor {
+      display: none !important;
+    }
+  }
+
+  .cursor-ring {
+    position: absolute;
+    width: 32px;
+    height: 32px;
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    border-radius: 50%;
+    will-change: transform, width, height, border-color, background-color;
+    transition: width 0.4s var(--ease-premium), height 0.4s var(--ease-premium), border-color 0.4s var(--ease-premium), background-color 0.4s var(--ease-premium);
+    top: 0;
+    left: 0;
+    z-index: 10002;
+  }
+
+  .cursor-dot {
+    position: absolute;
+    width: 4px;
+    height: 4px;
+    background-color: var(--color-white);
+    border-radius: 50%;
+    top: 0;
+    left: 0;
+    will-change: transform;
+    z-index: 10003;
+  }
+
+  .cursor-text {
+    position: absolute;
+    font-family: var(--font-sans-space);
+    font-size: 8px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    color: var(--color-black);
+    text-transform: uppercase;
+    opacity: 0;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+    z-index: 10004;
+    transition: opacity 0.3s var(--ease-premium);
+  }
+
+  /* Active Hover States */
+  .cursor-active .cursor-ring {
+    width: 60px;
+    height: 60px;
+    border-color: rgba(255, 255, 255, 0.85);
+    background-color: rgba(255, 255, 255, 0.05);
+  }
+
+  .cursor-active .cursor-dot {
+    transform: translate(-50%, -50%) scale(0);
+  }
+
+  /* Dynamic Custom Text State */
+  .cursor-has-text .cursor-ring {
+    width: 70px;
+    height: 70px;
+    background-color: rgba(0, 0, 0, 0.45);
+    border-color: rgba(255, 255, 255, 0.45);
+    border-style: dashed;
+    backdrop-filter: blur(4px);
+    box-shadow: 0 0 10px rgba(0, 0, 0, 0.5);
+  }
+
+  .cursor-has-text .cursor-text {
+    opacity: 1;
+    color: var(--color-white);
+    text-shadow: 0 0 4px rgba(255, 255, 255, 0.6);
+  }
+
+  /* Magnetic snap state */
+  .cursor-magnetic .cursor-ring {
+    border-color: rgba(255, 255, 255, 0.9);
+    background-color: rgba(255, 255, 255, 0.1);
+    box-shadow: 0 0 15px rgba(255, 255, 255, 0.2);
+  }
+</style>

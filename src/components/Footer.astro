@@ -1,0 +1,355 @@
+---
+// Reusable site footer
+---
+
+<footer class="site-footer hide-on-focus" id="siteFooter">
+  <div class="footer-container">
+    <div class="footer-grid">
+      <!-- Column 1: Brand & Status -->
+      <div class="footer-col brand-col">
+        <div class="footer-logo">P. CHAIRUNGSI</div>
+        <div class="footer-name font-sans-space">
+          Phatcharaphon Chairungsi
+        </div>
+        <div class="footer-status font-sans-space">
+          <span class="status-dot"></span>
+          <span class="status-text">ARCHIVE SIGNAL CONNECTED</span>
+        </div>
+      </div>
+
+      <!-- Column 2: Terminal Contact Output -->
+      <div class="footer-col terminal-col font-sans-space" id="footerTerminal">
+        <span class="terminal-prompt">COCOA://CONTACT_INFO_</span>
+        <div class="terminal-display">
+          <div class="terminal-row">
+            <span class="terminal-key">> INSTAGRAM:</span>
+            <a
+              href="https://www.instagram.com/cocoa_luck_ii/"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="terminal-val glow-link"
+              id="footerIgLink"
+              data-magnetic
+              data-typewrite="@cocoa_luck_ii">@cocoa_luck_ii</a>
+          </div>
+          <div class="terminal-row">
+            <span class="terminal-key">> EMAIL:</span>
+            <a
+              href="mailto:phatcharaphoncocoa@gmail.com"
+              class="terminal-val glow-link"
+              id="footerEmailLink"
+              data-magnetic
+              data-typewrite="phatcharaphoncocoa@gmail.com">phatcharaphoncocoa@gmail.com</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Column 3: Site Directory -->
+      <div class="footer-col links-col font-sans-space">
+        <div class="footer-nav-title">DIRECTORY</div>
+        <div class="footer-nav-links">
+          <a href="/" class="footer-link-item" data-magnetic>HOME</a>
+          <a href="/gallery" class="footer-link-item" data-magnetic>GALLERY</a>
+          <a href="/contact" class="footer-link-item" data-magnetic>CONTACT</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom row with copyrights and UTC clock -->
+    <div class="footer-bottom-bar font-sans-space">
+      <div class="footer-copy">&copy; 2026 COCOA. ALL RIGHTS RESERVED.</div>
+      <div class="footer-time" id="footerTime">UTC 00:00:00</div>
+    </div>
+  </div>
+</footer>
+
+<script>
+  function initFooterSystem() {
+    const footerTime = document.getElementById('footerTime');
+    if (!footerTime) return;
+
+    const updateClock = () => {
+      const now = new Date();
+      const timeString = now.toISOString().replace('T', ' ').substring(0, 19) + ' UTC';
+      footerTime.textContent = timeString;
+    };
+
+    updateClock();
+    const interval = setInterval(updateClock, 1000);
+
+    // Typewriter effect for terminal links in footer using native IntersectionObserver
+    // This is robust against GSAP ScrollTrigger kills on page transition/refresh
+    const footerTerminal = document.getElementById("footerTerminal");
+    const typeElements = footerTerminal?.querySelectorAll("[data-typewrite]");
+
+    let observer: IntersectionObserver | null = null;
+
+    if (footerTerminal && typeElements && typeElements.length > 0) {
+      let hasTyped = false;
+
+      observer = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting && !hasTyped) {
+            hasTyped = true;
+            startTypewriterEffect();
+            if (observer) {
+              observer.unobserve(entry.target);
+            }
+          }
+        });
+      }, {
+        rootMargin: "0px 0px -5% 0px" // Trigger when top of footer reaches 95% of viewport
+      });
+
+      observer.observe(footerTerminal);
+
+      async function startTypewriterEffect() {
+        for (let i = 0; i < typeElements.length; i++) {
+          const el = typeElements[i] as HTMLElement;
+          const text = el.getAttribute("data-typewrite") || "";
+          const originalText = el.textContent;
+          
+          try {
+            // Clear text ONLY when typing starts so details are never blank if JS/ScrollTrigger fails
+            el.textContent = "";
+
+            for (let charIndex = 0; charIndex < text.length; charIndex++) {
+              el.textContent += text[charIndex];
+
+              if ((window as any).vhsAudio) {
+                try {
+                  (window as any).vhsAudio.playTypewriterClick();
+                } catch (audioErr) {
+                  // Ignore audio errors during typing
+                }
+              }
+
+              await new Promise((resolve) =>
+                setTimeout(resolve, 40 + Math.random() * 45)
+              );
+            }
+          } catch (err) {
+            console.error("Typewriter animation failed, falling back to full text:", err);
+            el.textContent = originalText || text;
+          }
+          await new Promise((resolve) => setTimeout(resolve, 250));
+        }
+      }
+    }
+
+    document.addEventListener('astro:before-swap', () => {
+      clearInterval(interval);
+      if (observer) {
+        observer.disconnect();
+      }
+    }, { once: true });
+  }
+
+  document.addEventListener('astro:page-load', initFooterSystem);
+</script>
+
+<style>
+  /* Console Terminal Footer styling */
+  .site-footer {
+    width: 100%;
+    padding: 120px 0 60px 0;
+    background-color: var(--color-black);
+    border-top: 1px dashed rgba(255, 255, 255, 0.08);
+    position: relative;
+    overflow: hidden;
+    z-index: 10;
+  }
+
+  @media (max-width: 768px) {
+    .site-footer {
+      padding: 60px 0 calc(30px + env(safe-area-inset-bottom, 0px)) 0;
+    }
+  }
+
+  .footer-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 4%;
+  }
+
+  .footer-grid {
+    display: grid;
+    grid-template-columns: 1.2fr 1.6fr 1fr;
+    gap: 60px;
+    align-items: flex-start;
+    padding-bottom: 60px;
+  }
+
+  /* Brand Column */
+  .brand-col {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .footer-logo {
+    font-family: var(--font-serif-cinzel);
+    font-weight: 800;
+    font-size: 20px;
+    letter-spacing: 0.2em;
+    color: var(--color-white);
+  }
+
+  .footer-name {
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    color: var(--color-gray-light);
+    opacity: 0.6;
+    font-family: var(--font-sans-space);
+  }
+
+  .footer-status {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 9px;
+    letter-spacing: 0.05em;
+    color: var(--color-gray-light);
+    opacity: 0.7;
+    margin-top: 6px;
+  }
+
+  .status-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background-color: #22c55e;
+    box-shadow: 0 0 8px #22c55e;
+    animation: statusPulse 2s infinite ease-in-out;
+  }
+
+  @keyframes statusPulse {
+    0%, 100% { opacity: 0.4; }
+    50% { opacity: 1; }
+  }
+
+  /* Terminal Column */
+  .terminal-col {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 20px;
+    background: rgba(5, 5, 5, 0.6);
+    border: 1px solid rgba(255, 255, 255, 0.03);
+    border-radius: 8px;
+    position: relative;
+  }
+
+  .terminal-prompt {
+    font-size: 9px;
+    letter-spacing: 0.08em;
+    color: var(--color-gray-dim);
+  }
+
+  .terminal-display {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .terminal-row {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .terminal-key {
+    color: var(--color-gray-dim);
+    font-size: 11px;
+    letter-spacing: 0.05em;
+  }
+
+  .terminal-val {
+    display: inline-block;
+    color: var(--color-white);
+    text-decoration: none;
+    font-size: 11px;
+    letter-spacing: 0.05em;
+    transition: color 0.3s var(--ease-premium), text-shadow 0.3s var(--ease-premium);
+    word-break: break-word;
+    overflow-wrap: anywhere;
+  }
+
+  .terminal-val:hover,
+  .terminal-val:active {
+    color: #00ff66;
+    text-shadow: 0 0 8px rgba(0, 255, 102, 0.65);
+  }
+
+  /* Links Column */
+  .links-col {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .footer-nav-title {
+    font-size: 9px;
+    letter-spacing: 0.15em;
+    color: var(--color-gray-dim);
+    font-weight: 600;
+  }
+
+  .footer-nav-links {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .footer-link-item {
+    display: inline-block;
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    color: var(--color-gray-light);
+    text-decoration: none;
+    transition: color 0.3s ease;
+  }
+
+  .footer-link-item:hover,
+  .footer-link-item:active {
+    color: var(--color-white);
+  }
+
+  /* Bottom Bar */
+  .footer-bottom-bar {
+    border-top: 1px solid rgba(255, 255, 255, 0.05);
+    padding-top: 30px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 9px;
+    letter-spacing: 0.05em;
+    color: var(--color-gray-light);
+    opacity: 0.5;
+  }
+
+  /* Media Queries */
+  @media (max-width: 1024px) {
+    .footer-grid {
+      grid-template-columns: 1fr;
+      gap: 40px;
+    }
+    .links-col {
+      justify-content: flex-start;
+      gap: 10px;
+    }
+  }
+
+  @media (max-width: 600px) {
+    .links-col {
+      flex-direction: column;
+      gap: 30px;
+    }
+    .footer-bottom-bar {
+      flex-direction: column;
+      gap: 12px;
+      text-align: center;
+    }
+  }
+</style>

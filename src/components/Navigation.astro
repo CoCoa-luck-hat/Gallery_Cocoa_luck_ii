@@ -1,0 +1,599 @@
+<header class="nav-split-header hide-on-focus" id="navHeader">
+  <!-- Left Logo Capsule -->
+  <div class="glass-pill nav-logo-capsule" data-magnetic>
+    <a href="/" class="nav-logo" aria-label="Home">
+      <svg class="nav-camera-logo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
+        <circle cx="12" cy="13" r="4"></circle>
+      </svg>
+    </a>
+  </div>
+
+  <!-- Center Links Capsule (Hides on tablet/mobile) -->
+  <nav class="glass-pill nav-links-capsule nav-desktop">
+    <a href="/" class="nav-link" data-magnetic>Home</a>
+    <a href="/gallery" class="nav-link" data-magnetic>Gallery</a>
+    <a href="/contact" class="nav-link" data-magnetic>Contact</a>
+  </nav>
+
+  <!-- Right Actions Capsule -->
+  <div class="glass-pill nav-actions-capsule">
+    <!-- VCR OSD Menu Toggle -->
+    <button class="osd-toggle-btn" id="osdToggleBtn" aria-label="ตั้งค่าหน้าจอ CRT" data-magnetic>
+      <svg class="osd-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+        <circle cx="12" cy="12" r="3"/>
+        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+      </svg>
+    </button>
+
+    <!-- VCR Sound Toggle -->
+    <button class="sound-toggle-btn" id="soundToggleBtn" aria-label="เปิด/ปิดเสียงเครื่องเล่น" data-magnetic>
+      <svg id="soundOnIcon" class="sound-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+        <path d="M11 5L6 9H2v6h4l5 4V5zM15.54 8.46a5 5 0 0 1 0 7.07M19.07 4.93a10 10 0 0 1 0 14.14"/>
+      </svg>
+      <svg id="soundOffIcon" class="sound-icon hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+        <path d="M11 5L6 9H2v6h4l5 4V5zM23 9l-6 6M17 9l6 6"/>
+      </svg>
+    </button>
+
+
+    
+    <!-- Hamburger Menu (Mobile & Tablet overlay trigger) -->
+    <button class="hamburger-btn" id="hamburgerBtn" aria-label="เปิดเมนูนำทาง" data-magnetic>
+      <span class="line line-top"></span>
+      <span class="line line-bottom"></span>
+    </button>
+  </div>
+</header>
+
+<!-- Full-screen Mobile Overlay Menu -->
+<div class="nav-overlay" id="navOverlay" aria-hidden="true">
+  <div class="overlay-bg"></div>
+  <div class="overlay-content">
+    <div class="overlay-links">
+      <div class="link-mask"><a href="/" class="overlay-link">Home</a></div>
+      <div class="link-mask"><a href="/gallery" class="overlay-link">Gallery</a></div>
+      <div class="link-mask"><a href="/contact" class="overlay-link">Contact</a></div>
+    </div>
+    
+    <div class="overlay-footer">
+      <p class="eyebrow-label">Atmospheric Art Gallery</p>
+      <div class="socials">
+        <span>Cinematic</span> / <span>Liminal</span> / <span>Dreamcore</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  let navScrollListener: any = null;
+  let osdKeydownListener: any = null;
+
+  function setupNavigation() {
+    const header = document.getElementById('navHeader');
+    const hamburger = document.getElementById('hamburgerBtn');
+    const overlay = document.getElementById('navOverlay');
+    const links = document.querySelectorAll('.overlay-link');
+
+    if (!header || !hamburger || !overlay) return;
+
+    let isMenuOpen = false;
+
+    const toggleBtn = document.getElementById('soundToggleBtn');
+    const soundOn = document.getElementById('soundOnIcon');
+    const soundOff = document.getElementById('soundOffIcon');
+    const osdToggle = document.getElementById('osdToggleBtn');
+    const osdMenu = document.getElementById('vhsOsdMenu');
+    
+    if (osdKeydownListener) {
+      document.removeEventListener('keydown', osdKeydownListener);
+    }
+
+    osdKeydownListener = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && osdMenu && osdMenu.classList.contains('osd-active')) {
+        osdMenu.classList.remove('osd-active');
+        if ((window as any).vhsAudio) {
+          (window as any).vhsAudio.playMechanicalRelease();
+        }
+      }
+    };
+
+    document.addEventListener('keydown', osdKeydownListener);
+    
+    if (osdToggle && osdMenu) {
+      osdToggle.addEventListener('click', () => {
+        osdMenu.classList.toggle('osd-active');
+        if ((window as any).vhsAudio) {
+          if (osdMenu.classList.contains('osd-active')) {
+            (window as any).vhsAudio.playMechanicalClick();
+          } else {
+            (window as any).vhsAudio.playMechanicalRelease();
+          }
+        }
+      });
+    }
+
+    if (toggleBtn && soundOn && soundOff) {
+      // Sync UI state on page load
+      const isSoundEnabled = (window as any).vhsAudio ? (window as any).vhsAudio.isSoundEnabled() : (localStorage.getItem('vhs_sound') !== 'false');
+      if (isSoundEnabled) {
+        soundOn.classList.remove('hidden');
+        soundOff.classList.add('hidden');
+      } else {
+        soundOn.classList.add('hidden');
+        soundOff.classList.remove('hidden');
+      }
+
+      // Add listener to toggle VCR sounds
+      toggleBtn.addEventListener('click', () => {
+        if ((window as any).vhsAudio) {
+          const enabled = (window as any).vhsAudio.toggleSound();
+          if (enabled) {
+            (window as any).vhsAudio.playMechanicalClick();
+          } else {
+            (window as any).vhsAudio.playMechanicalRelease();
+          }
+        }
+      });
+
+      // Listen for global sound toggle events to keep UI in sync
+      const handleSoundToggleEvent = (e: any) => {
+        const enabled = e.detail.enabled;
+        if (enabled) {
+          soundOn.classList.remove('hidden');
+          soundOff.classList.add('hidden');
+        } else {
+          soundOn.classList.add('hidden');
+          soundOff.classList.remove('hidden');
+        }
+      };
+
+      if ((window as any)._vhsSoundToggleListener) {
+        document.removeEventListener('vhs-sound-toggle', (window as any)._vhsSoundToggleListener);
+      }
+      (window as any)._vhsSoundToggleListener = handleSoundToggleEvent;
+      document.addEventListener('vhs-sound-toggle', handleSoundToggleEvent);
+    }
+
+    // Play relay clicks on button hover
+    const hoverElements = header.querySelectorAll('.nav-logo, .nav-link, .osd-toggle-btn, .sound-toggle-btn, .hamburger-btn');
+    hoverElements.forEach(el => {
+      el.addEventListener('mouseenter', () => {
+        if ((window as any).vhsAudio) {
+          (window as any).vhsAudio.playRelayClick();
+        }
+      });
+    });
+
+    // Clean up previous event listener to avoid memory leaks on page swaps
+    if (navScrollListener) {
+      window.removeEventListener('scroll', navScrollListener);
+    }
+
+    hamburger.addEventListener('click', toggleMenu);
+
+    // Close menu when clicking overlay links
+    links.forEach(link => {
+      link.addEventListener('click', () => {
+        if (isMenuOpen) toggleMenu();
+      });
+    });
+
+    // Only bind dynamic scroll hiding listener if NOT on the gallery page
+    if (!window.location.pathname.includes('/gallery')) {
+      let lastScrollY = window.scrollY;
+      const threshold = 25; // scroll distance threshold in pixels
+      
+      navScrollListener = () => {
+        if (isMenuOpen) return;
+        const currentScrollY = window.scrollY;
+        
+        // Always show navbar at the very top of the page
+        if (currentScrollY <= 50) {
+          header.classList.remove('nav-hidden');
+          lastScrollY = currentScrollY;
+          return;
+        }
+        
+        const delta = currentScrollY - lastScrollY;
+        if (Math.abs(delta) > threshold) {
+          if (delta > 0 && currentScrollY > 120) {
+            header.classList.add('nav-hidden');
+          } else {
+            header.classList.remove('nav-hidden');
+          }
+          lastScrollY = currentScrollY;
+        }
+      };
+
+      window.addEventListener('scroll', navScrollListener, { passive: true });
+    }
+
+    function toggleMenu() {
+      isMenuOpen = !isMenuOpen;
+      
+      if (isMenuOpen) {
+        // Open State
+        header?.classList.add('nav-open');
+        overlay?.classList.add('overlay-open');
+        overlay?.setAttribute('aria-hidden', 'false');
+        document.body.style.overflow = 'hidden';
+      } else {
+        // Close State
+        header?.classList.remove('nav-open');
+        overlay?.classList.remove('overlay-open');
+        overlay?.setAttribute('aria-hidden', 'true');
+        document.body.style.overflow = '';
+      }
+    }
+  }
+
+  // Init navigation ONLY on page-load to prevent double binding on initial load
+  document.addEventListener('astro:page-load', setupNavigation);
+</script>
+
+<style>
+  /* Floating Split Glass Capsule Navbar */
+  .nav-split-header {
+    position: fixed;
+    top: 24px;
+    left: 50%;
+    transform: translate(-50%, 0);
+    width: min(92%, 1200px);
+    z-index: 999;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    pointer-events: none; /* Let clicks pass through empty gaps */
+    transition: transform 0.6s var(--ease-premium), opacity 0.8s var(--ease-premium);
+    will-change: transform, opacity;
+  }
+
+  .glass-pill {
+    display: flex;
+    align-items: center;
+    border-radius: 100px;
+    background: rgba(0, 0, 0, 0.45);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    backdrop-filter: blur(20px) saturate(120%);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    transition: transform 0.6s var(--ease-premium), border-color 0.6s var(--ease-premium), background-color 0.6s var(--ease-premium);
+    pointer-events: auto; /* Re-enable pointer events for interactions */
+    will-change: transform;
+  }
+
+  .nav-logo-capsule {
+    padding: 10px 18px;
+  }
+
+  .nav-links-capsule {
+    padding: 6px 28px;
+    gap: 32px;
+  }
+
+  .nav-actions-capsule {
+    padding: 6px 12px;
+    gap: 12px;
+  }
+
+  .nav-logo {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+  }
+
+  .nav-camera-logo {
+    width: 20px;
+    height: 20px;
+    color: var(--color-white);
+    display: block;
+    transition: transform 0.4s var(--ease-premium), filter 0.4s var(--ease-premium);
+  }
+
+  .nav-logo:hover .nav-camera-logo {
+    transform: scale(1.15);
+    filter: drop-shadow(0 0 8px rgba(0, 255, 102, 0.55));
+  }
+
+  .nav-desktop {
+    display: flex;
+    align-items: center;
+  }
+
+  @media (max-width: 900px) {
+    .nav-links-capsule.nav-desktop {
+      display: none !important; /* Hide center links on tablet/mobile screens */
+    }
+  }
+
+  @media (max-width: 768px) {
+    .hide-mobile {
+      display: none !important;
+    }
+    .nav-split-header {
+      width: min(94%, 1200px);
+      top: calc(16px + env(safe-area-inset-top, 0px));
+    }
+    .nav-logo-capsule {
+      padding: 8px 18px;
+    }
+    .nav-actions-capsule {
+      padding: 4px 8px;
+      gap: 6px;
+    }
+  }
+
+  /* Touch device active states (since hover doesn't work on touch) */
+  @media (hover: none) {
+    .osd-toggle-btn:active,
+    .sound-toggle-btn:active,
+    .hamburger-btn:active {
+      background-color: rgba(255, 255, 255, 0.12);
+    }
+    .osd-toggle-btn:active .osd-icon {
+      transform: rotate(45deg) scale(1.1);
+    }
+    .nav-logo:active .nav-camera-logo {
+      transform: scale(1.15);
+      filter: drop-shadow(0 0 8px rgba(0, 255, 102, 0.55));
+    }
+  }
+
+  .nav-link {
+    font-family: var(--font-sans-space);
+    font-size: 13px;
+    color: var(--color-gray-dim);
+    text-decoration: none;
+    letter-spacing: 0.05em;
+    position: relative;
+    padding: 8px 0;
+    transition: color 0.4s var(--ease-premium);
+  }
+
+  .nav-link::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 1px;
+    background-color: var(--color-white);
+    transform: scaleX(0);
+    transform-origin: right;
+    transition: transform 0.6s var(--ease-premium);
+  }
+
+  .nav-link:hover {
+    color: var(--color-white);
+  }
+
+  .nav-link:hover::after {
+    transform: scaleX(1);
+    transform-origin: left;
+  }
+
+  /* VCR OSD Toggle Button styling */
+  .osd-toggle-btn {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: transparent;
+    border: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    color: var(--color-white);
+    transition: background-color 0.4s var(--ease-premium), opacity 0.4s var(--ease-premium);
+    z-index: 1001;
+  }
+
+  .osd-toggle-btn:hover {
+    background-color: rgba(255, 255, 255, 0.05);
+  }
+
+  .osd-icon {
+    width: 17px;
+    height: 17px;
+    transition: transform 0.4s ease;
+  }
+
+  .osd-toggle-btn:hover .osd-icon {
+    transform: rotate(45deg) scale(1.1);
+  }
+
+  /* VCR Sound Toggle Button styling */
+  .sound-toggle-btn {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: transparent;
+    border: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    color: var(--color-white);
+    transition: background-color 0.4s var(--ease-premium), opacity 0.4s var(--ease-premium);
+    z-index: 1001;
+  }
+
+  .sound-toggle-btn:hover {
+    background-color: rgba(255, 255, 255, 0.05);
+  }
+
+  .sound-icon {
+    width: 17px;
+    height: 17px;
+    transition: transform 0.3s ease;
+  }
+
+  .sound-toggle-btn:hover .sound-icon {
+    transform: scale(1.1);
+  }
+
+  .sound-icon.hidden {
+    display: none !important;
+  }
+
+  /* Hamburger Icon Styling & Morph Animation */
+  .hamburger-btn {
+    display: none;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: transparent;
+    border: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    position: relative;
+    z-index: 1001;
+    transition: background-color 0.4s var(--ease-premium);
+  }
+
+  @media (max-width: 900px) {
+    .hamburger-btn {
+      display: flex;
+    }
+  }
+
+  .hamburger-btn:hover {
+    background-color: rgba(255, 255, 255, 0.05);
+  }
+
+  .line {
+    display: block;
+    width: 18px;
+    height: 1px;
+    background-color: var(--color-white);
+    transition: transform 0.6s var(--ease-premium), background-color 0.6s var(--ease-premium);
+    will-change: transform;
+  }
+
+  /* Morphing hamburger to X */
+  .nav-open .line-top {
+    transform: translateY(3.5px) rotate(45deg);
+  }
+
+  .nav-open .line-bottom {
+    transform: translateY(-3.5px) rotate(-45deg);
+  }
+
+  /* Full screen overlay navigation menu */
+  .nav-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100dvh;
+    z-index: 998;
+    pointer-events: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .overlay-bg {
+    position: absolute;
+    inset: 0;
+    background-color: rgba(0, 0, 0, 0.95);
+    backdrop-filter: blur(25px);
+    opacity: 0;
+    transition: opacity 0.8s var(--ease-premium);
+    will-change: opacity;
+  }
+
+  .overlay-content {
+    position: relative;
+    z-index: 999;
+    width: min(85%, 600px);
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    gap: 48px;
+    opacity: 0;
+    transform: translateY(30px);
+    transition: opacity 0.8s var(--ease-premium), transform 0.8s var(--ease-premium);
+    will-change: opacity, transform;
+  }
+
+  /* Link masks for slide-up reveal */
+  .overlay-links {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .link-mask {
+    overflow: hidden;
+  }
+
+  .overlay-link {
+    font-family: var(--font-serif-cormorant);
+    font-size: clamp(2rem, 6vw, 4rem);
+    color: var(--color-white);
+    text-decoration: none;
+    display: inline-block;
+    font-style: italic;
+    transform: translateY(100%);
+    transition: transform 0.8s var(--ease-premium), color 0.4s var(--ease-premium);
+    will-change: transform;
+  }
+
+  .overlay-link:hover {
+    color: var(--color-gray-light);
+  }
+
+  .overlay-footer {
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    padding-top: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .overlay-footer p {
+    font-size: 8px;
+  }
+
+  .socials {
+    font-family: var(--font-sans-space);
+    font-size: 11px;
+    color: var(--color-gray-light);
+    letter-spacing: 0.05em;
+  }
+
+  /* Menu Open State Classes */
+  .overlay-open {
+    pointer-events: auto;
+  }
+
+  .overlay-open .overlay-bg {
+    opacity: 1;
+  }
+
+  .overlay-open .overlay-content {
+    opacity: 1;
+    transform: translateY(0);
+    transition-delay: 0.1s;
+  }
+
+  .overlay-open .overlay-link {
+    transform: translateY(0);
+  }
+
+  /* Staggered text reveals */
+  .overlay-open .link-mask:nth-child(1) .overlay-link { transition-delay: 0.2s; }
+  .overlay-open .link-mask:nth-child(2) .overlay-link { transition-delay: 0.28s; }
+  .overlay-open .link-mask:nth-child(3) .overlay-link { transition-delay: 0.36s; }
+
+  /* Smart sticky navbar hidden state */
+  .nav-split-header.nav-hidden {
+    transform: translate(-50%, -100px);
+    opacity: 0;
+    pointer-events: none;
+  }
+</style>

@@ -1,0 +1,917 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Footer from '../components/Footer.astro';
+---
+
+<Layout title="Contact | Cocoa Portfolio" description="ช่องทางสำหรับรับส่งสัญญาณการสื่อสาร การติดต่อร่วมงาน และพูดคุย แลกเปลี่ยนทัศนศิลป์โดยตรง">
+  <section class="contact-section">
+    <div class="contact-container">
+      
+      <!-- Section Title Header -->
+      <div class="contact-header hide-on-focus">
+        <span class="eyebrow-label">CONNECTION INCOMING</span>
+        <h1 class="typing-reveal" id="contactMainTitle">CONTACT</h1>
+        <p class="contact-subtitle">ช่องทางการติดต่อ</p>
+      </div>
+
+      <div class="contact-split">
+        
+        <!-- Left Side: Developed Polaroid Print -->
+        <div class="contact-left">
+          <div class="polaroid-wrapper" id="polaroidWrapper">
+            <div class="polaroid-card" id="polaroidCard" data-cursor-text="DEVELOPED">
+              <!-- Tape mockup on top -->
+              <div class="polaroid-tape-top"></div>
+              
+              <div class="polaroid-image-frame">
+                <div class="polaroid-crt-glare"></div>
+                <div class="polaroid-scanlines"></div>
+                <div class="polaroid-osd">
+                  <span class="osd-rec">● REC</span>
+                  <span class="osd-time monospace" id="polaroidOsdTime">00:04:21</span>
+                </div>
+                <img src="/images/Me.webp" alt="Developed Polaroid Print" class="polaroid-image" />
+                <div class="polaroid-vignette"></div>
+              </div>
+              
+              <div class="polaroid-caption">
+                <span class="marker-font">cocoa_luck_ii</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Side: Interactive Envelope -->
+        <div class="contact-right">
+          <div class="envelope-wrapper">
+            <div class="envelope-container" id="envelopeContainer">
+              
+              <!-- Envelope Flap (Triangular Folding) -->
+              <div class="envelope-flap" id="envelopeFlap">
+                <div class="envelope-flap-inner"></div>
+              </div>
+              
+              <!-- Sliding Letter Content -->
+              <div class="envelope-letter" id="envelopeLetter">
+                <!-- Vintage Red Ink Stamp -->
+                <div class="vintage-ink-stamp">ANOMALY</div>
+
+                <div class="letter-header">
+                  <span class="stamp-id">SECURE COM-03 // LIVE</span>
+                  <span class="stamp-date" id="liveTransmissionDate">DATE: 03 JUN 2026</span>
+                </div>
+                
+                <div class="letter-body">
+                  <h2 class="letter-title">Transmission</h2>
+                  <p class="letter-text">หากสนใจร่วมงาน พูดคุย แลกเปลี่ยน หรือสอบถามข้อมูลเพิ่มเติม สามารถส่งสัญญาณติดต่อได้เลยครับ:</p>
+                  
+                  <div class="contact-channels">
+                    
+                    <!-- Email Card -->
+                    <div class="channel-card">
+                      <div class="channel-meta">
+                        <span class="channel-label">EMAIL</span>
+                        <span class="channel-val monospace select-all" id="emailVal">phatcharaphon@gmail.com</span>
+                      </div>
+                      <div class="channel-actions">
+                        <button class="channel-btn btn-copy" id="btnCopyEmail" data-cursor-text="COPY">
+                          <span id="btnCopyText">COPY ADDRESS</span>
+                        </button>
+                        <a href="mailto:phatcharaphon@gmail.com" class="channel-btn btn-action" data-cursor-text="LAUNCH">
+                          <span>LAUNCH MAIL</span>
+                        </a>
+                      </div>
+                    </div>
+                    
+                    <!-- Instagram Card -->
+                    <div class="channel-card">
+                      <div class="channel-meta">
+                        <span class="channel-label">INSTAGRAM</span>
+                        <span class="channel-val monospace">@cocoa_luck_ii</span>
+                      </div>
+                      <div class="channel-actions">
+                        <a href="https://www.instagram.com/cocoa_luck_ii/" target="_blank" rel="noopener noreferrer" class="channel-btn btn-action" data-cursor-text="FOLLOW IG">
+                          <span>FOLLOW IG ↗</span>
+                        </a>
+                      </div>
+                    </div>
+                    
+                  </div>
+                </div>
+                
+                <div class="letter-footer">
+                  <span class="footer-tag monospace">SOURCE: ANOMALY STATION</span>
+                </div>
+              </div>
+              
+              <!-- Envelope Pocket (Front Face) -->
+              <div class="envelope-front-pocket">
+                <!-- Inside shadow/texture curves -->
+                <div class="pocket-bg"></div>
+              </div>
+
+              <!-- Interactive Seal Button (Direct Child to sit on top of Letter when open) -->
+              <button class="envelope-seal" id="btnToggleEnvelope" type="button" aria-label="Toggle Envelope Connection" data-cursor-text="UNSEAL">
+                <span class="seal-wax-dot"></span>
+                <span class="seal-label-text">CLICK TO UNSEAL</span>
+              </button>
+              
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+  <Footer />
+</Layout>
+
+<script>
+  import { gsap } from 'gsap';
+  import { ScrollTrigger } from 'gsap/ScrollTrigger';
+  gsap.registerPlugin(ScrollTrigger);
+
+  function initContactRedesign() {
+    if (!document.querySelector('.contact-section')) return;
+    // Pin the contact section on scroll only if it fits vertically in viewport
+    const contactContainer = document.querySelector('.contact-container');
+    const contentHeight = contactContainer ? (contactContainer as HTMLElement).offsetHeight : 0;
+    if (window.innerWidth > 768 && window.innerHeight >= contentHeight + 100) {
+      ScrollTrigger.create({
+        trigger: ".contact-section",
+        pin: true,
+        start: "top top",
+        end: "+=60%", // user scrolls 60% of viewport height before unpinning
+        pinSpacing: true
+      });
+    }
+
+
+    // 1. Set dynamic date inside envelope stamp
+    const dateStamp = document.getElementById('liveTransmissionDate');
+    if (dateStamp) {
+      const now = new Date();
+      const months = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
+      const formattedDate = `DATE: ${now.getDate().toString().padStart(2, '0')} ${months[now.getMonth()]} ${now.getFullYear()}`;
+      dateStamp.textContent = formattedDate;
+    }
+
+    // 2. Slow reveal animation for main title characters
+    const mainTitle = document.getElementById('contactMainTitle');
+    if (mainTitle) {
+      const originalText = mainTitle.textContent || '';
+      mainTitle.innerHTML = originalText.split('').map(char => `<span class="char-reveal">${char}</span>`).join('');
+
+      gsap.fromTo('.char-reveal',
+        { opacity: 0, filter: 'blur(5px)' },
+        {
+          opacity: 1,
+          filter: 'blur(0px)',
+          stagger: 0.08,
+          duration: 0.4,
+          ease: 'power1.out'
+        }
+      );
+    }
+
+    // 3. 3D Polaroid Tilt effect
+    const polaroidWrapper = document.getElementById('polaroidWrapper');
+    const polaroidCard = document.getElementById('polaroidCard');
+    if (polaroidWrapper && polaroidCard) {
+      polaroidWrapper.addEventListener('mousemove', (e) => {
+        const rect = polaroidWrapper.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+        const xc = rect.width / 2;
+        const yc = rect.height / 2;
+        const dx = x - xc;
+        const dy = y - yc;
+        
+        // Calculate tilt angles (maximum 10 degrees)
+        const rotX = (dy / yc) * -10;
+        const rotY = (dx / xc) * 10;
+        
+        gsap.to(polaroidCard, {
+          rotateX: rotX,
+          rotateY: rotY,
+          scale: 1.04,
+          duration: 0.3,
+          ease: 'power2.out'
+        });
+      });
+
+      polaroidWrapper.addEventListener('mouseleave', () => {
+        gsap.to(polaroidCard, {
+          rotateX: 0,
+          rotateY: 0,
+          scale: 1,
+          duration: 0.5,
+          ease: 'power2.out'
+        });
+      });
+    }
+
+    // 4. Envelope Opening / Closing Mechanics
+    const envelopeContainer = document.getElementById('envelopeContainer');
+    const btnToggleEnvelope = document.getElementById('btnToggleEnvelope');
+    const envelopeFlap = document.getElementById('envelopeFlap');
+    const pocket = document.querySelector('.envelope-front-pocket');
+    
+    if (envelopeContainer && btnToggleEnvelope) {
+      const sealText = btnToggleEnvelope.querySelector('.seal-label-text');
+      let isOpen = false;
+
+      const toggleEnvelope = (e: Event) => {
+        // Prevent clicks on links or buttons inside the letter from closing the envelope
+        if (e.target && (e.target as HTMLElement).closest('.envelope-letter')) {
+          return;
+        }
+
+        // Play mechanical clack sound if audio system is ready
+        if ((window as any).vhsAudio) {
+          (window as any).vhsAudio.playMechanicalClick();
+        }
+
+        isOpen = !isOpen;
+        if (isOpen) {
+          envelopeContainer.classList.add('envelope-open');
+          if (sealText) sealText.textContent = 'SEAL TRANSMISSION';
+          btnToggleEnvelope.setAttribute('data-cursor-text', 'SEAL');
+        } else {
+          envelopeContainer.classList.remove('envelope-open');
+          if (sealText) sealText.textContent = 'CLICK TO UNSEAL';
+          btnToggleEnvelope.setAttribute('data-cursor-text', 'UNSEAL');
+        }
+      };
+
+      btnToggleEnvelope.addEventListener('click', toggleEnvelope);
+      envelopeFlap?.addEventListener('click', toggleEnvelope);
+      pocket?.addEventListener('click', toggleEnvelope);
+    }
+
+    // 5. Copy Email to Clipboard
+    const btnCopyEmail = document.getElementById('btnCopyEmail');
+    const btnCopyText = document.getElementById('btnCopyText');
+    const emailVal = document.getElementById('emailVal');
+
+    if (btnCopyEmail && btnCopyText && emailVal) {
+      const successCallback = () => {
+        if ((window as any).vhsAudio) {
+          (window as any).vhsAudio.playMechanicalRelease();
+        }
+
+        btnCopyText.textContent = '✓ COPIED';
+        btnCopyEmail.classList.add('copied');
+        btnCopyEmail.classList.add('glitch-vibrate');
+
+        setTimeout(() => {
+          btnCopyText.textContent = 'COPY ADDRESS';
+          btnCopyEmail.classList.remove('copied');
+          btnCopyEmail.classList.remove('glitch-vibrate');
+        }, 2000);
+      };
+
+      const fallbackCopy = (text: string) => {
+        const textArea = document.createElement('textarea');
+        textArea.value = text;
+        textArea.style.position = 'fixed';
+        textArea.style.opacity = '0';
+        document.body.appendChild(textArea);
+        textArea.focus();
+        textArea.select();
+        try {
+          const successful = document.execCommand('copy');
+          if (successful) successCallback();
+        } catch (err) {
+          console.error('Fallback copy failed: ', err);
+        }
+        document.body.removeChild(textArea);
+      };
+
+      btnCopyEmail.addEventListener('click', () => {
+        const textToCopy = emailVal.textContent || 'phatcharaphon@gmail.com';
+        
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(textToCopy).then(successCallback).catch(err => {
+            console.warn('Clipboard API failed, using fallback: ', err);
+            fallbackCopy(textToCopy);
+          });
+        } else {
+          fallbackCopy(textToCopy);
+        }
+      });
+    }
+
+    // 6. Polaroid OSD Camera Timer Ticking
+    const osdTime = document.getElementById('polaroidOsdTime');
+    if (osdTime) {
+      let elapsedSeconds = Math.floor(Math.random() * 400) + 120; // Random starting time
+      const interval = setInterval(() => {
+        elapsedSeconds++;
+        const hours = Math.floor(elapsedSeconds / 3600);
+        const mins = Math.floor((elapsedSeconds % 3600) / 60);
+        const secs = elapsedSeconds % 60;
+        
+        const hStr = hours.toString().padStart(2, '0');
+        const mStr = mins.toString().padStart(2, '0');
+        const sStr = secs.toString().padStart(2, '0');
+        
+        osdTime.textContent = `${hStr}:${mStr}:${sStr}`;
+      }, 1000);
+      
+      document.addEventListener('astro:after-swap', () => {
+        clearInterval(interval);
+      }, { once: true });
+    }
+  }
+
+  document.addEventListener('astro:page-load', initContactRedesign);
+</script>
+
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Caveat:wght@600&display=swap');
+
+  .contact-section {
+    width: 100%;
+    padding: 160px 0 100px 0;
+    background-color: var(--color-black);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    overflow-x: hidden;
+  }
+
+  .contact-container {
+    width: min(1080px, 92vw);
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 50px;
+  }
+
+  /* 1. Header Typography */
+  .contact-header {
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    z-index: 10;
+  }
+
+  .contact-header h1 {
+    font-family: var(--font-serif-cormorant);
+    font-size: clamp(2.8rem, 7vw, 5.5rem);
+    font-style: italic;
+    text-transform: none;
+    line-height: 0.95;
+    color: var(--color-white);
+  }
+
+  .contact-subtitle {
+    font-size: clamp(0.85rem, 1.5vw, 1.05rem);
+    color: var(--color-gray-light);
+  }
+
+  :global(.char-reveal) {
+    display: inline-block;
+    will-change: opacity, filter;
+  }
+
+  /* 2. Grid Split Layout */
+  .contact-split {
+    display: grid;
+    grid-template-columns: 0.92fr 1.08fr;
+    gap: 8%;
+    align-items: center;
+    width: 100%;
+    margin-top: 40px;
+  }
+
+  @media (max-width: 768px) {
+    .contact-section {
+      padding: 110px 0 80px 0;
+    }
+
+    .contact-split {
+      grid-template-columns: 1fr;
+      gap: 80px; /* Reduced vertical gap for better tablet scrolling */
+      margin-top: 20px;
+    }
+
+    .polaroid-wrapper {
+      max-width: 400px;
+      margin: 0 auto;
+    }
+
+    .envelope-wrapper {
+      max-width: 520px;
+      margin: 0 auto;
+    }
+  }
+
+  /* 3. Left Side: Polaroid Print */
+  .contact-left {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+
+  .polaroid-wrapper {
+    perspective: 1000px;
+    width: 100%;
+    max-width: 330px;
+    aspect-ratio: 1/1.2;
+  }
+
+  .polaroid-card {
+    background-color: #fbfbf9;
+    padding: 14px 14px 38px 14px;
+    border-radius: 4px;
+    box-shadow: 
+      0 12px 35px rgba(0,0,0,0.65),
+      0 3px 10px rgba(0,0,0,0.4);
+    transform: rotate(-2.5deg);
+    transform-style: preserve-3d;
+    transition: transform 0.15s ease;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    position: relative;
+  }
+
+  /* Retro tape mockup on top */
+  .polaroid-tape-top {
+    position: absolute;
+    top: -18px;
+    left: 50%;
+    transform: translateX(-50%) rotate(1.5deg);
+    width: 95px;
+    height: 24px;
+    background: rgba(255, 255, 255, 0.08);
+    backdrop-filter: blur(2px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    box-shadow: 0 2px 4px rgba(0,0,0,0.15);
+    z-index: 10;
+  }
+
+  .polaroid-image-frame {
+    flex: 1;
+    background-color: #0c0c0c;
+    border: 1px solid rgba(0, 0, 0, 0.85);
+    overflow: hidden;
+    position: relative;
+    border-radius: 2px;
+  }
+
+  .polaroid-image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    filter: contrast(1.1) grayscale(1) brightness(0.92);
+    display: block;
+    mix-blend-mode: luminosity;
+  }
+
+  .polaroid-crt-glare {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at 50% 15%, rgba(255, 255, 255, 0.08) 0%, rgba(0,0,0,0) 65%);
+    z-index: 3;
+    pointer-events: none;
+  }
+
+  .polaroid-scanlines {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      rgba(18, 16, 16, 0) 50%, 
+      rgba(0, 0, 0, 0.22) 50%
+    );
+    background-size: 100% 4px;
+    z-index: 4;
+    pointer-events: none;
+    opacity: 0.65;
+    animation: polaroid-flicker 0.2s infinite;
+  }
+
+  @keyframes polaroid-flicker {
+    0% { opacity: 0.58; }
+    50% { opacity: 0.68; }
+    100% { opacity: 0.58; }
+  }
+
+  .polaroid-osd {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    right: 10px;
+    display: flex;
+    justify-content: space-between;
+    font-family: var(--font-sans-space);
+    font-size: 0.48rem;
+    font-weight: 700;
+    color: rgba(255, 255, 255, 0.75);
+    z-index: 5;
+    pointer-events: none;
+    text-shadow: 0 1px 2px rgba(0,0,0,0.9);
+    letter-spacing: 0.05em;
+  }
+
+  .osd-rec {
+    color: #ff3b30;
+    animation: osd-pulse 1s infinite alternate;
+  }
+
+  @keyframes osd-pulse {
+    0% { opacity: 0.25; }
+    100% { opacity: 1; }
+  }
+
+  .polaroid-vignette {
+    position: absolute;
+    inset: 0;
+    box-shadow: inset 0 0 20px rgba(0,0,0,0.75);
+    pointer-events: none;
+    z-index: 2;
+  }
+
+  .polaroid-caption {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding-top: 4px;
+  }
+
+  .marker-font {
+    font-family: 'Caveat', cursive;
+    font-size: 1.6rem;
+    color: #1a1a1a;
+    letter-spacing: 0.05em;
+    user-select: none;
+  }
+
+  /* 4. Right Side: The Interactive Envelope */
+  .contact-right {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+
+  .envelope-wrapper {
+    width: 100%;
+    max-width: 440px;
+    height: 540px; /* Reserves enough height for slide-up paper letter */
+    display: flex;
+    align-items: flex-end;
+    position: relative;
+  }
+
+  .envelope-container {
+    position: relative;
+    width: 100%;
+    height: 340px;
+    background-color: #101010;
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    box-shadow: 0 25px 60px rgba(0, 0, 0, 0.85);
+    border-radius: 12px;
+    z-index: 10;
+  }
+
+  /* 5. Envelope Flap */
+  .envelope-flap {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 50%;
+    background-color: #151515;
+    clip-path: polygon(0 0, 100% 0, 50% 100%);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    transform-origin: top center;
+    transition: transform 0.6s var(--ease-premium), z-index 0.6s ease;
+    z-index: 6;
+    border-radius: 12px 12px 0 0;
+  }
+
+  .envelope-flap-inner {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to bottom, rgba(255,255,255,0.02), rgba(0,0,0,0));
+  }
+
+  /* 6. Envelope Front Pocket */
+  .envelope-front-pocket {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 65%;
+    background: #0b0b0b;
+    border-top: 1px solid rgba(255, 255, 255, 0.07);
+    box-shadow: 0 -5px 25px rgba(0, 0, 0, 0.8);
+    z-index: 5;
+    border-radius: 0 0 11px 11px;
+    overflow: hidden;
+  }
+
+  .pocket-bg {
+    position: absolute;
+    inset: 0;
+    background: #0f0f0f;
+    clip-path: polygon(0 100%, 50% 45%, 100% 100%);
+    border-top: 1px solid rgba(255,255,255,0.02);
+  }
+
+  /* Interactive Seal Button - Direct child of container to sit on top of Letter when open */
+  .envelope-seal {
+    position: absolute;
+    top: 35%; /* Placed exactly where the flap edge meets the pocket */
+    left: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 15; /* Sits higher than pocket (5), flap (6), and open letter (10) */
+    background: #181818;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 100px;
+    padding: 6px 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    box-shadow: 
+      0 4px 10px rgba(0,0,0,0.6),
+      inset 0 1px 0 rgba(255,255,255,0.1);
+    transition: all 0.3s var(--ease-premium);
+  }
+
+  .envelope-seal:hover,
+  .envelope-seal:active {
+    background: #ffffff;
+    border-color: #ffffff;
+    transform: translate(-50%, -50%) scale(1.08);
+  }
+
+  .envelope-seal:hover .seal-label-text,
+  .envelope-seal:active .seal-label-text {
+    color: #000000;
+  }
+
+  .envelope-seal:hover .seal-wax-dot,
+  .envelope-seal:active .seal-wax-dot {
+    background-color: #000000;
+    box-shadow: 0 0 8px rgba(0, 0, 0, 0.6);
+  }
+
+  .seal-wax-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background-color: var(--color-white);
+    box-shadow: 0 0 8px rgba(255,255,255,0.8);
+    transition: background-color 0.3s ease, box-shadow 0.3s ease;
+  }
+
+  .seal-label-text {
+    font-family: var(--font-sans-space);
+    font-size: 0.58rem;
+    font-weight: 700;
+    color: var(--color-gray-light);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    transition: color 0.3s ease;
+  }
+
+  .vintage-ink-stamp {
+    position: absolute;
+    top: 30px;
+    right: 20px;
+    border: 3px double #b32d2d;
+    color: #b32d2d;
+    font-family: var(--font-sans-space);
+    font-size: 0.65rem;
+    font-weight: 900;
+    padding: 2px 8px;
+    transform: rotate(8deg);
+    opacity: 0.82;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    pointer-events: none;
+    mix-blend-mode: multiply;
+    border-radius: 2px;
+    user-select: none;
+    z-index: 12;
+  }
+
+  /* 7. Sliding Letter Paper Card */
+  .envelope-letter {
+    position: absolute;
+    width: 90%;
+    left: 5%;
+    bottom: 15px;
+    height: 310px;
+    background: 
+      url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.06'/%3E%3C/svg%3E"),
+      radial-gradient(circle at 85% 15%, rgba(180, 150, 110, 0.12) 0%, rgba(180, 150, 110, 0) 30%),
+      radial-gradient(circle at 12% 80%, rgba(175, 140, 100, 0.1) 0%, rgba(175, 140, 100, 0) 25%),
+      radial-gradient(circle at center, #fcfbfa 35%, #e6dcc6 115%),
+      #fcfbfa;
+    border-top: 5px solid #1a1a1a;
+    border-radius: 6px;
+    padding: 16px 20px;
+    color: #1a1a1a;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
+    transform: translateY(0) scale(0.96);
+    transform-origin: bottom center;
+    transition: transform 0.75s cubic-bezier(0.25, 1, 0.5, 1), z-index 0.75s ease, opacity 0.5s ease;
+    z-index: 2;
+    pointer-events: none; /* Let clicks pass through when closed to avoid blocking seal */
+    opacity: 0; /* Hidden when closed to prevent sticking out of triangular flap sides */
+  }
+
+  .letter-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px dashed rgba(0,0,0,0.12);
+    padding-bottom: 8px;
+    font-size: 0.58rem;
+    font-weight: 600;
+    color: #666666;
+    font-family: var(--font-sans-space);
+  }
+
+  .letter-body {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    flex: 1;
+    justify-content: center;
+  }
+
+  .letter-title {
+    font-family: var(--font-serif-cormorant);
+    font-size: clamp(1.5rem, 3.5vw, 2rem);
+    font-style: italic;
+    color: #111111;
+    line-height: 1.1;
+    text-transform: none;
+  }
+
+  .letter-text {
+    font-size: 0.72rem;
+    line-height: 1.4;
+    color: #444444;
+  }
+
+  .contact-channels {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 4px;
+  }
+
+  /* Channel card design inside letter */
+  .channel-card {
+    background: rgba(0, 0, 0, 0.035);
+    border: 1px solid rgba(0, 0, 0, 0.08);
+    border-radius: 6px;
+    padding: 8px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    transition: background 0.3s ease;
+  }
+
+  .channel-card:hover {
+    background: rgba(0, 0, 0, 0.055);
+  }
+
+  .channel-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .channel-label {
+    font-size: 0.52rem;
+    font-weight: 700;
+    color: #777777;
+    letter-spacing: 0.05em;
+  }
+
+  .channel-val {
+    font-size: 0.72rem;
+    font-weight: 500;
+    color: #111111;
+    word-break: break-all;
+  }
+
+  .channel-actions {
+    display: flex;
+    gap: 8px;
+  }
+
+  .channel-btn {
+    flex: 1;
+    background: transparent;
+    border: 1px solid #1a1a1a;
+    border-radius: 4px;
+    padding: 4px;
+    color: #1a1a1a;
+    font-family: var(--font-sans-space);
+    font-size: 0.55rem;
+    font-weight: 600;
+    text-align: center;
+    text-decoration: none;
+    cursor: pointer;
+    transition: all 0.25s ease;
+  }
+
+  .channel-btn:hover,
+  .channel-btn:active {
+    background: #1a1a1a;
+    color: #ffffff;
+  }
+
+  .btn-copy.copied {
+    background: #1a1a1a;
+    color: #ffffff;
+    border-color: #1a1a1a;
+  }
+
+  .btn-copy.copied.glitch-vibrate {
+    animation: btn-copy-glitch 0.22s steps(2) infinite;
+    background: #b32d2d;
+    color: #ffffff;
+    border-color: #b32d2d;
+  }
+
+  @keyframes btn-copy-glitch {
+    0% { transform: translate(0) skew(0deg); }
+    20% { transform: translate(-2px, 1px) skew(-2deg); }
+    40% { transform: translate(1px, -1px) skew(2deg); }
+    60% { transform: translate(-1px, 2px) skew(-1deg); }
+    80% { transform: translate(2px, -2px) skew(0deg); }
+    100% { transform: translate(0) skew(0deg); }
+  }
+
+  .letter-footer {
+    border-top: 1px dashed rgba(0,0,0,0.12);
+    padding-top: 6px;
+    display: flex;
+    justify-content: flex-start;
+  }
+
+  .footer-sign {
+    font-size: 0.52rem;
+    color: #777777;
+    font-weight: 500;
+  }
+
+  /* 8. ACTIVE OPEN STATE TRANSFORMS */
+  .envelope-container.envelope-open .envelope-flap {
+    transform: rotateX(180deg);
+    z-index: 1;
+  }
+
+  .envelope-container.envelope-open .envelope-letter {
+    transform: translateY(-210px) scale(1.02); /* Slides up perfectly inside the 540px wrapper */
+    z-index: 10;
+    pointer-events: auto; /* Enable clicks and interactions on links and copy buttons */
+    opacity: 1; /* Fade in when unsealed */
+  }
+
+  @media (max-width: 768px) and (min-width: 601px) {
+    .envelope-container.envelope-open .envelope-letter {
+      transform: translateY(-190px) scale(1.01);
+    }
+  }
+
+  @media (max-width: 600px) {
+    .envelope-container.envelope-open .envelope-letter {
+      transform: translateY(-190px) scale(1.0);
+      opacity: 1;
+    }
+    
+    .polaroid-card {
+      transform: rotate(-1.5deg);
+    }
+
+    .polaroid-wrapper {
+      max-width: 320px;
+      margin: 0 auto;
+    }
+
+    .envelope-wrapper {
+      max-width: 100%;
+      margin: 0 auto;
+    }
+  }
+</style>

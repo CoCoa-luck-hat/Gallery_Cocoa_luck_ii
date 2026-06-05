@@ -1,0 +1,2460 @@
+---
+import Layout from "../layouts/Layout.astro";
+import PhotoCard from "../components/PhotoCard.astro";
+import CassettePlayer from "../components/CassettePlayer.astro";
+import Footer from "../components/Footer.astro";
+
+// Central configuration for Instagram URLs (Server-Side)
+const IG_LINKS = {
+  profile: "https://www.instagram.com/cocoa_luck_ii/", // Replace with your main Instagram profile link
+  slides: [
+    "https://www.instagram.com/p/C-pitQXPm04/?img_index=1", // Slide 1: Midnight Car Echoes
+    "https://www.instagram.com/p/Cyr6i4YP3BQ/?img_index=1", // Slide 2: Corridors of Nowhere
+    "https://www.instagram.com/p/C0FA08YvH4s/?img_index=1", // Slide 3: Portal in the Mist
+    "https://www.instagram.com/p/DAkE33DSZCr/?img_index=1", // Slide 4: Shadow at the End
+  ],
+  curtains: {
+    cinematic: "https://www.instagram.com/p/Cqdm2wJPxos/?img_index=1",
+    liminal: "https://www.instagram.com/p/DTAltpRkyu3/?img_index=1",
+    dreamcore: "https://www.instagram.com/p/Cyr323vPuho/?img_index=1",
+    horror: "https://www.instagram.com/p/C0FA08YvH4s/?img_index=1",
+  },
+};
+---
+
+<Layout title="Cocoa | Cinematic, Liminal & Dreamcore Photography Portfolio">
+  <!-- Forensic low-opacity background rubber stamps -->
+  <div class="darkroom-bg-stamps" aria-hidden="true">
+    <div class="bg-stamp stamp-1">RESTRICTED EVIDENCE</div>
+    <div class="bg-stamp stamp-2">SUBJECT COCOA</div>
+    <div class="bg-stamp stamp-3">TAPE T120 SECURE</div>
+    <div class="bg-stamp stamp-4">CLASSIFIED ANOMALY</div>
+  </div>
+
+  <!-- Hero Section with Zoom-out Mask -->
+  <section class="hero-section" id="heroSec">
+    <div class="hero-container">
+      <!-- Premium Cropped Gallery Frame -->
+      <div class="hero-frame-outer double-bezel-outer">
+        <div class="hero-frame-inner double-bezel-inner">
+          <div class="hero-image-wrap distort-on-scroll">
+            <img
+              src="/images/Cinematice.png"
+              alt="Cinematic Mood Scene"
+              class="hero-image"
+              id="heroImage"
+            />
+          </div>
+          <!-- VHS Screen Glitch & Tracking overlay -->
+          <div class="hero-vhs-glitch" id="heroVhsGlitch">
+            <div class="vhs-glitch-static"></div>
+            <div class="vhs-glitch-bar"></div>
+          </div>
+          <div class="hero-vignette"></div>
+
+          <!-- Camera Viewfinder HUD Overlay -->
+          <div class="camera-hud" id="cameraHud">
+            <div class="hud-corner top-left"></div>
+            <div class="hud-corner top-right"></div>
+            <div class="hud-corner bottom-left"></div>
+            <div class="hud-corner bottom-right"></div>
+
+            <svg class="hud-center-cross" viewBox="0 0 100 100">
+              <path
+                d="M 40,50 L 60,50 M 50,40 L 50,60"
+                stroke="rgba(255,255,255,0.4)"
+                stroke-width="1.5"></path>
+              <circle
+                cx="50"
+                cy="50"
+                r="10"
+                stroke="rgba(255,255,255,0.2)"
+                stroke-width="1"
+                fill="none"></circle>
+            </svg>
+
+            <div class="hud-readout top-left-readout">RAW 16b</div>
+            <div class="hud-readout top-right-readout">🔋 98%</div>
+            <div class="hud-readout bottom-left-readout">
+              F/2.8 1/125 ISO 400
+            </div>
+            <div class="hud-readout bottom-right-readout">REC ●</div>
+          </div>
+
+          <!-- Overlaying Text Content Inside Viewfinder -->
+          <div class="hero-content">
+            <span
+              class="eyebrow-label"
+              style="opacity: 0; transform: translateY(20px);"
+              id="heroEyebrow"
+            >
+              By Cocoa_luck_ii
+            </span>
+            <h1 class="hero-title glitch-rgb-text" id="heroTitle">
+              <div class="title-line-wrap">
+                <span class="title-line line-left">Welcome</span>
+              </div>
+            </h1>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Scroll indicator -->
+    <div class="hero-scroll-indicator hide-on-focus">
+      <span class="indicator-text">SCROLL DOWN</span>
+      <div class="indicator-line"></div>
+    </div>
+  </section>
+
+  <!-- Morphing Curved SVG Separator Section -->
+  <div class="svg-morph-container">
+    <svg viewBox="0 0 1440 320" preserveAspectRatio="none" class="morph-svg">
+      <path
+        id="morphPath"
+        fill="#050505"
+        d="M0,160 Q360,160 720,160 Q1080,160 1440,160 L1440,320 L0,320 Z"
+      ></path>
+    </svg>
+  </div>
+
+  <!-- Horizontal Pinned Scroll Section -->
+  <section class="horizontal-section" id="horizontalSec">
+    <div class="sticky-container">
+      <div class="horizontal-intro">
+        <span class="eyebrow-label">Exhibition Highlights</span>
+        <h2 class="section-title text-center glitch-rgb-text">Selected Works</h2>
+        <p class="section-subtitle">
+          ไถหน้าจอลงเพื่อสัมผัสการเลื่อนแนวนอนแบบม้วนแผ่นฟิล์ม
+        </p>
+      </div>
+
+      <!-- Film Frame Counter HUD -->
+      <div class="slide-frame-counter hide-on-focus" id="slideFrameCounter">
+        <span class="frame-current" id="frameCurrent">01</span>
+        <span class="frame-divider">/</span>
+        <span class="frame-total">04</span>
+        <div class="frame-progress-bar">
+          <div class="frame-progress-fill" id="frameProgressFill"></div>
+        </div>
+      </div>
+
+      <div class="horizontal-slider" id="horizontalSlider">
+        <!-- Slide 1: Cinematic -->
+        <div class="slide-item" data-slide-index="0">
+          <div class="slide-photo-wrap">
+            <PhotoCard
+              src="/images/Cnie.jpg"
+              alt="Spooky grainy scene of a dark silhouette looking through the kitchen window"
+              title="The Watcher at the Window"
+              series="Series I: Cinematic"
+              aspectRatio="16/10"
+              instagramUrl={IG_LINKS.slides[0]}
+            />
+          </div>
+        </div>
+
+        <!-- Slide 2: Liminal Space -->
+        <div class="slide-item" data-slide-index="1">
+          <div class="slide-photo-wrap">
+            <PhotoCard
+              src="/images/Cni.jpg"
+              alt="Abandoned motel corridor leading to a bright light"
+              title="Endless Threshold"
+              series="Series II: Liminal Space"
+              aspectRatio="16/10"
+              instagramUrl={IG_LINKS.slides[1]}
+            />
+          </div>
+        </div>
+
+        <!-- Slide 3: Dreamcore -->
+        <div class="slide-item" data-slide-index="2">
+          <div class="slide-photo-wrap">
+            <PhotoCard
+              src="/images/660463778_18579861652039402_4627624249420826529_n.webp"
+              alt="Grainy green forest with a dark humanoid figure"
+              title="Entity in the Woods"
+              series="Series III: Dreamcore"
+              aspectRatio="16/10"
+              instagramUrl={IG_LINKS.slides[2]}
+            />
+          </div>
+        </div>
+
+        <!-- Slide 4: Horror -->
+        <div class="slide-item" data-slide-index="3">
+          <div class="slide-photo-wrap">
+            <PhotoCard
+              src="/images/461765118_18034151603270406_2647135510567360971_n.jpg"
+              alt="A girl in a white dress sitting curled up in the corner of a tiled room"
+              title="Tiled Confinement"
+              series="Series IV: Conceptual Horror"
+              aspectRatio="16/10"
+              instagramUrl={IG_LINKS.slides[3]}
+            />
+          </div>
+        </div>
+      </div>
+
+      <!-- EXIF Telemetry HUD Overlay -->
+      <div class="slider-exif-hud hide-on-focus">
+        <div class="exif-hud-item">
+          <span class="hud-label">LENS</span>
+          <div class="hud-value-wrap">
+            <span id="exifLens" class="hud-value">50mm</span>
+          </div>
+        </div>
+        <div class="exif-hud-item">
+          <span class="hud-label">APERTURE</span>
+          <div class="hud-value-wrap">
+            <span id="exifAperture" class="hud-value">f/1.8</span>
+          </div>
+        </div>
+        <div class="exif-hud-item">
+          <span class="hud-label">ISO</span>
+          <div class="hud-value-wrap">
+            <span id="exifIso" class="hud-value">ISO 400</span>
+          </div>
+        </div>
+        <div class="exif-hud-item">
+          <span class="hud-label">SHUTTER</span>
+          <div class="hud-value-wrap">
+            <span id="exifShutter" class="hud-value">1/125s</span>
+          </div>
+        </div>
+        <div class="exif-hud-item coordinates-item">
+          <span class="hud-label">CAMERA</span>
+          <div class="hud-value-wrap">
+            <span id="exifCamera" class="hud-value">SONY ILCE-7M4</span>
+          </div>
+        </div>
+        <div class="exif-hud-item dossier-item">
+          <span class="hud-label">RECORD</span>
+          <div class="hud-value-wrap">
+            <button id="openDossierBtn" class="dossier-btn glow-text-red" data-magnetic>[FILE // RESTRICTED]</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Theme Showcase Curtain Section -->
+  <section class="themes-curtain-section" id="themesSec">
+    <div class="curtain-wrapper">
+      <!-- Panel 1: Cinematic -->
+      <div class="curtain-panel active-panel" id="panelCinematic">
+        <div class="panel-background-wrap">
+          <img
+            src="/images/653914186_18061503905370814_4933535363278029103_n.webp"
+            alt="Cinematic"
+            class="panel-bg"
+          />
+          <div class="panel-vignette"></div>
+        </div>
+        <div class="panel-content">
+          <div class="panel-header">
+            <span class="panel-num">01</span>
+            <span class="eyebrow-label">Atmospheric Mist</span>
+          </div>
+          <h2 class="panel-title italic-serif glitch-rgb-text">Cinematic</h2>
+          <p class="panel-desc">
+            การเล่าเรื่องราวความโดดเดี่ยวบนถนนสายเปลี่ยว
+            ค่ำคืนอันเงียบสงัดที่มีเพียงแสงไฟนำทางที่ทอดยาวไร้จุดหมาย
+          </p>
+          <div class="panel-action">
+            <a
+              href="#"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="panel-ig-btn"
+              data-ig-link="cinematic"
+              data-cursor-text="IG ↗"
+              onclick="if(window.vhsAudio) window.vhsAudio.playMechanicalClick();"
+            >
+              <svg
+                class="ig-icon"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
+                <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"
+                ></path>
+                <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
+              </svg>
+              <span>VIEW WORK ON INSTAGRAM</span>
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Panel 2: Liminal Space -->
+      <div class="curtain-panel" id="panelLiminal">
+        <div class="panel-background-wrap">
+          <img
+            src="/images/610531235_18080214080270406_180520297258563321_n.jpg"
+            alt="Liminal Space"
+            class="panel-bg"
+          />
+          <div class="panel-vignette"></div>
+        </div>
+        <div class="panel-content">
+          <div class="panel-header">
+            <span class="panel-num">02</span>
+            <span class="eyebrow-label">Empty Thresholds</span>
+          </div>
+          <h2 class="panel-title italic-serif glitch-rgb-text">Liminal Space</h2>
+          <p class="panel-desc">
+            พื้นที่กึ่งกลางที่ไร้ผู้คน
+            แถวห้องพักสีขาวของโรงแรมริมทางที่หยุดนิ่งในกาลเวลา ป้ายเก่าทรุดโทรม
+            และความเงียบงันที่ชวนให้ระลึกถึงความทรงจำที่หายไป
+          </p>
+          <div class="panel-action">
+            <a
+              href="#"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="panel-ig-btn"
+              data-ig-link="liminal"
+              data-cursor-text="IG ↗"
+              onclick="if(window.vhsAudio) window.vhsAudio.playMechanicalClick();"
+            >
+              <svg
+                class="ig-icon"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
+                <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"
+                ></path>
+                <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
+              </svg>
+              <span>VIEW WORK ON INSTAGRAM</span>
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Panel 3: Dreamcore -->
+      <div class="curtain-panel" id="panelDreamcore">
+        <div class="panel-background-wrap">
+          <img
+            src="/images/655877973_18129970039544405_8883026316045625069_n.webp"
+            alt="Dreamcore"
+            class="panel-bg"
+          />
+          <div class="panel-vignette"></div>
+        </div>
+        <div class="panel-content">
+          <div class="panel-header">
+            <span class="panel-num">03</span>
+            <span class="eyebrow-label">Surreal Nostalgia</span>
+          </div>
+          <h2 class="panel-title italic-serif glitch-rgb-text">Dreamcore</h2>
+          <p class="panel-desc">
+            ห้องคอนกรีตดิบและว่างเปล่าที่เปิดออกสู่แมกไม้เขียวขจีอันสว่างไสวภายนอก
+            ประตูสไลด์และหน้าต่างกรอบเหล็กที่เป็นดั่งรอยต่อเชื่อมโยงระหว่างโลกความจริงและความฝัน
+          </p>
+          <div class="panel-action">
+            <a
+              href="#"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="panel-ig-btn"
+              data-ig-link="dreamcore"
+              data-cursor-text="IG ↗"
+              onclick="if(window.vhsAudio) window.vhsAudio.playMechanicalClick();"
+            >
+              <svg
+                class="ig-icon"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
+                <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"
+                ></path>
+                <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
+              </svg>
+              <span>VIEW WORK ON INSTAGRAM</span>
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Panel 4: Conceptual Horror -->
+      <div class="curtain-panel" id="panelHorror">
+        <div class="panel-background-wrap">
+          <img
+            src="/images/652615403_18125415130507786_9133333015809029008_n.webp"
+            alt="Conceptual Horror"
+            class="panel-bg"
+          />
+          <div class="panel-vignette"></div>
+        </div>
+        <div class="panel-content">
+          <div class="panel-header">
+            <span class="panel-num">04</span>
+            <span class="eyebrow-label">Subtle Shadows</span>
+          </div>
+          <h2 class="panel-title italic-serif glitch-rgb-text">Conceptual Horror</h2>
+          <p class="panel-desc">
+            พิธีกรรมลึกลับในป่าทึบ ร่างที่พ่นทาสีดำเป็นปีกบนแผ่นหลัง
+            และร่างปริศนาในเงามืดที่จ้องมองมาอย่างน่าสะพรึงกลัวท่ามกลางพงไพร
+          </p>
+          <div class="panel-action">
+            <a
+              href="#"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="panel-ig-btn"
+              data-ig-link="horror"
+              data-cursor-text="IG ↗"
+              onclick="if(window.vhsAudio) window.vhsAudio.playMechanicalClick();"
+            >
+              <svg
+                class="ig-icon"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
+                <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"
+                ></path>
+                <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
+              </svg>
+              <span>VIEW WORK ON INSTAGRAM</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Interactive Cassette Tape Deck Section -->
+  <CassettePlayer />
+
+  <!-- Classified Case File Drawer -->
+  <div class="case-file-drawer" id="caseFileDrawer">
+    <!-- Forensic green laser scan line -->
+    <div class="scanner-sweep-line"></div>
+    <div class="drawer-header font-sans-space">
+      <div class="drawer-title">
+        <span class="warning-flashing-dot"></span>
+        <span>CLASSIFIED EVIDENCE // CASE FILE</span>
+      </div>
+      <button class="drawer-close-btn" id="closeDossierBtn" aria-label="Close Case File">[CLOSE]</button>
+    </div>
+    
+    <div class="drawer-body font-sans-space" id="drawerBody">
+      <div class="dossier-page">
+        <div class="dossier-stamp">RESTRICTED</div>
+        <div class="dossier-metadata">
+          <div class="meta-row"><span>CASE ID:</span><span id="dossierCaseId">CASE-01 // CINEMATIC</span></div>
+          <div class="meta-row"><span>DATE:</span><span id="dossierDate">14/09/2025</span></div>
+          <div class="meta-row"><span>SUBJECT:</span><span id="dossierSubject">THE WATCHER AT THE WINDOW</span></div>
+          <div class="meta-row"><span>INVESTIGATOR:</span><span>P. CHAIRUNGSI</span></div>
+          <div class="meta-row"><span>STATUS:</span><span class="dossier-status-active">ACTIVE EXPOSURE</span></div>
+        </div>
+        <hr class="dossier-divider" />
+        <div class="dossier-report">
+          <span class="terminal-prompt">COCOA://EVIDENCE_LOG_</span>
+          <p id="dossierText" class="dossier-typed-text"></p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <Footer />
+</Layout>
+
+<script>
+  import { gsap } from "gsap";
+  import { ScrollTrigger } from "gsap/ScrollTrigger";
+
+  gsap.registerPlugin(ScrollTrigger);
+
+  // Central configuration for Instagram URLs (Client-Side)
+  const IG_LINKS = {
+    profile: "https://www.instagram.com/cocoa_luck_ii/", // Replace with your main Instagram profile link
+    curtains: {
+      cinematic: "https://www.instagram.com/p/Cqdm2wJPxos/?img_index=1",
+      liminal: "https://www.instagram.com/p/DTAltpRkyu3/?img_index=1",
+      dreamcore: "https://www.instagram.com/p/Cyr323vPuho/?img_index=1",
+      horror: "https://www.instagram.com/p/C0FA08YvH4s/?img_index=1",
+    },
+  };
+
+  // Helper: compute an element's TRUE absolute offset from document top,
+  // including ALL preceding pin-spacer padding that's in the DOM flow.
+  // This is needed because GSAP's built-in "top top" calculation strips
+  // preceding pin-spacing, causing 800+ pixel vertical jumps when the pin
+  // activates before the element has actually scrolled into view.
+  function getPinStartOffset(selector: string): number {
+    const el = document.querySelector(selector);
+    if (!el) return 0;
+    const spacer = el.closest('.pin-spacer') || el;
+    let top = 0;
+    let current: HTMLElement | null = spacer as HTMLElement;
+    while (current) {
+      top += current.offsetTop;
+      current = current.offsetParent as HTMLElement | null;
+    }
+    return top;
+  }
+
+  function initHomeAnimations() {
+    if (!document.getElementById("heroSec")) return;
+
+    // Kill existing ScrollTriggers to prevent duplicates on navigation/hot-reloads
+    ScrollTrigger.getAll().forEach(trigger => trigger.kill());
+
+    // ═══════════════════════════════════════════════════════════════
+    // CRITICAL: Create the hero PIN first, before ANY other triggers.
+    // This establishes the hero's pin-spacer (814px) in the DOM BEFORE
+    // subsequent triggers calculate their positions. Without this,
+    // triggers further down the page miscalculate their start by ~814px.
+    // ═══════════════════════════════════════════════════════════════
+    const heroPinST = ScrollTrigger.create({
+      trigger: "#heroSec",
+      start: "top top",
+      end: "+=120%",
+      pin: true,
+      anticipatePin: 1,
+      invalidateOnRefresh: true,
+    });
+
+    // Set IG links dynamically from config
+    document.querySelectorAll("[data-ig-link]").forEach((btn) => {
+      const linkKey = btn.getAttribute("data-ig-link");
+      if (
+        linkKey &&
+        IG_LINKS.curtains[linkKey as keyof typeof IG_LINKS.curtains]
+      ) {
+        btn.setAttribute(
+          "href",
+          IG_LINKS.curtains[linkKey as keyof typeof IG_LINKS.curtains],
+        );
+      }
+    });
+
+    const footerIg = document.getElementById("footerIgLink");
+    if (footerIg) {
+      footerIg.setAttribute("href", IG_LINKS.profile);
+    }
+
+    // VHS Scroll Glitch control for Hero image
+    const lenisInst = (window as any).lenis;
+    const heroImage = document.getElementById("heroImage") as HTMLElement;
+    const heroGlitchOverlay = document.getElementById(
+      "heroVhsGlitch",
+    ) as HTMLElement;
+
+    if (lenisInst && heroImage && heroGlitchOverlay) {
+      let glitchTimeout: any = null;
+      let lastAudioTime = 0;
+
+      const onHeroScroll = (e: any) => {
+        const speed = Math.abs(e.velocity);
+
+        // Stop glitching when the image reaches full screen (approx 0.9 of viewport height scroll)
+        if (window.scrollY < window.innerHeight * 0.9 && speed > 0.15) {
+          heroImage.classList.add("vhs-glitching");
+          heroGlitchOverlay.style.opacity = "1";
+
+          const randomX = (Math.random() * 16 - 8).toFixed(1) + "px";
+          const randomY = (Math.random() * 8 - 4).toFixed(1) + "px";
+          const randomHue = Math.floor(Math.random() * 90 - 45) + "deg";
+
+          heroImage.style.setProperty("--glitch-x", randomX);
+          heroImage.style.setProperty("--glitch-y", randomY);
+          heroImage.style.setProperty("--glitch-hue", randomHue);
+
+          // Play continuous TV white noise static sound scaled by scroll speed
+          if ((window as any).vhsAudio) {
+            (window as any).vhsAudio.updateTvStaticScroll(e.velocity);
+          }
+
+          if (glitchTimeout) clearTimeout(glitchTimeout);
+          glitchTimeout = setTimeout(() => {
+            heroImage.classList.remove("vhs-glitching");
+            heroGlitchOverlay.style.opacity = "0";
+          }, 120);
+        } else {
+          heroImage.classList.remove("vhs-glitching");
+          heroGlitchOverlay.style.opacity = "0";
+
+          // Only stop TV static audio immediately if they have scrolled PAST the Hero section.
+          // If they just stopped scrolling within the Hero section, let the audio's own 1s delay handle it.
+          if (window.scrollY >= window.innerHeight * 0.9) {
+            if ((window as any).vhsAudio) {
+              (window as any).vhsAudio.stopTvStaticScroll();
+            }
+          }
+        }
+      };
+
+      lenisInst.on("scroll", onHeroScroll);
+
+      document.addEventListener(
+        "astro:before-swap",
+        () => {
+          lenisInst.off("scroll", onHeroScroll);
+        },
+        { once: true },
+      );
+    }
+
+    // 1. Hero Text Reveal & Zoom Out Animation
+    const heroTitle = document.getElementById("heroTitle");
+    const heroEyebrow = document.getElementById("heroEyebrow");
+    const heroImg = document.querySelector(".hero-image");
+
+    if (heroTitle && heroImg) {
+      // Define ScrollTrigger timeline setup using explicit fromTo values to prevent property conflicts on resize/scroll
+      const setupScrollTrigger = () => {
+        // Hero ANIMATION only — the pin is already created at the top of initHomeAnimations()
+        const heroTl = gsap.timeline({
+          scrollTrigger: {
+            trigger: "#heroSec",
+            start: () => heroPinST ? heroPinST.start : "top top",
+            end: () => heroPinST ? heroPinST.end : "+=120%",
+            // NO pin here — pin is handled by the pre-created ScrollTrigger above
+            scrub: 1.2,
+            invalidateOnRefresh: true,
+          },
+        });
+
+        heroTl
+          .to(
+            ".hero-frame-outer",
+            {
+              width: "100vw",
+              height: "100vh",
+              borderRadius: "0px",
+              borderColor: "rgba(255, 255, 255, 0)",
+              backgroundColor: "rgba(0, 0, 0, 0)",
+              ease: "power2.inOut",
+            },
+            0,
+          )
+          .to(
+            ".hero-frame-inner",
+            {
+              borderRadius: "0px",
+              borderColor: "rgba(255, 255, 255, 0)",
+              ease: "power2.inOut",
+            },
+            0,
+          )
+          .to(
+            heroImg,
+            {
+              scale: 1.08,
+              y: "8%",
+              ease: "power2.inOut",
+            },
+            0,
+          )
+          .fromTo(
+            ".line-left",
+            { x: 0, opacity: 1, filter: "blur(0px)" },
+            {
+              x: "-35vw",
+              opacity: 0,
+              filter: "blur(12px)",
+              ease: "power2.inOut",
+            },
+            0,
+          )
+          .fromTo(
+            heroEyebrow,
+            { y: 0, opacity: 1 },
+            {
+              y: "-40px",
+              opacity: 0,
+              ease: "power2.inOut",
+            },
+            0,
+          )
+          .fromTo(
+            ".camera-hud",
+            { scale: 1, opacity: 1 },
+            {
+              scale: 1.25,
+              opacity: 0,
+              ease: "power2.inOut",
+            },
+            0,
+          )
+          .fromTo(
+            ".hero-scroll-indicator",
+            { opacity: 0.6, y: 0 },
+            {
+              opacity: 0,
+              y: "20px",
+              ease: "power2.inOut",
+            },
+            0,
+          );
+      };
+
+      // Play entrance transition when loader completes
+      const playEntrance = () => {
+        gsap.to(heroImg, {
+          filter: "blur(0px)",
+          duration: 1.8,
+          ease: "power2.out",
+        });
+
+        const revealTl = gsap.timeline({
+          onComplete: () => {
+            setupScrollTrigger();
+          }
+        });
+
+        revealTl
+          .to(heroEyebrow, {
+            opacity: 1,
+            y: 0,
+            duration: 1.2,
+            ease: "power3.out",
+          }, 0.3)
+          .to(".title-line", {
+            y: 0,
+            duration: 1.4,
+            ease: "power4.out",
+            stagger: 0.15,
+          }, 0.4);
+      };
+
+      // Check if the loader has already completed
+      if (document.documentElement.classList.contains("loader-run")) {
+        // If loader has already run, show immediately and initialize ScrollTrigger
+        gsap.set(heroImg, { filter: "blur(0px)" });
+        gsap.set(heroEyebrow, { opacity: 1, y: 0 });
+        gsap.set(".title-line", { y: 0 });
+        setupScrollTrigger();
+      } else {
+        // Wait for the loader to fire its complete event
+        const handleLoaderComplete = () => {
+          playEntrance();
+          document.removeEventListener("loader-complete", handleLoaderComplete);
+        };
+        document.addEventListener("loader-complete", handleLoaderComplete);
+      }
+    }
+
+    // 2. SVG Path Morphing on Scroll
+    const path = document.getElementById("morphPath");
+    if (path) {
+      gsap.to(path, {
+        attr: {
+          d: "M0,160 Q360,20 720,290 Q1080,20 1440,160 L1440,320 L0,320 Z",
+        },
+        scrollTrigger: {
+          trigger: ".svg-morph-container",
+          start: "top bottom",
+          end: "bottom top",
+          scrub: 1.2,
+        },
+      });
+    }
+
+    // 3. Horizontal Pinned Slider Animation
+    const slider = document.getElementById("horizontalSlider");
+    const slides = gsap.utils.toArray(".slide-item");
+
+    const exifLens = document.getElementById("exifLens");
+    const exifAperture = document.getElementById("exifAperture");
+    const exifIso = document.getElementById("exifIso");
+    const exifShutter = document.getElementById("exifShutter");
+    const exifCamera = document.getElementById("exifCamera");
+
+    const exifData = [
+      {
+        lens: "N/A",
+        aperture: "N/A",
+        iso: "N/A",
+        shutter: "N/A",
+        camera: "SONY HANDYCAM SX65",
+      },
+      {
+        lens: "35mm",
+        aperture: "f/2.8",
+        iso: "ISO 800",
+        shutter: "1/60s",
+        camera: "CANON EOS 300D",
+      },
+      {
+        lens: "N/A",
+        aperture: "N/A",
+        iso: "N/A",
+        shutter: "N/A",
+        camera: "SONY HANDYCAM SX65",
+      },
+      {
+        lens: "N/A",
+        aperture: "N/A",
+        iso: "N/A",
+        shutter: "N/A",
+        camera: "SONY HANDYCAM SX65",
+      },
+    ];
+
+    let currentExifIndex = 0;
+
+    function updateExifHud(index: number) {
+      if (index === currentExifIndex) return;
+      currentExifIndex = index;
+      const data = exifData[index];
+      if (!data) return;
+
+      // Trigger dynamic static pop and text scanline glitch effects
+      if ((window as any).vhsAudio) {
+        (window as any).vhsAudio.playTelemetryStatic();
+      }
+      const exifHudEl = document.querySelector(".slider-exif-hud");
+      if (exifHudEl) {
+        exifHudEl.classList.remove("glitch-flicker");
+        void (exifHudEl as HTMLElement).offsetWidth; // Trigger reflow to restart animation
+        exifHudEl.classList.add("glitch-flicker");
+        setTimeout(() => {
+          exifHudEl.classList.remove("glitch-flicker");
+        }, 350);
+      }
+
+      const hudElements = [
+        { el: exifLens, val: data.lens },
+        { el: exifAperture, val: data.aperture },
+        { el: exifIso, val: data.iso },
+        { el: exifShutter, val: data.shutter },
+        { el: exifCamera, val: data.camera },
+      ];
+
+      hudElements.forEach((item, idx) => {
+        if (!item.el) return;
+        gsap.to(item.el, {
+          y: "-100%",
+          opacity: 0,
+          duration: 0.25,
+          delay: idx * 0.02,
+          ease: "power2.in",
+          onComplete: () => {
+            if (item.el) {
+              item.el.textContent = item.val;
+              gsap.set(item.el, { y: "100%" });
+              gsap.to(item.el, {
+                y: "0%",
+                opacity: 1,
+                duration: 0.35,
+                ease: "power2.out",
+              });
+            }
+          },
+        });
+      });
+    }
+
+    const frameCurrent = document.getElementById("frameCurrent");
+    const frameProgressFill = document.getElementById("frameProgressFill");
+    let activeSlideIndex = 0;
+
+    function updateFrameCounter(index: number) {
+      if (index === activeSlideIndex && frameCurrent) return;
+
+      // Play paper shuffle sound when sliding onto a new frame
+      if ((window as any).vhsAudio && activeSlideIndex !== undefined) {
+        (window as any).vhsAudio.playPaperShuffle();
+      }
+
+      activeSlideIndex = index;
+      if (frameCurrent) {
+        gsap.to(frameCurrent, {
+          y: "-120%",
+          opacity: 0,
+          duration: 0.2,
+          ease: "power2.in",
+          onComplete: () => {
+            if (frameCurrent) {
+              frameCurrent.textContent = String(index + 1).padStart(2, "0");
+              gsap.set(frameCurrent, { y: "120%" });
+              gsap.to(frameCurrent, {
+                y: "0%",
+                opacity: 1,
+                duration: 0.3,
+                ease: "power2.out",
+              });
+            }
+          },
+        });
+      }
+    }
+
+    if (slider && slides.length > 0) {
+      const totalSlides = slides.length;
+
+      // CLASSIFIED CASE FILES DOSSIER DATA
+      const DOSSIER_DATA = [
+        {
+          caseId: "CASE-01 // CINEMATIC",
+          date: "14/09/2025",
+          subject: "THE WATCHER AT THE WINDOW",
+          text: "Report of a repeating structural silhouette manifesting behind glass on third-floor levels of abandoned homes. Visual surveillance captures high-contrast shadows that remain stationary under direct lighting but shift coordinates when unmonitored. Subject exhibits characteristics of passive observation. Do not attempt secondary contact."
+        },
+        {
+          caseId: "CASE-02 // LIMINAL SPACE",
+          date: "02/10/2025",
+          subject: "ENDLESS THRESHOLD",
+          text: "Investigation into a roadside motel corridor where spatial mapping fails and coordinates cycle infinitely. Physical anomalies include consistent temperature drop to 14°C and faint hum echoing from fluorescent ballasts. Light fixtures at the terminus of the hall show infinite regression. Retreat recommended immediately upon entering active space."
+        },
+        {
+          caseId: "CASE-03 // DREAMCORE",
+          date: "28/10/2025",
+          subject: "ENTITY IN THE WOODS",
+          text: "Forensic evidence recovery of an organic shape reflecting light in pine forestry. Captured photo shows anomalous light scatter around a central column of shadow. Soil testing in the immediate radius reveals trace degradation of organic material. Faint feedback loops registered on magnetic tape recorders within 50 meters."
+        },
+        {
+          caseId: "CASE-04 // HORROR",
+          date: "11/11/2025",
+          subject: "TILED CONFINEMENT",
+          text: "Record of ritualistic physical positions maintained in concrete basins. Subject has been observed sitting motionless in a white garment, curled in tiled room boundaries. Sound capturing indicates low vocalizations matching base frequency of loaded tapes. Visual tracking shows screen distortion whenever camera lens points directly at the subject."
+        }
+      ];
+
+      const caseFileDrawer = document.getElementById('caseFileDrawer');
+      const dossierCaseId = document.getElementById('dossierCaseId');
+      const dossierDate = document.getElementById('dossierDate');
+      const dossierSubject = document.getElementById('dossierSubject');
+      const dossierText = document.getElementById('dossierText');
+      const openDossierBtn = document.getElementById('openDossierBtn');
+      const closeDossierBtn = document.getElementById('closeDossierBtn');
+
+       let typewriterInterval: any = null;
+ 
+       function typeWriteDossierText(text: string) {
+         if (!dossierText) return;
+         
+         if (typewriterInterval) clearInterval(typewriterInterval);
+ 
+         let charIndex = 0;
+         const totalLen = text.length;
+         const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789%@$#&?*";
+ 
+         typewriterInterval = setInterval(() => {
+           if (charIndex <= totalLen) {
+             let result = text.substring(0, charIndex);
+             
+             if (charIndex < totalLen) {
+               const noiseCount = Math.min(5, totalLen - charIndex);
+               for (let n = 0; n < noiseCount; n++) {
+                 result += chars.charAt(Math.floor(Math.random() * chars.length));
+               }
+             }
+ 
+             dossierText.textContent = result;
+             charIndex++;
+             
+             if ((window as any).vhsAudio && charIndex % 2 === 0) {
+               (window as any).vhsAudio.playTypewriterClick();
+             }
+           } else {
+             dossierText.textContent = text;
+             clearInterval(typewriterInterval);
+             typewriterInterval = null;
+           }
+         }, 22);
+       }
+ 
+       function openDossier() {
+         if (!caseFileDrawer) return;
+ 
+         const data = DOSSIER_DATA[activeSlideIndex];
+         if (data) {
+           if (dossierCaseId) dossierCaseId.textContent = data.caseId;
+           if (dossierDate) dossierDate.textContent = data.date;
+           if (dossierSubject) dossierSubject.textContent = data.subject;
+           typeWriteDossierText(data.text);
+         }
+ 
+         caseFileDrawer.classList.add('drawer-active');
+         
+         const scannerLine = caseFileDrawer.querySelector('.scanner-sweep-line');
+         if (scannerLine) {
+           gsap.killTweensOf(scannerLine);
+           gsap.fromTo(scannerLine,
+             { top: "0%", opacity: 0 },
+             {
+               top: "100%",
+               opacity: 0.9,
+               duration: 1.6,
+               ease: "power1.inOut",
+               onComplete: () => {
+                 gsap.to(scannerLine, { opacity: 0, duration: 0.3 });
+               }
+             }
+           );
+         }
+ 
+         if ((window as any).vhsAudio) {
+           (window as any).vhsAudio.playMechanicalClick();
+           (window as any).vhsAudio.playScannerWhine();
+         }
+       }
+
+      function closeDossier() {
+        if (!caseFileDrawer) return;
+        
+        if (typewriterInterval) {
+          clearInterval(typewriterInterval);
+          typewriterInterval = null;
+        }
+
+        caseFileDrawer.classList.remove('drawer-active');
+        if ((window as any).vhsAudio) {
+          (window as any).vhsAudio.playMechanicalRelease();
+        }
+      }
+
+      if (openDossierBtn) {
+        openDossierBtn.addEventListener('click', openDossier);
+      }
+
+      if (closeDossierBtn) {
+        closeDossierBtn.addEventListener('click', closeDossier);
+      }
+
+      document.addEventListener('keydown', (e) => {
+        const isDrawerOpen = caseFileDrawer && caseFileDrawer.classList.contains('drawer-active');
+        if (e.key === 'Escape' && isDrawerOpen) {
+          closeDossier();
+        }
+      });
+
+      // Cache elements to avoid DOM queries during scroll
+      const cachedSlides = slides.map((slide: any) => {
+        return {
+          slide,
+          card: slide.querySelector(".photo-card-outer"),
+          img: slide.querySelector(".photo-card-image"),
+          photoWrap: slide.querySelector(".slide-photo-wrap"),
+          offsetLeft: 0,
+          offsetWidth: 0,
+          targetX: 0
+        };
+      });
+
+      let sliderInitialLeft = 0;
+      let targetSliderX = 0;
+
+      function updateCachedMeasurements() {
+        if (!slider) return;
+        // Temporarily reset translation to measure the initial position relative to the viewport
+        const currentX = gsap.getProperty(slider, "x") as number || 0;
+        gsap.set(slider, { x: 0 });
+        sliderInitialLeft = slider.getBoundingClientRect().left;
+        gsap.set(slider, { x: currentX });
+
+        cachedSlides.forEach((item) => {
+          item.offsetLeft = item.slide.offsetLeft;
+          item.offsetWidth = item.slide.offsetWidth;
+          item.targetX = window.innerWidth / 2 - (item.slide.offsetLeft + item.slide.offsetWidth / 2);
+        });
+
+        // Precompute the final target x-translation
+        const lastSlide = slides[totalSlides - 1] as HTMLElement;
+        targetSliderX = window.innerWidth / 2 - (lastSlide.offsetLeft + lastSlide.offsetWidth / 2);
+      }
+
+      let currentActiveIndex = 0;
+
+      function animateSlideFocus(index: number, immediate = false) {
+        if (!slider) return;
+
+        cachedSlides.forEach((item, idx) => {
+          const { slide, card, img, photoWrap } = item;
+          if (!card || !img) return;
+
+          const isActive = idx === index;
+          slide.classList.toggle('active', isActive);
+
+          if (immediate) {
+            gsap.set(card, { scale: isActive ? 1.02 : 0.82, opacity: isActive ? 1.0 : 0.35 });
+            if (photoWrap) gsap.set(photoWrap, { y: isActive ? 0 : 30 });
+          } else {
+            gsap.to(card, {
+              scale: isActive ? 1.02 : 0.82,
+              opacity: isActive ? 1.0 : 0.35,
+              duration: 0.45,
+              ease: "power2.out",
+              overwrite: "auto",
+            });
+            if (photoWrap) {
+              gsap.to(photoWrap, {
+                y: isActive ? 0 : 30,
+                duration: 0.45,
+                ease: "power2.out",
+                overwrite: "auto",
+              });
+            }
+          }
+        });
+      }
+
+      // Initial query for cached measurements
+      updateCachedMeasurements();
+
+      // Initial state call to ensure slides look correct immediately on page-load
+      animateSlideFocus(0, true);
+
+      // Create pinned container for the horizontal section (no scrub — event-driven)
+      const horizontalST = ScrollTrigger.create({
+        trigger: "#horizontalSec",
+        pin: true,
+        start: () => getPinStartOffset('#horizontalSec'),
+        end: () => "+=" + window.innerHeight * 0.5, // Small buffer before exiting section
+        anticipatePin: 1,
+        invalidateOnRefresh: true,
+        onRefresh: () => {
+          updateCachedMeasurements();
+          animateSlideFocus(currentActiveIndex, true);
+        },
+      });
+
+      // Discrete event-driven slide transition system
+      let isTransitioning = false;
+
+      function goToSlide(newIndex: number) {
+        if (newIndex < 0 || newIndex >= totalSlides || newIndex === currentActiveIndex || isTransitioning) return;
+        isTransitioning = true;
+        currentActiveIndex = newIndex;
+
+        // Animate slider position
+        const targetX = cachedSlides[newIndex]?.targetX || 0;
+        gsap.to(slider, {
+          x: targetX,
+          duration: 0.5,
+          ease: "power2.out",
+          overwrite: true,
+          onComplete: () => {
+            isTransitioning = false;
+          }
+        });
+
+        // Update visuals
+        animateSlideFocus(newIndex, false);
+        updateExifHud(newIndex);
+        updateFrameCounter(newIndex);
+
+        // Update progress bar
+        if (frameProgressFill) {
+          gsap.to(frameProgressFill, {
+            scaleX: newIndex / (totalSlides - 1),
+            duration: 0.35,
+            ease: "power2.out",
+          });
+        }
+
+        // Check if drawer is open and update case details dynamically
+        const isDrawerOpen = caseFileDrawer && caseFileDrawer.classList.contains('drawer-active');
+        if (isDrawerOpen && dossierCaseId && dossierCaseId.textContent !== DOSSIER_DATA[newIndex].caseId) {
+          const data = DOSSIER_DATA[newIndex];
+          dossierCaseId.textContent = data.caseId;
+          if (dossierDate) dossierDate.textContent = data.date;
+          if (dossierSubject) dossierSubject.textContent = data.subject;
+          typeWriteDossierText(data.text);
+        }
+
+        // Play projector clack sound
+        if ((window as any).vhsAudio) {
+          (window as any).vhsAudio.playProjectorClack();
+        }
+      }
+
+      // Set initial slider position
+      if (slider) {
+        gsap.set(slider, { x: cachedSlides[0]?.targetX || 0 });
+      }
+
+      // Wheel event handler for discrete slide changes
+      const wheelThreshold = 15; // Minimum deltaY to trigger a slide change
+      let accumulatedDelta = 0;
+      let wheelTimer: ReturnType<typeof setTimeout> | null = null;
+
+      const handleWheel = (e: WheelEvent) => {
+        if (!horizontalST.isActive) return;
+
+        // If at last slide and scrolling down, let page scroll naturally
+        if (currentActiveIndex >= totalSlides - 1 && e.deltaY > 0) return;
+        // If at first slide and scrolling up, let page scroll naturally
+        if (currentActiveIndex <= 0 && e.deltaY < 0) return;
+
+        e.preventDefault();
+        e.stopPropagation();
+
+        accumulatedDelta += e.deltaY;
+
+        // Clear any pending reset
+        if (wheelTimer) clearTimeout(wheelTimer);
+        wheelTimer = setTimeout(() => { accumulatedDelta = 0; }, 200);
+
+        if (isTransitioning) return;
+
+        if (accumulatedDelta > wheelThreshold) {
+          accumulatedDelta = 0;
+          goToSlide(currentActiveIndex + 1);
+        } else if (accumulatedDelta < -wheelThreshold) {
+          accumulatedDelta = 0;
+          goToSlide(currentActiveIndex - 1);
+        }
+      };
+
+      // Touch event handler for discrete slide changes on mobile/tablet
+      let touchStartY = 0;
+      let touchStartTime = 0;
+
+      const handleTouchStart = (e: TouchEvent) => {
+        if (!horizontalST.isActive) return;
+        touchStartY = e.touches[0].clientY;
+        touchStartTime = Date.now();
+      };
+
+      const handleTouchEnd = (e: TouchEvent) => {
+        if (!horizontalST.isActive || isTransitioning) return;
+        const deltaY = touchStartY - e.changedTouches[0].clientY;
+        const deltaTime = Date.now() - touchStartTime;
+
+        // Minimum swipe distance: 30px, max time: 500ms
+        if (Math.abs(deltaY) < 30 || deltaTime > 500) return;
+
+        // If at last slide and swiping up (scroll down), let page scroll naturally
+        if (currentActiveIndex >= totalSlides - 1 && deltaY > 0) return;
+        // If at first slide and swiping down (scroll up), let page scroll naturally
+        if (currentActiveIndex <= 0 && deltaY < 0) return;
+
+        if (deltaY > 0) {
+          goToSlide(currentActiveIndex + 1);
+        } else {
+          goToSlide(currentActiveIndex - 1);
+        }
+      };
+
+      // Attach listeners to the horizontal section
+      const horizontalSecEl = document.getElementById('horizontalSec');
+      if (horizontalSecEl) {
+        horizontalSecEl.addEventListener('wheel', handleWheel, { passive: false });
+        horizontalSecEl.addEventListener('touchstart', handleTouchStart, { passive: true });
+        horizontalSecEl.addEventListener('touchend', handleTouchEnd, { passive: true });
+      }
+
+
+    }
+
+    // 3.5. Curtain Reveal Theme Showcase
+    const themesSection = document.getElementById("themesSec");
+    const panels = gsap.utils.toArray(".curtain-panel");
+    if (themesSection && panels.length > 0) {
+      gsap.set(panels, { yPercent: 100 });
+      gsap.set(panels[0], { yPercent: 0 });
+
+      let lastActivePanelIndex = 0;
+
+      const themesTl = gsap.timeline({
+        scrollTrigger: {
+          trigger: "#themesSec",
+          pin: true,
+          start: () => getPinStartOffset('#themesSec'), // Use actual DOM offset to avoid jump from preceding pin-spacing miscalculation
+          end: "+=300%",
+          scrub: 1.2,
+          anticipatePin: 1,
+          invalidateOnRefresh: true,
+          onEnter: () => {
+            const index = Math.min(Math.floor(themesTl.scrollTrigger ? themesTl.scrollTrigger.progress * 4 : 0), 3);
+            if ((window as any).vhsAudio) {
+              (window as any).vhsAudio.setThemeSoundscape(index);
+            }
+          },
+          onLeave: () => {
+            if ((window as any).vhsAudio) {
+              (window as any).vhsAudio.setThemeSoundscape(-1);
+            }
+          },
+          onEnterBack: () => {
+            const index = Math.min(Math.floor(themesTl.scrollTrigger ? themesTl.scrollTrigger.progress * 4 : 0), 3);
+            if ((window as any).vhsAudio) {
+              (window as any).vhsAudio.setThemeSoundscape(index);
+            }
+          },
+          onLeaveBack: () => {
+            if ((window as any).vhsAudio) {
+              (window as any).vhsAudio.setThemeSoundscape(-1);
+            }
+          },
+          onUpdate: (self) => {
+            const index = Math.min(Math.floor(self.progress * 4), 3);
+            if (index !== lastActivePanelIndex) {
+              if ((window as any).vhsAudio) {
+                (window as any).vhsAudio.playProjectorClack();
+                (window as any).vhsAudio.setThemeSoundscape(index);
+              }
+              lastActivePanelIndex = index;
+            }
+          },
+        },
+      });
+
+      gsap.fromTo(
+        "#panelCinematic .panel-content",
+        { opacity: 0, y: 30 },
+        {
+          opacity: 1,
+          y: 0,
+          duration: 0.6,
+          scrollTrigger: {
+            trigger: "#themesSec",
+            start: "top center",
+            toggleActions: "play none none reverse",
+          },
+        },
+      );
+
+      panels.forEach((panel: any, idx: number) => {
+        if (idx === 0) return;
+
+        themesTl
+          .fromTo(
+            panel,
+            {
+              yPercent: 100,
+            },
+            {
+              yPercent: 0,
+              ease: "power2.inOut",
+            },
+          )
+          .to(
+            panel.querySelector(".panel-content"),
+            {
+              opacity: 1,
+              y: 0,
+              duration: 0.6,
+              ease: "power2.out",
+            },
+            "-=0.1",
+          )
+          .to(
+            panels[idx - 1].querySelector(".panel-bg"),
+            {
+              yPercent: -20,
+              ease: "none",
+            },
+            "<",
+          );
+      });
+    }
+
+    // Footer controls and clock are handled internally in Footer.astro
+  }
+
+  // Bind on load and Astro view transitions page swaps
+  document.addEventListener("astro:page-load", initHomeAnimations);
+</script>
+
+<style>
+  /* 1. Hero Section Layout styling */
+  .hero-section {
+    position: relative;
+    width: 100%;
+    min-height: 100dvh;
+    overflow: hidden;
+    background-color: var(--color-black);
+    display: flex;
+    align-items: center;
+  }
+
+  .hero-container {
+    width: 100%;
+    padding: 0 6%;
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-height: 100dvh;
+  }
+
+  /* Expanding Gallery Frame */
+  .hero-frame-outer {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 75vw;
+    height: 70vh;
+    border-radius: 24px;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    background: rgba(0, 0, 0, 0.2);
+    padding: 6px;
+    z-index: 1;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    will-change: width, height, border-radius, border-color, background-color;
+    box-shadow: 0 24px 80px rgba(0, 0, 0, 0.9);
+    isolation: isolate;
+  }
+
+  @media (max-width: 768px) {
+    .hero-frame-outer {
+      width: 90vw;
+      height: 60vh;
+      border-radius: 16px;
+    }
+  }
+
+  .hero-frame-inner {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    border-radius: calc(24px - 6px);
+    overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    will-change: border-radius, border-color;
+    isolation: isolate;
+  }
+
+  @media (max-width: 768px) {
+    .hero-frame-inner {
+      border-radius: calc(16px - 6px);
+    }
+  }
+
+  .hero-image-wrap {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    isolation: isolate;
+  }
+
+  .hero-image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transform: scale(1.35); /* Zoomed in initially for parallax scaling */
+    filter: blur(15px); /* Pre-blur for autofocus effect */
+    will-change: transform, filter;
+    opacity: 0.55;
+    pointer-events: none;
+  }
+
+  /* Camera Viewfinder HUD Overlay */
+  .camera-hud {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 2;
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    will-change: opacity, transform;
+  }
+
+  @media (max-width: 768px) {
+    .camera-hud {
+      padding: 16px;
+    }
+  }
+
+  .hud-corner {
+    position: absolute;
+    width: 20px;
+    height: 20px;
+    border: 1.5px solid rgba(255, 255, 255, 0.35);
+  }
+
+  .hud-corner.top-left {
+    top: 20px;
+    left: 20px;
+    border-right: none;
+    border-bottom: none;
+  }
+  .hud-corner.top-right {
+    top: 20px;
+    right: 20px;
+    border-left: none;
+    border-bottom: none;
+  }
+  .hud-corner.bottom-left {
+    bottom: 20px;
+    left: 20px;
+    border-right: none;
+    border-top: none;
+  }
+  .hud-corner.bottom-right {
+    bottom: 20px;
+    right: 20px;
+    border-left: none;
+    border-top: none;
+  }
+
+  @media (max-width: 768px) {
+    .hud-corner {
+      width: 12px;
+      height: 12px;
+      border-width: 1px;
+    }
+    .hud-corner.top-left {
+      top: 12px;
+      left: 12px;
+    }
+    .hud-corner.top-right {
+      top: 12px;
+      right: 12px;
+    }
+    .hud-corner.bottom-left {
+      bottom: 12px;
+      left: 12px;
+    }
+    .hud-corner.bottom-right {
+      bottom: 12px;
+      right: 12px;
+    }
+    .top-left-readout {
+      top: 14px;
+      left: 32px;
+    }
+    .top-right-readout {
+      top: 14px;
+      right: 32px;
+    }
+    .bottom-left-readout {
+      bottom: 14px;
+      left: 32px;
+    }
+    .bottom-right-readout {
+      bottom: 14px;
+      right: 32px;
+    }
+    .hero-title {
+      font-size: clamp(2.2rem, 11vw, 4.8rem) !important;
+    }
+    .hero-scroll-indicator {
+      bottom: 20px !important;
+    }
+  }
+
+  .hud-center-cross {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 60px;
+    height: 60px;
+  }
+
+  @media (max-width: 768px) {
+    .hud-center-cross {
+      width: 40px;
+      height: 40px;
+    }
+  }
+
+  .hud-readout {
+    font-family: var(--font-sans-space);
+    font-size: 9px;
+    letter-spacing: 0.1em;
+    color: rgba(255, 255, 255, 0.4);
+    text-transform: uppercase;
+    position: absolute;
+  }
+
+  @media (max-width: 480px) {
+    .hud-readout {
+      display: none; /* Hide technical readouts on tiny mobile screens */
+    }
+  }
+
+  .top-left-readout {
+    top: 24px;
+    left: 50px;
+  }
+  .top-right-readout {
+    top: 24px;
+    right: 50px;
+  }
+  .bottom-left-readout {
+    bottom: 24px;
+    left: 50px;
+  }
+  .bottom-right-readout {
+    bottom: 24px;
+    right: 50px;
+    color: rgba(255, 0, 0, 0.6);
+    font-weight: bold;
+  }
+
+  .hero-vignette {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    background:
+      radial-gradient(circle, transparent 20%, rgba(0, 0, 0, 0.95) 90%),
+      linear-gradient(to bottom, transparent 60%, rgba(0, 0, 0, 1) 100%);
+  }
+
+  .hero-content {
+    position: absolute;
+    top: 50%;
+    left: 8%;
+    transform: translateY(-50%);
+    z-index: 10;
+    max-width: 80%;
+    pointer-events: none; /* Let cursor pass through text to interact with background elements */
+  }
+
+  .hero-title {
+    font-size: clamp(2.5rem, 8vw, 9.5rem);
+    line-height: 0.9;
+    letter-spacing: -0.02em;
+    font-family: var(--font-serif-cormorant);
+  }
+
+  /* Splitting text layout */
+  .title-line-wrap {
+    display: block;
+    overflow: hidden;
+    line-height: 0.95;
+  }
+
+  .title-line {
+    display: inline-block;
+    transform: translateY(100%);
+    will-change: transform, filter;
+  }
+
+  .italic-serif {
+    font-style: italic;
+    font-family: var(--font-serif-cormorant);
+    color: var(--color-gray-dim);
+  }
+
+  .hero-desc {
+    margin-top: 24px;
+    max-width: 500px;
+    font-family: var(--font-sans-space);
+  }
+
+  .hero-scroll-indicator {
+    position: absolute;
+    bottom: 40px;
+    left: 6%;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+    opacity: 0.6;
+    transition: opacity 0.8s var(--ease-premium);
+    z-index: 5;
+  }
+
+  .indicator-text {
+    font-size: 8px;
+    letter-spacing: 0.25em;
+    font-family: var(--font-sans-space);
+  }
+
+  .indicator-line {
+    position: relative;
+    width: 1px;
+    height: 50px;
+    background-color: rgba(255, 255, 255, 0.15);
+    overflow: hidden;
+  }
+
+  .indicator-line::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: var(--color-white);
+    animation: indicator-line-wipe 2s infinite cubic-bezier(0.25, 1, 0.5, 1);
+  }
+
+  @keyframes indicator-line-wipe {
+    0% {
+      transform: translateY(-100%);
+    }
+    50% {
+      transform: translateY(0);
+    }
+    100% {
+      transform: translateY(100%);
+    }
+  }
+
+  /* 2. SVG Morphing Divider */
+  .svg-morph-container {
+    position: relative;
+    width: 100%;
+    height: 180px; /* Increased height to act as a smooth transition scroll gap */
+    margin-top: -10px;
+    background-color: var(--color-black); /* Solid black background for solid separation */
+    z-index: 3;
+    pointer-events: none;
+    overflow: hidden;
+  }
+
+  .morph-svg {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  /* 3. Horizontal Slider Page styling */
+  .horizontal-section {
+    position: relative;
+    width: 100%;
+    background-color: var(--color-dark);
+    overflow: hidden;
+    z-index: 4;
+  }
+
+  .sticky-container {
+    position: relative;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    overflow: hidden;
+    padding: 8vh 0;
+    background-color: var(--color-dark); /* Solid background to prevent Hero section overlaps during pinning */
+  }
+
+  @media (max-width: 768px) {
+    .sticky-container {
+      padding: 4vh 0;
+    }
+  }
+
+  .horizontal-intro {
+    position: absolute;
+    top: 8%;
+    left: 6%;
+    z-index: 5;
+  }
+
+  .section-title {
+    font-size: clamp(1.8rem, 4vw, 3rem);
+    margin-top: 4px;
+    text-align: left;
+  }
+
+  .section-subtitle {
+    font-size: 11px;
+    color: var(--color-gray-light);
+    letter-spacing: 0.05em;
+    margin-top: 4px;
+  }
+
+  .horizontal-slider {
+    display: flex;
+    flex-wrap: nowrap;
+    padding-left: 25vw;
+    padding-right: 25vw;
+    gap: 8vw;
+    will-change: transform;
+  }
+
+  .slide-item {
+    flex: 0 0 52vw;
+    width: 52vw;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  @media (max-width: 768px) {
+    .slide-item {
+      flex: 0 0 80vw;
+      width: 80vw;
+    }
+    .horizontal-slider {
+      padding-left: 10vw;
+      padding-right: 10vw;
+    }
+  }
+
+  .slide-photo-wrap {
+    width: 100%;
+    will-change: transform;
+  }
+
+  /* Film Frame Counter HUD */
+  .slide-frame-counter {
+    position: absolute;
+    top: 8%;
+    right: 6%;
+    z-index: 10;
+    display: flex;
+    align-items: baseline;
+    gap: 2px;
+    font-family: var(--font-sans-space);
+    font-size: 13px;
+    letter-spacing: 0.08em;
+    color: rgba(255, 255, 255, 0.55);
+  }
+
+  .frame-current {
+    display: inline-block;
+    font-size: 28px;
+    font-weight: 600;
+    color: var(--color-white);
+    min-width: 2ch;
+    text-align: right;
+    overflow: hidden;
+  }
+
+  .frame-divider {
+    font-size: 16px;
+    color: rgba(255, 255, 255, 0.25);
+    margin: 0 3px;
+  }
+
+  .frame-total {
+    font-size: 13px;
+    color: rgba(255, 255, 255, 0.35);
+  }
+
+  .frame-progress-bar {
+    position: absolute;
+    bottom: -8px;
+    left: 0;
+    right: 0;
+    height: 1px;
+    background: rgba(255, 255, 255, 0.08);
+    overflow: hidden;
+    border-radius: 1px;
+  }
+
+  .frame-progress-fill {
+    width: 100%;
+    height: 100%;
+    background: rgba(255, 255, 255, 0.4);
+    transform-origin: left center;
+    transform: scaleX(0);
+    will-change: transform;
+  }
+
+  @media (max-width: 768px) {
+    .slide-frame-counter {
+      top: 5%;
+      right: 4%;
+    }
+    .frame-current {
+      font-size: 22px;
+    }
+  }
+
+  /* EXIF Telemetry HUD styling */
+  .slider-exif-hud {
+    position: absolute;
+    bottom: 5%;
+    left: 6%;
+    right: 6%;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr) 1.5fr 1fr;
+    gap: 20px;
+    border-top: 1px dashed rgba(255, 255, 255, 0.1);
+    padding-top: 20px;
+    z-index: 5;
+  }
+
+  @media (max-width: 768px) {
+    .slider-exif-hud {
+      grid-template-columns: repeat(2, 1fr);
+      gap: 15px;
+      bottom: 2%;
+    }
+    .coordinates-item {
+      grid-column: span 2;
+    }
+    .dossier-item {
+      grid-column: span 2;
+      text-align: center;
+      margin-top: 5px;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .slider-exif-hud {
+      grid-template-columns: repeat(4, 1fr) !important;
+      gap: 8px 4px !important;
+      padding-top: 10px !important;
+      bottom: 15px !important;
+    }
+    .exif-hud-item .hud-label {
+      font-size: 7px !important;
+    }
+    .exif-hud-item .hud-value {
+      font-size: 9px !important;
+    }
+    .coordinates-item {
+      grid-column: span 4 !important;
+      text-align: center;
+    }
+    .dossier-item {
+      grid-column: span 4 !important;
+      margin-top: 2px !important;
+    }
+    .dossier-btn {
+      font-size: 9px !important;
+      padding: 6px 10px !important;
+    }
+  }
+
+  .exif-hud-item {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .hud-label {
+    font-family: var(--font-sans-space);
+    font-size: 8px;
+    letter-spacing: 0.15em;
+    color: var(--color-gray-light);
+    text-transform: uppercase;
+  }
+
+  .hud-value-wrap {
+    overflow: hidden;
+    height: 16px;
+    display: block;
+  }
+
+  .hud-value {
+    display: inline-block;
+    font-family: var(--font-sans-space);
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--color-white);
+    letter-spacing: 0.05em;
+    will-change: transform;
+  }
+
+  /* Themes Curtain Reveal styling */
+  .themes-curtain-section {
+    position: relative;
+    width: 100%;
+    height: 100vh;
+    background-color: var(--color-black);
+    overflow: hidden;
+    z-index: 5;
+  }
+
+  .curtain-wrapper {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    background-color: var(--color-black); /* Solid background to prevent Selected Works section overlaps during pinning */
+  }
+
+  .curtain-panel {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    padding: 0 8%;
+    background-color: var(--color-black);
+    will-change: transform;
+  }
+
+  .curtain-panel.active-panel {
+    transform: translate3d(0, 0, 0);
+  }
+
+  .panel-background-wrap {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    overflow: hidden;
+  }
+
+  .panel-bg {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0.68;
+    will-change: transform;
+  }
+
+  .panel-vignette {
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(circle, transparent 35%, rgba(0, 0, 0, 0.55) 90%),
+      linear-gradient(
+        to bottom,
+        rgba(0, 0, 0, 0.15) 0%,
+        rgba(0, 0, 0, 0.7) 100%
+      );
+  }
+
+  .panel-content {
+    position: relative;
+    z-index: 2;
+    max-width: 600px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    opacity: 0;
+    transform: translate3d(0, 30px, 0);
+    will-change: opacity, transform;
+  }
+
+  .panel-header {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .panel-num {
+    font-family: var(--font-sans-syne);
+    font-size: 14px;
+    font-weight: bold;
+    color: var(--color-white);
+    letter-spacing: 0.1em;
+    border-bottom: 1px solid var(--color-white);
+    padding-bottom: 2px;
+  }
+
+  .panel-title {
+    font-size: clamp(2.5rem, 6vw, 4.5rem);
+    text-transform: none;
+    color: var(--color-white);
+    line-height: 1;
+  }
+
+  .panel-desc {
+    font-size: 13px;
+    line-height: 1.6;
+    color: rgba(255, 255, 255, 0.75);
+  }
+
+  /* Instagram Link Button inside panel */
+  .panel-action {
+    margin-top: 12px;
+    will-change: opacity, transform;
+    pointer-events: auto;
+  }
+
+  .panel-ig-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 20px;
+    border-radius: 100px;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    background: rgba(0, 0, 0, 0.35);
+    backdrop-filter: blur(8px);
+    color: var(--color-white);
+    font-family: var(--font-sans-space);
+    font-size: 11px;
+    font-weight: 500;
+    text-decoration: none;
+    letter-spacing: 0.08em;
+    transition: all 0.4s var(--ease-premium);
+  }
+
+  .panel-ig-btn:hover,
+  .panel-ig-btn:active {
+    border-color: rgba(255, 255, 255, 0.45);
+    background: rgba(255, 255, 255, 0.08);
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.4);
+  }
+
+  .panel-ig-btn .ig-icon {
+    width: 14px;
+    height: 14px;
+  }
+
+  /* Mobile and Tablet optimization for Themes Curtain section */
+  @media (max-width: 768px) {
+    .curtain-panel {
+      padding: 0 6% !important;
+    }
+    .panel-content {
+      gap: 10px !important;
+      max-width: 88% !important;
+    }
+    .panel-title {
+      font-size: clamp(1.8rem, 8vw, 2.5rem) !important;
+    }
+    .panel-desc {
+      font-size: 11.5px !important;
+      line-height: 1.5 !important;
+    }
+    .panel-action {
+      margin-top: 6px !important;
+    }
+    .panel-ig-btn {
+      padding: 8px 16px !important;
+      font-size: 10px !important;
+    }
+  }
+
+  /* Footer styles are loaded in Footer.astro */
+
+  /* Scanline Text Glitch Flicker effect */
+  .glitch-flicker {
+    animation: glitchFlickerAnim 0.35s steps(2, start) infinite;
+    text-shadow:
+      1px 0 0.5px rgba(255, 0, 0, 0.5),
+      -1px 0 0.5px rgba(0, 255, 255, 0.5);
+    opacity: 0.85;
+  }
+
+  @keyframes glitchFlickerAnim {
+    0% {
+      transform: translate(1px, 0.5px);
+      opacity: 0.8;
+    }
+    50% {
+      transform: translate(-0.5px, -1px);
+      opacity: 0.95;
+    }
+    100% {
+      transform: translate(0, 0);
+      opacity: 1;
+    }
+  }
+
+  /* VHS Scroll Glitch overlay for Hero */
+  .hero-vhs-glitch {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none;
+    opacity: 0;
+    mix-blend-mode: screen;
+    transition: opacity 0.15s ease;
+  }
+
+  .vhs-glitch-static {
+    position: absolute;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='1' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+    background-size: 150px 150px;
+    opacity: 0.22;
+    animation: staticNoise 0.08s steps(4) infinite;
+  }
+
+  .vhs-glitch-bar {
+    position: absolute;
+    left: 0;
+    width: 100%;
+    height: 12px;
+    background: rgba(255, 255, 255, 0.35);
+    filter: blur(1.5px);
+    box-shadow: 0 0 15px rgba(255, 255, 255, 0.5);
+    animation: trackingBarMove 2s infinite linear;
+    opacity: 0.55;
+  }
+
+  @keyframes trackingBarMove {
+    0% {
+      top: -20%;
+    }
+    100% {
+      top: 120%;
+    }
+  }
+
+  .hero-image.vhs-glitching {
+    animation: vhsImageGlitch 0.25s steps(2, start) infinite;
+    transform: scale(1.08)
+      translate3d(var(--glitch-x, 0px), var(--glitch-y, 0px), 0);
+    filter: hue-rotate(var(--glitch-hue, 0deg)) contrast(1.25) saturate(1.4);
+  }
+
+  @keyframes vhsImageGlitch {
+    0% {
+      clip-path: inset(40% 0 30% 0);
+      transform: translate(-4px, 2px) scale(1.09);
+    }
+    20% {
+      clip-path: inset(10% 0 85% 0);
+      transform: translate(6px, -3px) scale(1.07);
+    }
+    40% {
+      clip-path: inset(70% 0 15% 0);
+      transform: translate(-8px, 4px) scale(1.1);
+    }
+    60% {
+      clip-path: inset(30% 0 60% 0);
+      transform: translate(4px, -2px) scale(1.08);
+    }
+    80% {
+      clip-path: inset(85% 0 5% 0);
+      transform: translate(-3px, 1px) scale(1.09);
+    }
+    100% {
+      clip-path: none;
+      transform: translate(0, 0) scale(1.08);
+    }
+  }
+
+  /* ==========================================
+     CLASSIFIED EVIDENCE DOSSIER DRAWER
+     ========================================== */
+
+  .case-file-drawer {
+    position: fixed;
+    top: 0;
+    right: 0;
+    transform: translateX(100%); /* Hidden initially using transform */
+    width: 450px;
+    height: 100vh;
+    background: #0f0f0f;
+    border-left: 2px solid var(--horror-red);
+    box-shadow: -10px 0 30px rgba(0, 0, 0, 0.9);
+    z-index: 9995; /* Behind CRT screen but above other controls */
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    transition: transform 0.5s cubic-bezier(0.25, 1, 0.5, 1);
+    will-change: transform;
+  }
+
+  .case-file-drawer.drawer-active {
+    transform: translateX(0);
+  }
+
+  @media (max-width: 990px) {
+    .case-file-drawer {
+      width: min(100vw, 380px);
+    }
+  }
+
+  @media (max-width: 480px) {
+    .case-file-drawer {
+      width: 100vw;
+    }
+  }
+
+  .drawer-header {
+    background: #080808;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    padding: 20px 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .drawer-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--color-white);
+    letter-spacing: 0.12em;
+  }
+
+  .warning-flashing-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background-color: var(--horror-red);
+    box-shadow: 0 0 6px var(--horror-red);
+    animation: flashAlert 1s infinite alternate;
+  }
+
+  @keyframes flashAlert {
+    0% { opacity: 0.2; }
+    100% { opacity: 1; }
+  }
+
+  .drawer-close-btn {
+    border: none;
+    background: none;
+    cursor: pointer;
+    font-family: var(--font-sans-space);
+    font-size: 10px;
+    color: var(--color-gray-light);
+    letter-spacing: 0.1em;
+    outline: none;
+    transition: color 0.3s;
+  }
+
+  .drawer-close-btn:hover,
+  .drawer-close-btn:active {
+    color: var(--horror-red);
+  }
+
+  .drawer-body {
+    flex-grow: 1;
+    overflow-y: auto;
+    padding: 30px 24px;
+    background-image: 
+      radial-gradient(rgba(204, 0, 0, 0.03) 1px, transparent 0),
+      radial-gradient(rgba(204, 0, 0, 0.03) 1px, transparent 0);
+    background-size: 16px 16px;
+    background-position: 0 0, 8px 8px;
+  }
+
+  .dossier-page {
+    background: rgba(20, 20, 20, 0.5);
+    border: 1px dashed rgba(255, 255, 255, 0.06);
+    border-radius: 6px;
+    padding: 24px;
+    position: relative;
+    box-shadow: inset 0 0 20px rgba(0, 0, 0, 0.8);
+  }
+
+  .dossier-stamp {
+    position: absolute;
+    top: 24px;
+    right: 24px;
+    border: 2px solid var(--horror-red);
+    color: var(--horror-red);
+    font-size: 10px;
+    font-weight: 700;
+    padding: 4px 8px;
+    transform: rotate(6deg);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    opacity: 0.85;
+    text-shadow: 0 0 4px rgba(204, 0, 0, 0.3);
+  }
+
+  .dossier-metadata {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    color: var(--color-gray-light);
+    margin-bottom: 24px;
+  }
+
+  .meta-row {
+    display: flex;
+    gap: 12px;
+  }
+
+  .meta-row span:first-child {
+    font-weight: 500;
+    width: 100px;
+    color: var(--color-gray-light);
+    opacity: 0.5;
+  }
+
+  .dossier-status-active {
+    color: var(--horror-green);
+    text-shadow: 0 0 6px rgba(0, 255, 68, 0.2);
+  }
+
+  .dossier-divider {
+    border: none;
+    height: 1px;
+    background: rgba(255, 255, 255, 0.08);
+    margin: 20px 0;
+  }
+
+  .dossier-report {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .dossier-typed-text {
+    font-size: 12px;
+    line-height: 1.6;
+    color: var(--color-gray-dim);
+    letter-spacing: 0.02em;
+    text-align: left;
+    white-space: pre-wrap;
+    min-height: 120px;
+  }
+
+  .dossier-btn {
+    border: none;
+    background: none;
+    padding: 0;
+    cursor: pointer;
+    font-family: var(--font-sans-space);
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.05em;
+    color: var(--horror-red);
+    text-transform: uppercase;
+    text-shadow: 0 0 6px rgba(204, 0, 0, 0.5);
+    transition: color 0.3s, text-shadow 0.3s, transform 0.1s;
+    outline: none;
+  }
+
+  .dossier-btn:hover, .dossier-btn:focus, .dossier-btn:active {
+    color: var(--color-white);
+    text-shadow: 0 0 8px var(--color-white);
+  }
+
+  /* Red glow animation for restricted files button */
+  .glow-text-red {
+    color: var(--horror-red) !important;
+    text-shadow: 0 0 6px rgba(204, 0, 0, 0.5);
+    animation: alertPulse 1.5s infinite alternate;
+  }
+
+  @keyframes alertPulse {
+    0% { opacity: 0.7; text-shadow: 0 0 4px rgba(204, 0, 0, 0.3); }
+    100% { opacity: 1; text-shadow: 0 0 10px rgba(204, 0, 0, 0.8); }
+  }
+
+  /* Performance optimizations for slide focus filters */
+  .slide-item .photo-card-image {
+    transition: filter 0.5s var(--ease-premium) !important;
+    will-change: filter;
+  }
+  
+  .slide-item.active .photo-card-image {
+    filter: blur(0px) brightness(1.0) !important;
+  }
+  
+  .slide-item:not(.active) .photo-card-image {
+    filter: blur(8px) brightness(0.6) !important;
+  }
+
+  .slide-item.active .photo-card-outer:hover .photo-card-image,
+  .slide-item.active .photo-card-outer:active .photo-card-image {
+    filter: blur(0px) contrast(1.08) brightness(1.0) grayscale(0) sepia(0) hue-rotate(0deg) !important;
+  }
+</style>

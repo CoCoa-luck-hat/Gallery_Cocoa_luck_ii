@@ -1,0 +1,411 @@
+@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;800&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;0,700;1,300;1,400;1,600&family=Space+Grotesk:wght@300;400;500;700&family=Syne:wght@700;800&display=swap');
+
+:root {
+  /* Strict Monochrome Color Palette */
+  --color-black: #000000;
+  --color-dark: #050505;
+  --color-white: #ffffff;
+  --color-gray-dark: #121212;
+  --color-gray-med: #333333;
+  --color-gray-light: #888888;
+  --color-gray-dim: #cccccc;
+  
+  /* Typography Variables */
+  --font-serif-cinzel: 'Cinzel', serif;
+  --font-serif-cormorant: 'Cormorant Garamond', serif;
+  --font-sans-syne: 'Syne', sans-serif;
+  --font-sans-space: 'Space Grotesk', sans-serif;
+
+  /* Custom Premium Motion Curves */
+  --ease-premium: cubic-bezier(0.32, 0.72, 0, 1);
+  --ease-elastic: cubic-bezier(0.25, 1, 0.5, 1);
+  --ease-out-quint: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Reset and Core Styles */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  background-color: var(--color-black);
+  color: var(--color-white);
+  font-family: var(--font-sans-space);
+  font-size: 16px;
+  overflow-x: hidden;
+  min-height: 100%;
+}
+
+body {
+  background-color: var(--color-black);
+  min-height: 100dvh;
+  overflow-x: hidden;
+  position: relative;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Custom Monochrome Selection */
+::selection {
+  background-color: var(--color-white);
+  color: var(--color-black);
+}
+
+/* Hide standard cursor if on desktop (custom cursor will be enabled) */
+@media (pointer: fine) {
+  *, *::before, *::after {
+    cursor: none !important;
+  }
+}
+
+/* Scrollbar styling (High-end minimalist) */
+::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+::-webkit-scrollbar-track {
+  background: var(--color-black);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--color-gray-med);
+  border-radius: 10px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-gray-light);
+}
+
+/* Custom Typographic Scale */
+h1, h2, h3, h4, h5, h6 {
+  font-weight: normal;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+h1 {
+  font-family: var(--font-serif-cormorant);
+  font-size: clamp(3rem, 8vw, 7rem);
+  line-height: 0.95;
+}
+
+h2 {
+  font-family: var(--font-serif-cormorant);
+  font-size: clamp(2rem, 5vw, 4rem);
+  line-height: 1.05;
+}
+
+h3 {
+  font-family: var(--font-sans-syne);
+  font-size: clamp(1.2rem, 3vw, 2.2rem);
+  line-height: 1.1;
+}
+
+p {
+  font-family: var(--font-sans-space);
+  font-weight: 300;
+  font-size: clamp(0.95rem, 1.5vw, 1.1rem);
+  line-height: 1.6;
+  color: var(--color-gray-dim);
+}
+
+/* Accessible animations check */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* double-bezel Nested Architecture utility */
+.double-bezel-outer {
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  padding: 8px;
+  border-radius: 24px;
+  backdrop-blur: 10px;
+  transition: border-color 0.8s var(--ease-premium), background-color 0.8s var(--ease-premium);
+}
+
+.double-bezel-inner {
+  background: var(--color-gray-dark);
+  border: 1px solid rgba(255, 255, 255, 0.03);
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.1);
+  border-radius: calc(24px - 8px);
+  overflow: hidden;
+  height: 100%;
+  width: 100%;
+}
+
+/* GPU Acceleration utility classes */
+.gpu-accelerated {
+  will-change: transform, opacity;
+  transform: translateZ(0);
+  backface-visibility: hidden;
+}
+
+/* Micro-eyebrow labels */
+.eyebrow-label {
+  font-family: var(--font-sans-space);
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.25em;
+  color: var(--color-gray-light);
+  font-weight: 500;
+  display: inline-block;
+  margin-bottom: 8px;
+}
+
+/* Button-in-button CTA architecture */
+.island-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 16px;
+  background: var(--color-white);
+  color: var(--color-black);
+  padding: 8px 8px 8px 24px;
+  border-radius: 100px;
+  text-decoration: none;
+  font-family: var(--font-sans-space);
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  transition: transform 0.6s var(--ease-premium), background-color 0.6s var(--ease-premium);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.island-btn-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--color-black);
+  color: var(--color-white);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.6s var(--ease-premium);
+}
+
+.island-btn:hover {
+  transform: scale(0.98);
+  background: var(--color-gray-dim);
+}
+
+.island-btn:hover .island-btn-icon {
+  transform: translate(2px, -2px) scale(1.05);
+}
+
+/* Focus mode adjustments */
+body.focus-active .hide-on-focus {
+  opacity: 0 !important;
+  pointer-events: none !important;
+  transition: opacity 1s var(--ease-premium) !important;
+}
+
+body.focus-active .dim-on-focus {
+  opacity: 0.1 !important;
+  transition: opacity 1s var(--ease-premium) !important;
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   PREMIUM CINEMATIC EFFECTS & DECORS SYSTEM
+   ═══════════════════════════════════════════════════════════════ */
+
+/* 1. Darkroom Spotlight Flashlight Mask */
+.darkroom-flashlight {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1; /* Above background grain/color but behind content & text */
+  background: radial-gradient(
+    circle 220px at var(--mouse-x, -999px) var(--mouse-y, -999px),
+    rgba(255, 255, 255, 0.04) 0%,
+    rgba(0, 0, 0, 0.97) 100-percent /* wait, 100% is fine, but let's write 100% */
+  );
+  background: radial-gradient(circle 220px at var(--mouse-x, -999px) var(--mouse-y, -999px), rgba(255, 255, 255, 0.03) 0%, rgba(0, 0, 0, 0.97) 100%);
+  mix-blend-mode: multiply;
+  transition: background 0.05s linear;
+}
+
+/* Background Rubber Forensic Stamps (Hidden, revealed by flashlight) */
+.darkroom-bg-stamps {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+  opacity: 0.22; /* Keeps them dark and integrated */
+}
+
+.bg-stamp {
+  position: absolute;
+  font-family: var(--font-sans-space);
+  font-size: clamp(1rem, 2.2vw, 2.2rem);
+  font-weight: 800;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--horror-red, #cc0000);
+  border: 3px solid var(--horror-red, #cc0000);
+  padding: 6px 12px;
+  border-radius: 4px;
+  opacity: 0.08;
+  user-select: none;
+  will-change: transform;
+}
+
+.bg-stamp.stamp-1 {
+  top: 15%;
+  left: 8%;
+  transform: rotate(-12deg);
+}
+
+.bg-stamp.stamp-2 {
+  top: 60%;
+  right: 10%;
+  transform: rotate(8deg);
+  color: var(--horror-green, #00ff44);
+  border-color: var(--horror-green, #00ff44);
+}
+
+.bg-stamp.stamp-3 {
+  top: 40%;
+  left: 75%;
+  transform: rotate(-5deg);
+}
+
+.bg-stamp.stamp-4 {
+  bottom: 12%;
+  left: 20%;
+  transform: rotate(15deg);
+}
+
+/* Hide stamps on mobile/tablet to prevent overflow */
+@media (max-width: 768px) {
+  .darkroom-bg-stamps {
+    display: none;
+  }
+}
+
+/* 2. Chromatic Aberration RGB Split & Scroll Distortion */
+.glitch-rgb-text {
+  position: relative;
+  transition: text-shadow 0.1s ease;
+}
+
+.glitch-rgb-text.glitching {
+  text-shadow: 
+    var(--rgb-offset, 2px) 0 0.5px rgba(255, 0, 0, 0.85),
+    calc(var(--rgb-offset, 2px) * -1) 0 0.5px rgba(0, 255, 255, 0.85);
+  animation: txtFlicker 0.15s infinite alternate;
+}
+
+@keyframes txtFlicker {
+  0% { opacity: 0.92; }
+  100% { opacity: 1; }
+}
+
+/* Interactive hover electrical flicker on headings */
+.glitch-rgb-text:hover {
+  animation: electricalGlitch 0.4s steps(2, start) infinite;
+  color: var(--color-white);
+  text-shadow: 
+    -1.5px 0 0.5px rgba(0, 255, 68, 0.5), 
+    1.5px 0 0.5px rgba(204, 0, 0, 0.6);
+}
+
+@keyframes electricalGlitch {
+  0% { transform: translate(1px, 0px) skewX(1deg); opacity: 0.95; }
+  50% { transform: translate(-1px, 0.5px) skewX(-1deg); opacity: 0.85; }
+  100% { transform: translate(0, 0) skewX(0deg); opacity: 1; }
+}
+
+/* 3. Forensic Document Scanner (Green OCR Photocopy Scan Bar) */
+.scanner-sweep-line {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  height: 2px;
+  background-color: var(--horror-green, #00ff44);
+  box-shadow: 
+    0 0 8px var(--horror-green, #00ff44),
+    0 0 15px var(--horror-green, #00ff44);
+  z-index: 10;
+  pointer-events: none;
+  opacity: 0;
+  will-change: top, opacity;
+}
+
+/* 4. Full-screen VHS Tracking Failure (Scroll Speed Peak Overlay) */
+.vhs-tracking-failure-overlay {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 9997; /* Above almost all, just below cursor ring & CRT filter */
+  background: repeating-linear-gradient(
+    to bottom,
+    rgba(255, 255, 255, 0) 0px,
+    rgba(255, 255, 255, 0) 8px,
+    rgba(255, 255, 255, 0.28) 9px,
+    rgba(255, 255, 255, 0) 10px
+  );
+  opacity: 0;
+  mix-blend-mode: screen;
+  transition: opacity 0.1s ease;
+  will-change: opacity;
+}
+
+.vhs-tracking-failure-overlay::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 100%;
+  height: 40px;
+  background: rgba(255, 255, 255, 0.25);
+  filter: blur(4px);
+  box-shadow: 0 0 20px rgba(255, 255, 255, 0.4);
+  animation: trackBarBounce 0.18s infinite linear;
+}
+
+@keyframes trackBarBounce {
+  0% { top: -20%; }
+  100% { top: 120%; }
+}
+
+.distort-on-scroll {
+  will-change: transform, filter;
+}
+
+.distort-on-scroll.distorting {
+  filter: url(#scrollDistortion);
+}
+
+/* 6. Full-screen VHS Tracking Failure Screen Shake */
+.vhs-peak-shake {
+  animation: vhsScreenShake 0.22s infinite;
+}
+
+@keyframes vhsScreenShake {
+  0% { transform: translate(0, 0) skewX(0deg); }
+  10% { transform: translate(-3px, 2px) skewX(-0.5deg); }
+  20% { transform: translate(2px, -3px) skewX(0.5deg); }
+  30% { transform: translate(-1px, -1px) skewX(-0.2deg); }
+  40% { transform: translate(3px, 1px) skewX(0.4deg); }
+  50% { transform: translate(-2px, -2px) skewX(-0.4deg); }
+  60% { transform: translate(2px, 3px) skewX(0.3deg); }
+  70% { transform: translate(-1px, 2px) skewX(-0.3deg); }
+  80% { transform: translate(3px, -1px) skewX(0.2deg); }
+  90% { transform: translate(-2px, 1px) skewX(-0.1deg); }
+  100% { transform: translate(0, 0) skewX(0deg); }
+}
+
+/* 8. Drag and Drop Cassette pocket highlight state */
+.cassette-pocket-window.pocket-dragover {
+  border-color: var(--horror-red, #cc0000) !important;
+  background: rgba(204, 0, 0, 0.15) !important;
+  box-shadow: 0 0 22px rgba(204, 0, 0, 0.5) !important;
+  transition: all 0.2s ease;
+}
