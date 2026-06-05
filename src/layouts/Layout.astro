@@ -67,7 +67,7 @@ const { title, description = "Cinematic, Liminal, and Dreamcore Photo Gallery Po
           <span>SCANLINES</span>
           <div class="osd-control">
             <span class="osd-btn-arrow" id="scanlinesDec" role="button" aria-label="Decrease Scanlines">◀</span>
-            <span class="osd-val" id="scanlinesVal">40%</span>
+            <span class="osd-val" id="scanlinesVal">70%</span>
             <span class="osd-btn-arrow" id="scanlinesInc" role="button" aria-label="Increase Scanlines">▶</span>
           </div>
         </div>
@@ -75,7 +75,7 @@ const { title, description = "Cinematic, Liminal, and Dreamcore Photo Gallery Po
           <span>FILM GRAIN</span>
           <div class="osd-control">
             <span class="osd-btn-arrow" id="grainDec" role="button" aria-label="Decrease Grain">◀</span>
-            <span class="osd-val" id="grainVal">25%</span>
+            <span class="osd-val" id="grainVal">40%</span>
             <span class="osd-btn-arrow" id="grainInc" role="button" aria-label="Increase Grain">▶</span>
           </div>
         </div>
@@ -91,7 +91,7 @@ const { title, description = "Cinematic, Liminal, and Dreamcore Photo Gallery Po
           <span>SCREEN COLOR</span>
           <div class="osd-control">
             <span class="osd-btn-arrow" id="themeDec" role="button" aria-label="Previous Filter">◀</span>
-            <span class="osd-val" id="themeVal">MONO</span>
+            <span class="osd-val" id="themeVal">DEFAULT</span>
             <span class="osd-btn-arrow" id="themeInc" role="button" aria-label="Next Filter">▶</span>
           </div>
         </div>
@@ -99,7 +99,7 @@ const { title, description = "Cinematic, Liminal, and Dreamcore Photo Gallery Po
           <span>MASTER VOL</span>
           <div class="osd-control">
             <span class="osd-btn-arrow" id="volMasterDec" role="button" aria-label="Decrease Master Vol">◀</span>
-            <span class="osd-val" id="volMasterVal">80%</span>
+            <span class="osd-val" id="volMasterVal">100%</span>
             <span class="osd-btn-arrow" id="volMasterInc" role="button" aria-label="Increase Master Vol">▶</span>
           </div>
         </div>
@@ -107,7 +107,7 @@ const { title, description = "Cinematic, Liminal, and Dreamcore Photo Gallery Po
           <span>SYSTEM HUM</span>
           <div class="osd-control">
             <span class="osd-btn-arrow" id="volHumDec" role="button" aria-label="Decrease Hum Vol">◀</span>
-            <span class="osd-val" id="volHumVal">60%</span>
+            <span class="osd-val" id="volHumVal">80%</span>
             <span class="osd-btn-arrow" id="volHumInc" role="button" aria-label="Increase Hum Vol">▶</span>
           </div>
         </div>
@@ -2556,10 +2556,10 @@ const { title, description = "Cinematic, Liminal, and Dreamcore Photo Gallery Po
 
       function applyOsdSettings() {
         if (typeof window === 'undefined') return;
-        const scanlines = parseInt(localStorage.getItem('vhs_scanlines') || '40');
-        const grain = parseInt(localStorage.getItem('vhs_grain') || '25');
+        const scanlines = parseInt(localStorage.getItem('vhs_scanlines') || '70');
+        const grain = parseInt(localStorage.getItem('vhs_grain') || '40');
         const distortion = parseInt(localStorage.getItem('vhs_distortion') || '20');
-        const theme = localStorage.getItem('vhs_theme') || 'MONO';
+        const theme = localStorage.getItem('vhs_theme') || 'DEFAULT';
         const glitchFx = localStorage.getItem('vhs_glitch_fx') !== 'OFF'; // default ON
 
         const fxToggleVal = document.getElementById('fxToggleVal');
@@ -2617,14 +2617,14 @@ const { title, description = "Cinematic, Liminal, and Dreamcore Photo Gallery Po
       }
 
       function adjustScanlines(delta: number) {
-        let val = parseInt(localStorage.getItem('vhs_scanlines') || '40');
+        let val = parseInt(localStorage.getItem('vhs_scanlines') || '70');
         val = Math.max(0, Math.min(100, val + delta));
         localStorage.setItem('vhs_scanlines', val.toString());
         applyOsdSettings();
       }
 
       function adjustGrain(delta: number) {
-        let val = parseInt(localStorage.getItem('vhs_grain') || '25');
+        let val = parseInt(localStorage.getItem('vhs_grain') || '40');
         val = Math.max(0, Math.min(100, val + delta));
         localStorage.setItem('vhs_grain', val.toString());
         applyOsdSettings();
@@ -2638,9 +2638,9 @@ const { title, description = "Cinematic, Liminal, and Dreamcore Photo Gallery Po
       }
 
       function adjustTheme(delta: number) {
-        const theme = localStorage.getItem('vhs_theme') || 'MONO';
+        const theme = localStorage.getItem('vhs_theme') || 'DEFAULT';
         let idx = OSD_THEMES.indexOf(theme);
-        if (idx === -1) idx = 1;
+        if (idx === -1) idx = 0;
         idx = (idx + delta + OSD_THEMES.length) % OSD_THEMES.length;
         localStorage.setItem('vhs_theme', OSD_THEMES[idx]);
         applyOsdSettings();
@@ -2800,7 +2800,7 @@ const { title, description = "Cinematic, Liminal, and Dreamcore Photo Gallery Po
       rgba(0, 0, 0, 0.4) 50%
     );
     background-size: 100% 4px;
-    opacity: var(--scanlines-opacity, 0.4);
+    opacity: var(--scanlines-opacity, 0.7);
     will-change: opacity;
   }
 
@@ -2879,7 +2879,7 @@ const { title, description = "Cinematic, Liminal, and Dreamcore Photo Gallery Po
 
   /* Adjust film grain based on variable */
   .film-grain-overlay {
-    opacity: var(--grain-opacity, 0.25) !important;
+    opacity: var(--grain-opacity, 0.4) !important;
     will-change: opacity;
   }
 

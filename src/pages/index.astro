@@ -198,6 +198,17 @@ const IG_LINKS = {
         </div>
       </div>
 
+      <!-- Mobile VCR-style Slide Controller -->
+      <div class="mobile-slider-controls" id="mobileSliderControls">
+        <button class="vcr-nav-btn prev-btn" id="slidePrevBtn" aria-label="Previous Slide">
+          <span class="vcr-icon">◀◀</span> <span class="vcr-btn-label">REW // PREV</span>
+        </button>
+        <div class="vcr-separator">|</div>
+        <button class="vcr-nav-btn next-btn" id="slideNextBtn" aria-label="Next Slide">
+          <span class="vcr-btn-label">FFWD // NEXT</span> <span class="vcr-icon">▶▶</span>
+        </button>
+      </div>
+
       <!-- EXIF Telemetry HUD Overlay -->
       <div class="slider-exif-hud hide-on-focus">
         <div class="exif-hud-item">
@@ -944,6 +955,8 @@ const IG_LINKS = {
       const dossierText = document.getElementById('dossierText');
       const openDossierBtn = document.getElementById('openDossierBtn');
       const closeDossierBtn = document.getElementById('closeDossierBtn');
+      const slidePrevBtn = document.getElementById('slidePrevBtn');
+      const slideNextBtn = document.getElementById('slideNextBtn');
 
        let typewriterInterval: any = null;
  
@@ -1180,6 +1193,14 @@ const IG_LINKS = {
           typeWriteDossierText(data.text);
         }
 
+        // Update nav buttons disabled state
+        if (slidePrevBtn) {
+          (slidePrevBtn as HTMLButtonElement).disabled = newIndex === 0;
+        }
+        if (slideNextBtn) {
+          (slideNextBtn as HTMLButtonElement).disabled = newIndex === totalSlides - 1;
+        }
+
         // Play projector clack sound
         if ((window as any).vhsAudio) {
           (window as any).vhsAudio.playProjectorClack();
@@ -1189,6 +1210,26 @@ const IG_LINKS = {
       // Set initial slider position
       if (slider) {
         gsap.set(slider, { x: cachedSlides[0]?.targetX || 0 });
+      }
+
+      // Initialize nav button disabled states
+      if (slidePrevBtn) {
+        (slidePrevBtn as HTMLButtonElement).disabled = true;
+      }
+      if (slideNextBtn) {
+        (slideNextBtn as HTMLButtonElement).disabled = totalSlides <= 1;
+      }
+
+      // Bind slide nav buttons click listeners
+      if (slidePrevBtn) {
+        slidePrevBtn.addEventListener('click', () => {
+          goToSlide(currentActiveIndex - 1);
+        });
+      }
+      if (slideNextBtn) {
+        slideNextBtn.addEventListener('click', () => {
+          goToSlide(currentActiveIndex + 1);
+        });
       }
 
       // Wheel event handler for discrete slide changes
@@ -1809,6 +1850,81 @@ const IG_LINKS = {
   .slide-photo-wrap {
     width: 100%;
     will-change: transform;
+  }
+
+  /* Mobile VCR-style Slide Controller */
+  .mobile-slider-controls {
+    display: none;
+  }
+
+  @media (max-width: 768px) {
+    .mobile-slider-controls {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 15px;
+      margin: 20px auto 10px auto;
+      z-index: 10;
+      background-color: rgba(10, 10, 10, 0.8);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 4px;
+      padding: 6px 16px;
+      width: fit-content;
+      box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.8), 0 0 15px rgba(0, 0, 0, 0.5);
+    }
+
+    .vcr-nav-btn {
+      background: transparent;
+      border: none;
+      color: rgba(255, 255, 255, 0.6);
+      font-family: var(--font-sans-space);
+      font-size: 11px;
+      letter-spacing: 0.1em;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 12px;
+      transition: all 0.2s ease;
+    }
+
+    .vcr-nav-btn:hover, .vcr-nav-btn:active {
+      color: #00ff66;
+      text-shadow: 0 0 8px rgba(0, 255, 102, 0.6);
+    }
+
+    .vcr-nav-btn:disabled {
+      color: rgba(255, 255, 255, 0.2);
+      text-shadow: none;
+      cursor: not-allowed;
+    }
+
+    .vcr-icon {
+      font-size: 10px;
+      color: #00ff66;
+      opacity: 0.8;
+    }
+
+    .vcr-nav-btn:disabled .vcr-icon {
+      color: rgba(255, 255, 255, 0.2);
+    }
+
+    .vcr-separator {
+      color: rgba(255, 255, 255, 0.15);
+      font-size: 12px;
+      user-select: none;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .mobile-slider-controls {
+      margin: 15px auto 5px auto;
+      padding: 4px 12px;
+    }
+    .vcr-nav-btn {
+      font-size: 10px;
+      padding: 6px 8px;
+    }
   }
 
   /* Film Frame Counter HUD */
