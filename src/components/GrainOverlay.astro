@@ -41,12 +41,11 @@
     }
   }
 
-  /* Reduce grain animation on mobile for GPU performance */
-  @media (max-width: 768px) {
+  /* Reduce/Disable grain animation on mobile/iPad for GPU performance */
+  @media (max-width: 1024px) {
     .grain-container {
-      animation-duration: 12s;
-      animation-timing-function: steps(5);
-      opacity: 0.015;
+      animation: none !important;
+      opacity: 0.012 !important;
     }
   }
 </style>

@@ -2644,21 +2644,47 @@ const IG_LINKS = {
   }
 
   /* Performance optimizations for slide focus filters */
-  .slide-item .photo-card-image {
+  .slide-item :global(.photo-card-image) {
     transition: filter 0.5s var(--ease-premium) !important;
     will-change: filter;
   }
   
-  .slide-item.active .photo-card-image {
+  .slide-item.active :global(.photo-card-image) {
     filter: blur(0px) brightness(1.0) !important;
   }
   
-  .slide-item:not(.active) .photo-card-image {
+  .slide-item:not(.active) :global(.photo-card-image) {
     filter: blur(8px) brightness(0.6) !important;
   }
 
-  .slide-item.active .photo-card-outer:hover .photo-card-image,
-  .slide-item.active .photo-card-outer:active .photo-card-image {
+  .slide-item.active :global(.photo-card-outer):hover :global(.photo-card-image),
+  .slide-item.active :global(.photo-card-outer):active :global(.photo-card-image) {
     filter: blur(0px) contrast(1.08) brightness(1.0) grayscale(0) sepia(0) hue-rotate(0deg) !important;
+  }
+
+  /* GPU Performance Override for Mobile/iPad (screens <= 1024px) */
+  @media (max-width: 1024px) {
+    .slide-item :global(.photo-card-image) {
+      will-change: opacity, transform !important;
+      transition: opacity 0.45s ease, transform 0.45s ease !important;
+      filter: none !important; /* Remove expensive CSS filter completely */
+      opacity: 0.45;
+    }
+    
+    .slide-item.active :global(.photo-card-image) {
+      filter: none !important;
+      opacity: 1 !important;
+    }
+    
+    .slide-item:not(.active) :global(.photo-card-image) {
+      filter: none !important;
+      opacity: 0.45 !important;
+    }
+    
+    .slide-item.active :global(.photo-card-outer):hover :global(.photo-card-image),
+    .slide-item.active :global(.photo-card-outer):active :global(.photo-card-image) {
+      filter: none !important;
+      opacity: 1 !important;
+    }
   }
 </style>
