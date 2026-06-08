@@ -499,6 +499,7 @@ const IG_LINKS = {
   import { ScrollTrigger } from "gsap/ScrollTrigger";
 
   gsap.registerPlugin(ScrollTrigger);
+  ScrollTrigger.config({ ignoreMobileResize: true });
 
   // Central configuration for Instagram URLs (Client-Side)
   const IG_LINKS = {
@@ -655,8 +656,8 @@ const IG_LINKS = {
           .to(
             ".hero-frame-outer",
             {
-              width: "100vw",
-              height: "100vh",
+              width: () => window.innerWidth + "px",
+              height: () => window.innerHeight + "px",
               borderRadius: "0px",
               borderColor: "rgba(255, 255, 255, 0)",
               backgroundColor: "rgba(0, 0, 0, 0)",
@@ -1072,6 +1073,7 @@ const IG_LINKS = {
         };
       });
 
+      let horizontalST: any = null;
       let sliderInitialLeft = 0;
       let targetSliderX = 0;
 
@@ -1135,8 +1137,24 @@ const IG_LINKS = {
       // Initial state call to ensure slides look correct immediately on page-load
       animateSlideFocus(0, true);
 
+      function updateLenisState(index: number) {
+        const lenisInst = (window as any).lenis;
+        if (!lenisInst) return;
+
+        if (!horizontalST || !horizontalST.isActive) {
+          lenisInst.start();
+          return;
+        }
+
+        if (index === 0 || index === totalSlides - 1) {
+          lenisInst.start();
+        } else {
+          lenisInst.stop();
+        }
+      }
+
       // Create pinned container for the horizontal section (no scrub — event-driven)
-      const horizontalST = ScrollTrigger.create({
+      horizontalST = ScrollTrigger.create({
         trigger: "#horizontalSec",
         pin: true,
         start: () => getPinStartOffset('#horizontalSec'),
@@ -1147,6 +1165,9 @@ const IG_LINKS = {
           updateCachedMeasurements();
           animateSlideFocus(currentActiveIndex, true);
         },
+        onToggle: (self) => {
+          updateLenisState(currentActiveIndex);
+        }
       });
 
       // Discrete event-driven slide transition system
@@ -1156,6 +1177,9 @@ const IG_LINKS = {
         if (newIndex < 0 || newIndex >= totalSlides || newIndex === currentActiveIndex || isTransitioning) return;
         isTransitioning = true;
         currentActiveIndex = newIndex;
+
+        // Manage smooth scrolling lock state to prevent momentum scrolling leaks
+        updateLenisState(newIndex);
 
         // Animate slider position
         const targetX = cachedSlides[newIndex]?.targetX || 0;
@@ -1266,32 +1290,77 @@ const IG_LINKS = {
       };
 
       // Touch event handler for discrete slide changes on mobile/tablet
+      let touchStartX = 0;
       let touchStartY = 0;
       let touchStartTime = 0;
 
       const handleTouchStart = (e: TouchEvent) => {
-        if (!horizontalST.isActive) return;
+        if (!horizontalST || !horizontalST.isActive) return;
+        touchStartX = e.touches[0].clientX;
         touchStartY = e.touches[0].clientY;
         touchStartTime = Date.now();
       };
 
-      const handleTouchEnd = (e: TouchEvent) => {
-        if (!horizontalST.isActive || isTransitioning) return;
-        const deltaY = touchStartY - e.changedTouches[0].clientY;
-        const deltaTime = Date.now() - touchStartTime;
+      const handleTouchMove = (e: TouchEvent) => {
+        if (!horizontalST || !horizontalST.isActive) return;
 
-        // Minimum swipe distance: 30px, max time: 500ms
-        if (Math.abs(deltaY) < 30 || deltaTime > 500) return;
+        const currentX = e.touches[0].clientX;
+        const currentY = e.touches[0].clientY;
+        
+        const deltaX = touchStartX - currentX;
+        const deltaY = touchStartY - currentY;
+
+        // If predominantly horizontal swipe, lock scrolling completely to transition slides
+        if (Math.abs(deltaX) > Math.abs(deltaY)) {
+          if (e.cancelable) {
+            e.preventDefault();
+          }
+          return;
+        }
 
         // If at last slide and swiping up (scroll down), let page scroll naturally
         if (currentActiveIndex >= totalSlides - 1 && deltaY > 0) return;
         // If at first slide and swiping down (scroll up), let page scroll naturally
         if (currentActiveIndex <= 0 && deltaY < 0) return;
 
-        if (deltaY > 0) {
-          goToSlide(currentActiveIndex + 1);
+        // Otherwise prevent standard scroll action to allow slide switching without sliding out
+        if (e.cancelable) {
+          e.preventDefault();
+        }
+      };
+
+      const handleTouchEnd = (e: TouchEvent) => {
+        if (!horizontalST || !horizontalST.isActive || isTransitioning) return;
+        const deltaX = touchStartX - e.changedTouches[0].clientX;
+        const deltaY = touchStartY - e.changedTouches[0].clientY;
+        const deltaTime = Date.now() - touchStartTime;
+
+        // Max time to consider a swipe: 500ms
+        if (deltaTime > 500) return;
+
+        // Check if predominantly horizontal or vertical
+        if (Math.abs(deltaX) > Math.abs(deltaY)) {
+          // Horizontal Swipe (swipe left -> next, swipe right -> prev)
+          if (Math.abs(deltaX) < 30) return;
+          if (deltaX > 0) {
+            goToSlide(currentActiveIndex + 1);
+          } else {
+            goToSlide(currentActiveIndex - 1);
+          }
         } else {
-          goToSlide(currentActiveIndex - 1);
+          // Vertical Swipe
+          if (Math.abs(deltaY) < 30) return;
+
+          // If at last slide and swiping up (scroll down), let page scroll naturally
+          if (currentActiveIndex >= totalSlides - 1 && deltaY > 0) return;
+          // If at first slide and swiping down (scroll up), let page scroll naturally
+          if (currentActiveIndex <= 0 && deltaY < 0) return;
+
+          if (deltaY > 0) {
+            goToSlide(currentActiveIndex + 1);
+          } else {
+            goToSlide(currentActiveIndex - 1);
+          }
         }
       };
 
@@ -1300,6 +1369,7 @@ const IG_LINKS = {
       if (horizontalSecEl) {
         horizontalSecEl.addEventListener('wheel', handleWheel, { passive: false });
         horizontalSecEl.addEventListener('touchstart', handleTouchStart, { passive: true });
+        horizontalSecEl.addEventListener('touchmove', handleTouchMove, { passive: false });
         horizontalSecEl.addEventListener('touchend', handleTouchEnd, { passive: true });
       }
 
@@ -1315,17 +1385,27 @@ const IG_LINKS = {
 
       let lastActivePanelIndex = 0;
 
+      function getActivePanelIndex(progress: number) {
+        // total timeline duration is 4.6 (1.0 slide + 0.8 hold + 1.0 slide + 0.8 hold + 1.0 slide)
+        const t = progress * 4.6;
+        if (t < 1.0) return 0;
+        if (t < 2.8) return 1;
+        if (t < 4.6) return 2;
+        return 3;
+      }
+
       const themesTl = gsap.timeline({
         scrollTrigger: {
           trigger: "#themesSec",
           pin: true,
           start: () => getPinStartOffset('#themesSec'), // Use actual DOM offset to avoid jump from preceding pin-spacing miscalculation
-          end: "+=300%",
+          end: () => window.innerWidth <= 1024 ? "+=450%" : "+=300%", // Longer scroll pin duration on mobile/iPad to prevent fast sweeps
           scrub: 1.2,
           anticipatePin: 1,
           invalidateOnRefresh: true,
           onEnter: () => {
-            const index = Math.min(Math.floor(themesTl.scrollTrigger ? themesTl.scrollTrigger.progress * 4 : 0), 3);
+            const progress = themesTl.scrollTrigger ? themesTl.scrollTrigger.progress : 0;
+            const index = getActivePanelIndex(progress);
             if ((window as any).vhsAudio) {
               (window as any).vhsAudio.setThemeSoundscape(index);
             }
@@ -1336,7 +1416,8 @@ const IG_LINKS = {
             }
           },
           onEnterBack: () => {
-            const index = Math.min(Math.floor(themesTl.scrollTrigger ? themesTl.scrollTrigger.progress * 4 : 0), 3);
+            const progress = themesTl.scrollTrigger ? themesTl.scrollTrigger.progress : 0;
+            const index = getActivePanelIndex(progress);
             if ((window as any).vhsAudio) {
               (window as any).vhsAudio.setThemeSoundscape(index);
             }
@@ -1347,7 +1428,7 @@ const IG_LINKS = {
             }
           },
           onUpdate: (self) => {
-            const index = Math.min(Math.floor(self.progress * 4), 3);
+            const index = getActivePanelIndex(self.progress);
             if (index !== lastActivePanelIndex) {
               if ((window as any).vhsAudio) {
                 (window as any).vhsAudio.playProjectorClack();
@@ -1386,6 +1467,7 @@ const IG_LINKS = {
             {
               yPercent: 0,
               ease: "power2.inOut",
+              duration: 1.0,
             },
           )
           .to(
@@ -1403,9 +1485,15 @@ const IG_LINKS = {
             {
               yPercent: -20,
               ease: "none",
+              duration: 1.0,
             },
             "<",
           );
+
+        // Add a hold phase so the panel stays active on screen for a short scroll distance
+        if (idx < panels.length - 1) {
+          themesTl.to({}, { duration: 0.8 });
+        }
       });
     }
 
@@ -2223,7 +2311,7 @@ const IG_LINKS = {
   }
 
   /* Mobile and Tablet optimization for Themes Curtain section */
-  @media (max-width: 768px) {
+  @media (max-width: 1024px) {
     .curtain-panel {
       padding: 0 6% !important;
     }
