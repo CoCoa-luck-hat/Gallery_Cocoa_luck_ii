@@ -1146,7 +1146,23 @@ const IG_LINKS = {
           return;
         }
 
-        if (index === 0 || index === totalSlides - 1) {
+        // Lock scroll immediately when in this section to prevent vertical drift
+        lenisInst.stop();
+      }
+
+      function handleScrollAttempt(direction: 'up' | 'down') {
+        const lenisInst = (window as any).lenis;
+        if (!lenisInst) return;
+
+        if (!horizontalST || !horizontalST.isActive) {
+          lenisInst.start();
+          return;
+        }
+
+        // Scroll Gate: Only start scroll when moving in the exit direction at boundaries
+        if (direction === 'up' && currentActiveIndex === 0) {
+          lenisInst.start();
+        } else if (direction === 'down' && currentActiveIndex === totalSlides - 1) {
           lenisInst.start();
         } else {
           lenisInst.stop();
@@ -1264,6 +1280,10 @@ const IG_LINKS = {
       const handleWheel = (e: WheelEvent) => {
         if (!horizontalST.isActive) return;
 
+        // Determine direction based on e.deltaY and check Scroll Gate
+        const direction = e.deltaY > 0 ? 'down' : 'up';
+        handleScrollAttempt(direction);
+
         // If at last slide and scrolling down, let page scroll naturally
         if (currentActiveIndex >= totalSlides - 1 && e.deltaY > 0) return;
         // If at first slide and scrolling up, let page scroll naturally
@@ -1310,6 +1330,10 @@ const IG_LINKS = {
         const deltaX = touchStartX - currentX;
         const deltaY = touchStartY - currentY;
 
+        // Determine swipe direction and evaluate Scroll Gate (swipe up -> scroll down, swipe down -> scroll up)
+        const direction = deltaY > 0 ? 'down' : 'up';
+        handleScrollAttempt(direction);
+
         // If predominantly horizontal swipe, lock scrolling completely to transition slides
         if (Math.abs(deltaX) > Math.abs(deltaY)) {
           if (e.cancelable) {
@@ -1337,6 +1361,10 @@ const IG_LINKS = {
 
         // Max time to consider a swipe: 500ms
         if (deltaTime > 500) return;
+
+        // Determine swipe direction and evaluate Scroll Gate
+        const direction = deltaY > 0 ? 'down' : 'up';
+        handleScrollAttempt(direction);
 
         // Check if predominantly horizontal or vertical
         if (Math.abs(deltaX) > Math.abs(deltaY)) {
