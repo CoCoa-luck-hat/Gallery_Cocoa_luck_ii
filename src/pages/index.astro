@@ -241,12 +241,6 @@ const IG_LINKS = {
             <span id="exifCamera" class="hud-value">SONY ILCE-7M4</span>
           </div>
         </div>
-        <div class="exif-hud-item dossier-item">
-          <span class="hud-label">RECORD</span>
-          <div class="hud-value-wrap">
-            <button id="openDossierBtn" class="dossier-btn glow-text-red" data-magnetic>[FILE // RESTRICTED]</button>
-          </div>
-        </div>
       </div>
     </div>
   </section>
@@ -1141,6 +1135,12 @@ const IG_LINKS = {
         const lenisInst = (window as any).lenis;
         if (!lenisInst) return;
 
+        // Keep Lenis enabled on mobile to prevent scrolling lockups
+        if (window.innerWidth <= 768) {
+          lenisInst.start();
+          return;
+        }
+
         if (!horizontalST || !horizontalST.isActive) {
           lenisInst.start();
           return;
@@ -1153,6 +1153,12 @@ const IG_LINKS = {
       function handleScrollAttempt(direction: 'up' | 'down') {
         const lenisInst = (window as any).lenis;
         if (!lenisInst) return;
+
+        // Keep Lenis enabled on mobile
+        if (window.innerWidth <= 768) {
+          lenisInst.start();
+          return;
+        }
 
         if (!horizontalST || !horizontalST.isActive) {
           lenisInst.start();
@@ -1172,9 +1178,9 @@ const IG_LINKS = {
       // Create pinned container for the horizontal section (no scrub — event-driven)
       horizontalST = ScrollTrigger.create({
         trigger: "#horizontalSec",
-        pin: true,
+        pin: window.innerWidth > 768, // Only pin on desktop/tablet
         start: () => getPinStartOffset('#horizontalSec'),
-        end: () => "+=" + window.innerHeight * 0.5, // Small buffer before exiting section
+        end: () => window.innerWidth > 768 ? "+=" + window.innerHeight * 0.5 : "bottom top", // Disable extra scroll padding on mobile
         anticipatePin: 1,
         invalidateOnRefresh: true,
         onRefresh: () => {
@@ -1182,7 +1188,9 @@ const IG_LINKS = {
           animateSlideFocus(currentActiveIndex, true);
         },
         onToggle: (self) => {
-          updateLenisState(currentActiveIndex);
+          if (window.innerWidth > 768) {
+            updateLenisState(currentActiveIndex);
+          }
         }
       });
 
@@ -1278,6 +1286,9 @@ const IG_LINKS = {
       let wheelTimer: ReturnType<typeof setTimeout> | null = null;
 
       const handleWheel = (e: WheelEvent) => {
+        // Ignore mouse wheel intercepts on mobile screens
+        if (window.innerWidth <= 768) return;
+
         if (!horizontalST.isActive) return;
 
         // Determine direction based on e.deltaY and check Scroll Gate
@@ -1315,79 +1326,114 @@ const IG_LINKS = {
       let touchStartTime = 0;
 
       const handleTouchStart = (e: TouchEvent) => {
-        if (!horizontalST || !horizontalST.isActive) return;
+        // Only enforce ScrollTrigger activity check on desktop
+        if (window.innerWidth > 768 && (!horizontalST || !horizontalST.isActive)) return;
         touchStartX = e.touches[0].clientX;
         touchStartY = e.touches[0].clientY;
         touchStartTime = Date.now();
       };
 
       const handleTouchMove = (e: TouchEvent) => {
-        if (!horizontalST || !horizontalST.isActive) return;
+        if (window.innerWidth > 768) {
+          if (!horizontalST || !horizontalST.isActive) return;
 
-        const currentX = e.touches[0].clientX;
-        const currentY = e.touches[0].clientY;
-        
-        const deltaX = touchStartX - currentX;
-        const deltaY = touchStartY - currentY;
+          const currentX = e.touches[0].clientX;
+          const currentY = e.touches[0].clientY;
+          
+          const deltaX = touchStartX - currentX;
+          const deltaY = touchStartY - currentY;
 
-        // Determine swipe direction and evaluate Scroll Gate (swipe up -> scroll down, swipe down -> scroll up)
-        const direction = deltaY > 0 ? 'down' : 'up';
-        handleScrollAttempt(direction);
+          // Determine swipe direction and evaluate Scroll Gate (swipe up -> scroll down, swipe down -> scroll up)
+          const direction = deltaY > 0 ? 'down' : 'up';
+          handleScrollAttempt(direction);
 
-        // If predominantly horizontal swipe, lock scrolling completely to transition slides
-        if (Math.abs(deltaX) > Math.abs(deltaY)) {
-          if (e.cancelable) {
-            e.preventDefault();
+          // If predominantly horizontal swipe, lock scrolling completely to transition slides
+          if (Math.abs(deltaX) > Math.abs(deltaY)) {
+            if (e.cancelable) {
+              e.preventDefault();
+            }
+            return;
           }
-          return;
-        }
-
-        // If at last slide and swiping up (scroll down), let page scroll naturally
-        if (currentActiveIndex >= totalSlides - 1 && deltaY > 0) return;
-        // If at first slide and swiping down (scroll up), let page scroll naturally
-        if (currentActiveIndex <= 0 && deltaY < 0) return;
-
-        // Otherwise prevent standard scroll action to allow slide switching without sliding out
-        if (e.cancelable) {
-          e.preventDefault();
-        }
-      };
-
-      const handleTouchEnd = (e: TouchEvent) => {
-        if (!horizontalST || !horizontalST.isActive || isTransitioning) return;
-        const deltaX = touchStartX - e.changedTouches[0].clientX;
-        const deltaY = touchStartY - e.changedTouches[0].clientY;
-        const deltaTime = Date.now() - touchStartTime;
-
-        // Max time to consider a swipe: 500ms
-        if (deltaTime > 500) return;
-
-        // Determine swipe direction and evaluate Scroll Gate
-        const direction = deltaY > 0 ? 'down' : 'up';
-        handleScrollAttempt(direction);
-
-        // Check if predominantly horizontal or vertical
-        if (Math.abs(deltaX) > Math.abs(deltaY)) {
-          // Horizontal Swipe (swipe left -> next, swipe right -> prev)
-          if (Math.abs(deltaX) < 30) return;
-          if (deltaX > 0) {
-            goToSlide(currentActiveIndex + 1);
-          } else {
-            goToSlide(currentActiveIndex - 1);
-          }
-        } else {
-          // Vertical Swipe
-          if (Math.abs(deltaY) < 30) return;
 
           // If at last slide and swiping up (scroll down), let page scroll naturally
           if (currentActiveIndex >= totalSlides - 1 && deltaY > 0) return;
           // If at first slide and swiping down (scroll up), let page scroll naturally
           if (currentActiveIndex <= 0 && deltaY < 0) return;
 
-          if (deltaY > 0) {
-            goToSlide(currentActiveIndex + 1);
+          // Otherwise prevent standard scroll action to allow slide switching without sliding out
+          if (e.cancelable) {
+            e.preventDefault();
+          }
+        } else {
+          // Mobile: allow natural scrolling. Only block vertical drift if swiping horizontally.
+          const currentX = e.touches[0].clientX;
+          const currentY = e.touches[0].clientY;
+          
+          const deltaX = touchStartX - currentX;
+          const deltaY = touchStartY - currentY;
+
+          if (Math.abs(deltaX) > Math.abs(deltaY)) {
+            if (e.cancelable) {
+              e.preventDefault();
+            }
+          }
+        }
+      };
+
+      const handleTouchEnd = (e: TouchEvent) => {
+        if (window.innerWidth > 768) {
+          if (!horizontalST || !horizontalST.isActive || isTransitioning) return;
+          const deltaX = touchStartX - e.changedTouches[0].clientX;
+          const deltaY = touchStartY - e.changedTouches[0].clientY;
+          const deltaTime = Date.now() - touchStartTime;
+
+          // Max time to consider a swipe: 500ms
+          if (deltaTime > 500) return;
+
+          // Determine swipe direction and evaluate Scroll Gate
+          const direction = deltaY > 0 ? 'down' : 'up';
+          handleScrollAttempt(direction);
+
+          // Check if predominantly horizontal or vertical
+          if (Math.abs(deltaX) > Math.abs(deltaY)) {
+            // Horizontal Swipe
+            if (Math.abs(deltaX) < 30) return;
+            if (deltaX > 0) {
+              goToSlide(currentActiveIndex + 1);
+            } else {
+              goToSlide(currentActiveIndex - 1);
+            }
           } else {
-            goToSlide(currentActiveIndex - 1);
+            // Vertical Swipe
+            if (Math.abs(deltaY) < 30) return;
+
+            // If at last slide and swiping up (scroll down), let page scroll naturally
+            if (currentActiveIndex >= totalSlides - 1 && deltaY > 0) return;
+            // If at first slide and swiping down (scroll up), let page scroll naturally
+            if (currentActiveIndex <= 0 && deltaY < 0) return;
+
+            if (deltaY > 0) {
+              goToSlide(currentActiveIndex + 1);
+            } else {
+              goToSlide(currentActiveIndex - 1);
+            }
+          }
+        } else {
+          // Mobile: only transition slides on horizontal swipe, ignore vertical gestures
+          if (isTransitioning) return;
+          const deltaX = touchStartX - e.changedTouches[0].clientX;
+          const deltaY = touchStartY - e.changedTouches[0].clientY;
+          const deltaTime = Date.now() - touchStartTime;
+
+          if (deltaTime > 500) return;
+
+          if (Math.abs(deltaX) > Math.abs(deltaY)) {
+            if (Math.abs(deltaX) < 30) return;
+            if (deltaX > 0) {
+              goToSlide(currentActiveIndex + 1);
+            } else {
+              goToSlide(currentActiveIndex - 1);
+            }
           }
         }
       };
@@ -2116,7 +2162,7 @@ const IG_LINKS = {
     left: 6%;
     right: 6%;
     display: grid;
-    grid-template-columns: repeat(4, 1fr) 1.5fr 1fr;
+    grid-template-columns: repeat(4, 1fr) 1.5fr;
     gap: 20px;
     border-top: 1px dashed rgba(255, 255, 255, 0.1);
     padding-top: 20px;
@@ -2131,11 +2177,6 @@ const IG_LINKS = {
     }
     .coordinates-item {
       grid-column: span 2;
-    }
-    .dossier-item {
-      grid-column: span 2;
-      text-align: center;
-      margin-top: 5px;
     }
   }
 
@@ -2155,14 +2196,6 @@ const IG_LINKS = {
     .coordinates-item {
       grid-column: span 4 !important;
       text-align: center;
-    }
-    .dossier-item {
-      grid-column: span 4 !important;
-      margin-top: 2px !important;
-    }
-    .dossier-btn {
-      font-size: 9px !important;
-      padding: 6px 10px !important;
     }
   }
 
