@@ -17,6 +17,12 @@ import Footer from "../components/Footer.astro";
 
   <section class="develop-section">
     <div class="develop-container">
+      <!-- Mobile Page Header (Visible on Mobile only) -->
+      <header class="mobile-develop-header">
+        <div class="panel-header-badge">DEVELOPER MODE</div>
+        <h1 class="mobile-develop-title">Retro Image Processor</h1>
+      </header>
+
       <div class="develop-grid">
         <!-- Left Panel: CRT Monitor Box -->
         <div class="develop-preview-panel">
@@ -211,7 +217,13 @@ import Footer from "../components/Footer.astro";
             class="dim-on-focus disabled-controls"
             style="opacity: 0.3; pointer-events: none;"
           >
-            <div class="controls-accordion">
+            <div class="controls-accordion show-adjustments" id="controlsAccordion">
+              <!-- Lightroom Mobile Tab bar (Visible on Mobile only) -->
+              <div class="develop-tab-bar">
+                <button type="button" class="tab-btn active" data-tab="adjustments">Adjustments</button>
+                <button type="button" class="tab-btn" data-tab="presets">Presets</button>
+              </div>
+              
               <!-- Accordion Item 1: Presets -->
               <div class="accordion-item">
                 <button
@@ -676,6 +688,29 @@ import Footer from "../components/Footer.astro";
         header.addEventListener("click", toggleHandler);
         accordionListeners.push({ el: header, handler: toggleHandler });
       }
+    });
+
+    // Lightroom Mobile Tab Bar switcher for mobile screens
+    const tabBtns = document.querySelectorAll(".develop-tab-bar .tab-btn");
+    const controlsAccordion = document.getElementById("controlsAccordion");
+
+    tabBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        clickSound();
+        tabBtns.forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+
+        const tab = btn.getAttribute("data-tab");
+        if (controlsAccordion) {
+          if (tab === "presets") {
+            controlsAccordion.classList.add("show-presets");
+            controlsAccordion.classList.remove("show-adjustments");
+          } else {
+            controlsAccordion.classList.remove("show-presets");
+            controlsAccordion.classList.add("show-adjustments");
+          }
+        }
+      });
     });
 
     let activePreset = "default";
@@ -1968,28 +2003,41 @@ import Footer from "../components/Footer.astro";
         // 10. Trigger File Download
         setTimeout(() => {
           try {
-            const dataUrl = canvas.toDataURL("image/png");
-            const downloadLink = document.createElement("a");
-            let baseName = "developed-vhs";
-            if (loadedImageFile) {
-              const dotIdx = loadedImageFile.name.lastIndexOf(".");
-              baseName =
-                dotIdx !== -1
-                  ? loadedImageFile.name.slice(0, dotIdx)
-                  : loadedImageFile.name;
-            }
-            downloadLink.download = `${baseName}-vhs.png`;
-            downloadLink.href = dataUrl;
-            document.body.appendChild(downloadLink);
-            downloadLink.click();
-            document.body.removeChild(downloadLink);
+            canvas.toBlob((blob) => {
+              if (!blob) {
+                console.error("Canvas toBlob failed");
+                resetBtnState();
+                return;
+              }
+              const blobUrl = URL.createObjectURL(blob);
+              const downloadLink = document.createElement("a");
+              let baseName = "developed-vhs";
+              if (loadedImageFile) {
+                const dotIdx = loadedImageFile.name.lastIndexOf(".");
+                baseName =
+                  dotIdx !== -1
+                    ? loadedImageFile.name.slice(0, dotIdx)
+                    : loadedImageFile.name;
+              }
+              downloadLink.download = `${baseName}-vhs.png`;
+              downloadLink.href = blobUrl;
+              document.body.appendChild(downloadLink);
+              downloadLink.click();
+              document.body.removeChild(downloadLink);
+              
+              // Revoke Object URL to release memory after download is triggered
+              setTimeout(() => {
+                URL.revokeObjectURL(blobUrl);
+              }, 1000);
+
+              resetBtnState();
+              if ((window as any).vhsAudio) {
+                (window as any).vhsAudio.playMechanicalRelease();
+              }
+            }, "image/png");
           } catch (e) {
             console.error("Export download failed: ", e);
-          } finally {
             resetBtnState();
-            if ((window as any).vhsAudio) {
-              (window as any).vhsAudio.playMechanicalRelease();
-            }
           }
         }, 600);
       };
