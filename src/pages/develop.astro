@@ -1407,7 +1407,11 @@ import Footer from "../components/Footer.astro";
 
         // Remove existing filter classes
         if (processedWrapper) {
-          processedWrapper.className = "split-image-wrapper image-processed";
+          Array.from(processedWrapper.classList).forEach((cls) => {
+            if (cls.startsWith("filter-")) {
+              processedWrapper.classList.remove(cls);
+            }
+          });
           if (activePreset !== "default") {
             processedWrapper.classList.add(`filter-${activePreset}`);
           }
