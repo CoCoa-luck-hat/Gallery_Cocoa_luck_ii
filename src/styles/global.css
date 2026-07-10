@@ -607,8 +607,9 @@ body.focus-active .dim-on-focus {
   }
 }
 
-/* Base Mobile Develop Header (Hidden on desktop) */
-.mobile-develop-header {
+/* Base Mobile Elements (Hidden on desktop) */
+.mobile-develop-header,
+.develop-tab-bar {
   display: none;
 }
 
