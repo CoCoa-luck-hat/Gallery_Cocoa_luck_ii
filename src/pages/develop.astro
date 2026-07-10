@@ -93,6 +93,20 @@ import Footer from "../components/Footer.astro";
                 </div>
               </div>
               
+              <!-- CCTV Telemetry OSD Loading Overlay -->
+              <div class="crt-loading-overlay hidden" id="crtLoader">
+                <div class="loading-static-bg"></div>
+                <div class="loading-osd-content">
+                  <div class="loading-osd-play">▶ PLAY</div>
+                  <div class="loading-osd-status">SIGNAL ACQUISITION...</div>
+                  <div class="loading-osd-substatus">TAPE DECK ACTIVE</div>
+                  <div class="loading-osd-progress">
+                    <span class="progress-bar" id="loaderBar">[□□□□□□□□□□]</span>
+                    <span class="progress-percent" id="loaderPercent">0%</span>
+                  </div>
+                </div>
+              </div>
+
               <!-- Crop Viewfinder Overlay (Draggable/Resizable 4:3 area) -->
               <div class="crt-crop-overlay hidden" id="cropOverlay">
                 <div class="crop-box" id="cropBox">
@@ -541,6 +555,7 @@ import Footer from "../components/Footer.astro";
 </Layout>
 
 <script>
+  import { gsap } from "gsap";
   let dragoverListener: any = null;
   let dragleaveListener: any = null;
   let dropListener: any = null;
@@ -768,76 +783,154 @@ import Footer from "../components/Footer.astro";
           processedPreviewB.src = loadedImageSrc;
           deactivateCropMode();
 
-          // Sound effect for tape insertion
+          // Get loader elements
+          const crtLoader = document.getElementById("crtLoader");
+          const loaderBar = document.getElementById("loaderBar");
+          const loaderPercent = document.getElementById("loaderPercent");
+
+          // Transition screen: Hide placeholder, hide processed content
+          if (placeholderScreen) placeholderScreen.classList.add("hidden");
+          if (processedWrapper) processedWrapper.classList.add("hidden");
+          if (hudOverlay) hudOverlay.classList.add("hidden");
+
+          // Fade in loader smoothly using GSAP
+          if (crtLoader) {
+            crtLoader.classList.remove("hidden");
+            gsap.fromTo(crtLoader,
+              { opacity: 0, scale: 0.95 },
+              { opacity: 1, scale: 1, duration: 0.3, ease: "power2.out" }
+            );
+          }
+
+          // Sound effects for tape loading
           if ((window as any).vhsAudio) {
             (window as any).vhsAudio.playTapeInsert();
+            (window as any).vhsAudio.playTvStaticBurst(1500);
+            
             // Start optical scanner whine shortly after to feel like processing
             setTimeout(() => {
-              (window as any).vhsAudio.playScannerWhine();
+              if ((window as any).vhsAudio) (window as any).vhsAudio.playScannerWhine();
             }, 600);
           }
 
-          // Transition screens
-          if (placeholderScreen) placeholderScreen.classList.add("hidden");
-          if (processedWrapper) processedWrapper.classList.remove("hidden");
+          // Animate retro OSD loading progress bar using GSAP
+          const loaderObj = { progress: 0 };
+          gsap.to(loaderObj, {
+            progress: 100,
+            duration: 1.5,
+            ease: "none",
+            onUpdate: () => {
+              const pct = Math.round(loaderObj.progress);
+              if (loaderPercent) loaderPercent.innerText = `${pct}%`;
+              if (loaderBar) {
+                const blocksCount = Math.floor(pct / 10);
+                const bar = "[" + "■".repeat(blocksCount) + "□".repeat(10 - blocksCount) + "]";
+                loaderBar.innerText = bar;
+              }
+            },
+            onComplete: () => {
+              // Play final locking clunk sound
+              if ((window as any).vhsAudio) {
+                (window as any).vhsAudio.playMechanicalClick();
+              }
 
-          // Re-apply layer visual states based on switcher toggles
-          if (isScnActive)
-            document
-              .getElementById("previewScanlines")
-              ?.classList.remove("hidden");
-          else
-            document
-              .getElementById("previewScanlines")
-              ?.classList.add("hidden");
+              // Fade out loader and then hide it
+              if (crtLoader) {
+                gsap.to(crtLoader, {
+                  opacity: 0,
+                  scale: 1.05,
+                  duration: 0.4,
+                  ease: "power2.in",
+                  onComplete: () => {
+                    crtLoader.classList.add("hidden");
+                  }
+                });
+              }
 
-          if (isGrnActive)
-            document.getElementById("previewGrain")?.classList.remove("hidden");
-          else document.getElementById("previewGrain")?.classList.add("hidden");
+              // Fade in processed image wrapper with authentic CRT tube warm-up flicker
+              if (processedWrapper) {
+                processedWrapper.classList.remove("hidden");
+                processedWrapper.classList.add("crt-warm-up");
+                processedWrapper.classList.add("bypass-fading");
+                
+                gsap.fromTo(processedWrapper,
+                  { opacity: 0 },
+                  {
+                    opacity: 1,
+                    duration: 0.6,
+                    ease: "power1.out",
+                    onComplete: () => {
+                      setTimeout(() => {
+                        processedWrapper.classList.remove("crt-warm-up");
+                      }, 200);
+                    }
+                  }
+                );
+              }
 
-          if (isVgnActive)
-            document
-              .getElementById("previewVignette")
-              ?.classList.remove("hidden");
-          else
-            document.getElementById("previewVignette")?.classList.add("hidden");
+              // Re-apply layer visual states based on switcher toggles
+              if (isScnActive)
+                document
+                  .getElementById("previewScanlines")
+                  ?.classList.remove("hidden");
+              else
+                document
+                  .getElementById("previewScanlines")
+                  ?.classList.add("hidden");
 
-          if (isGlrActive)
-            document.getElementById("previewGlare")?.classList.remove("hidden");
-          else document.getElementById("previewGlare")?.classList.add("hidden");
+              if (isGrnActive)
+                document.getElementById("previewGrain")?.classList.remove("hidden");
+              else document.getElementById("previewGrain")?.classList.add("hidden");
 
-          if (isHudActive) {
-            hudOverlay?.classList.remove("hidden");
-          } else {
-            hudOverlay?.classList.add("hidden");
-          }
+              if (isVgnActive)
+                document
+                  .getElementById("previewVignette")
+                  ?.classList.remove("hidden");
+              else
+                document.getElementById("previewVignette")?.classList.add("hidden");
 
-          // Enable controls dashboard
-          controlsGroup.classList.remove("disabled-controls");
-          controlsGroup.style.opacity = "1";
-          controlsGroup.style.pointerEvents = "auto";
+              if (isGlrActive)
+                document.getElementById("previewGlare")?.classList.remove("hidden");
+              else document.getElementById("previewGlare")?.classList.add("hidden");
 
-          // Enable Bezel Control Bar
-          const crtControlBar = document.getElementById("crtControlBar");
-          if (crtControlBar) {
-            crtControlBar.classList.remove("disabled-controls");
-            crtControlBar.style.opacity = "1";
-            crtControlBar.style.pointerEvents = "auto";
-          }
+              if (isHudActive) {
+                hudOverlay?.classList.remove("hidden");
+              } else {
+                hudOverlay?.classList.add("hidden");
+              }
 
-          // Reset Compare/Bypass state to AFTER mode
-          isBypassActive = false;
-          if (btnBypass) (btnBypass as HTMLInputElement).checked = true;
-          const labelBeforeEl = document.getElementById("labelBefore");
-          const labelAfterEl = document.getElementById("labelAfter");
-          if (labelBeforeEl) labelBeforeEl.classList.remove("active");
-          if (labelAfterEl) labelAfterEl.classList.add("active");
-          processedWrapper?.classList.remove("hidden");
-          rawPreview?.classList.remove("hidden");
-          processedWrapper?.classList.remove("bypass-hidden");
-          rawPreview?.classList.remove("bypass-visible");
+              // Enable controls dashboard
+              controlsGroup.classList.remove("disabled-controls");
+              controlsGroup.style.opacity = "1";
+              controlsGroup.style.pointerEvents = "auto";
 
-          startHUDClock();
+              // Enable Bezel Control Bar
+              const crtControlBar = document.getElementById("crtControlBar");
+              if (crtControlBar) {
+                crtControlBar.classList.remove("disabled-controls");
+                crtControlBar.style.opacity = "1";
+                crtControlBar.style.pointerEvents = "auto";
+              }
+
+              // Reset Compare/Bypass state to AFTER mode
+              isBypassActive = false;
+              if (btnBypass) (btnBypass as HTMLInputElement).checked = true;
+              const labelBeforeEl = document.getElementById("labelBefore");
+              const labelAfterEl = document.getElementById("labelAfter");
+              if (labelBeforeEl) labelBeforeEl.classList.remove("active");
+              if (labelAfterEl) labelAfterEl.classList.add("active");
+
+              processedWrapper?.classList.remove("hidden");
+              rawPreview?.classList.remove("hidden");
+              processedWrapper?.classList.remove("bypass-hidden");
+              rawPreview?.classList.remove("bypass-visible");
+
+              startHUDClock();
+
+              // Trigger render on all canvases
+              renderAllPreviews();
+            }
+          });
         }
       };
 
