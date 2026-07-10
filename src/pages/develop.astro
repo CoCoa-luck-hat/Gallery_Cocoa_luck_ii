@@ -2009,8 +2009,6 @@ import Footer from "../components/Footer.astro";
                 resetBtnState();
                 return;
               }
-              const blobUrl = URL.createObjectURL(blob);
-              const downloadLink = document.createElement("a");
               let baseName = "developed-vhs";
               if (loadedImageFile) {
                 const dotIdx = loadedImageFile.name.lastIndexOf(".");
@@ -2019,20 +2017,45 @@ import Footer from "../components/Footer.astro";
                     ? loadedImageFile.name.slice(0, dotIdx)
                     : loadedImageFile.name;
               }
-              downloadLink.download = `${baseName}-vhs.png`;
-              downloadLink.href = blobUrl;
-              document.body.appendChild(downloadLink);
-              downloadLink.click();
-              document.body.removeChild(downloadLink);
-              
-              // Revoke Object URL to release memory after download is triggered
-              setTimeout(() => {
-                URL.revokeObjectURL(blobUrl);
-              }, 1000);
+              const fileName = `${baseName}-vhs.png`;
 
-              resetBtnState();
-              if ((window as any).vhsAudio) {
-                (window as any).vhsAudio.playMechanicalRelease();
+              // Check if Web Share API with files is supported (e.g., iOS Safari)
+              const file = new File([blob], fileName, { type: "image/png" });
+              if (navigator.canShare && navigator.canShare({ files: [file] })) {
+                navigator.share({
+                  files: [file],
+                  title: 'Developed Image',
+                  text: 'Retro image processed with Anomaly Film Lab.'
+                })
+                .then(() => {
+                  resetBtnState();
+                  if ((window as any).vhsAudio) {
+                    (window as any).vhsAudio.playMechanicalRelease();
+                  }
+                })
+                .catch((err) => {
+                  console.warn("Web Share failed or cancelled:", err);
+                  resetBtnState();
+                });
+              } else {
+                // Fallback to standard Blob URL download for desktop
+                const blobUrl = URL.createObjectURL(blob);
+                const downloadLink = document.createElement("a");
+                downloadLink.download = fileName;
+                downloadLink.href = blobUrl;
+                document.body.appendChild(downloadLink);
+                downloadLink.click();
+                document.body.removeChild(downloadLink);
+                
+                // Revoke Object URL to release memory after download is triggered
+                setTimeout(() => {
+                  URL.revokeObjectURL(blobUrl);
+                }, 1000);
+
+                resetBtnState();
+                if ((window as any).vhsAudio) {
+                  (window as any).vhsAudio.playMechanicalRelease();
+                }
               }
             }, "image/png");
           } catch (e) {
@@ -2326,9 +2349,37 @@ import Footer from "../components/Footer.astro";
     }
   }
 
+  // Handle Glitch FX state: set to OFF on entering develop, restore on leaving
+  function handleGlitchFxEnter() {
+    if (!window.location.pathname.includes('/develop')) return;
+    
+    // Save original state if not already saved
+    if ((window as any).__vhsGlitchFxOriginalState === undefined) {
+      (window as any).__vhsGlitchFxOriginalState = localStorage.getItem('vhs_glitch_fx') || 'ON';
+    }
+    
+    // Force OFF on develop page
+    localStorage.setItem('vhs_glitch_fx', 'OFF');
+    if (typeof (window as any).applyOsdSettings === 'function') {
+      (window as any).applyOsdSettings();
+    }
+  }
+
+  function handleGlitchFxExit() {
+    if ((window as any).__vhsGlitchFxOriginalState !== undefined) {
+      localStorage.setItem('vhs_glitch_fx', (window as any).__vhsGlitchFxOriginalState);
+      (window as any).__vhsGlitchFxOriginalState = undefined;
+      
+      if (typeof (window as any).applyOsdSettings === 'function') {
+        (window as any).applyOsdSettings();
+      }
+    }
+  }
+
   // Astro page loading event lifecycle hook
   document.addEventListener("astro:page-load", () => {
     initDevelopPage();
+    handleGlitchFxEnter();
 
     // Auto-load sample image for testing if ?autoLoad=true is present
     if (
@@ -2349,5 +2400,6 @@ import Footer from "../components/Footer.astro";
 
   document.addEventListener("astro:before-preparation", () => {
     destroyDevelopPage();
+    handleGlitchFxExit();
   });
 </script>

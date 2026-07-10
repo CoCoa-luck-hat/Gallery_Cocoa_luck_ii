@@ -2608,6 +2608,7 @@ const { title, description = "Cinematic, Liminal, and Dreamcore Photo Gallery Po
           document.documentElement.classList.add(`theme-${theme.toLowerCase()}`);
         }
       }
+      (window as any).applyOsdSettings = applyOsdSettings;
 
       function adjustFxToggle() {
         const current = localStorage.getItem('vhs_glitch_fx') !== 'OFF';
