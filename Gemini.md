@@ -11,6 +11,7 @@ This document contains a comprehensive breakdown of the project to help Gemini u
 *   **Key Libraries**:
     *   `gsap` & `gsap/ScrollTrigger`: High-performance animations, horizontal scrolling, viewfinders, and morphing transitions.
     *   `lenis`: Smooth kinetic scrolling.
+    *   `exifr`: Client-side image metadata parsing (extracts EXIF Camera Model, Aperture, Shutter Speed, ISO, and Capture Date/Time).
     *   **HTML5 Web Audio API**: Used to programmatically synthesize retro VCR sounds (hum, wow/flutter, mechanical clicks, and drone soundtracks).
 
 ---
@@ -35,7 +36,8 @@ Project_Gallery/
 │   ├── pages/
 │   │   ├── index.astro         # Hero viewfinder section, morphing path, and horizontal sliders
 │   │   ├── gallery.astro       # Structured categorized photography feed with EXIF metadata
-│   │   └── contact.astro       # Developed polaroid image and interactive sliding letter envelope
+│   │   ├── contact.astro       # Developed polaroid image and interactive sliding letter envelope
+│   │   └── develop.astro       # Retro VCR OSD editor with Lightroom tabs, 4:3 cropper, exifr HUD, and canvas export
 │   └── styles/
 │       └── global.css          # Main stylesheet with CRT effects, scanlines, and typography
 ```
@@ -64,6 +66,15 @@ Located in [CassettePlayer.astro](file:///c:/Users/cocoa/Desktop/Project-2569/Pr
 *   A custom tape deck panel with rotating SVG spindle cogs, cassette scales, and dynamic VU meters.
 *   Triggers tape state changes (`Midnight Signal`, `Liminal State`, `Dreamstate`) via custom JavaScript events, updating the audio synth and ambient glows.
 
+### D. Develop Page Image Processor
+Located in [develop.astro](file:///c:/Users/cocoa/Desktop/Project-2569/Project_Gallery/src/pages/develop.astro). An interactive VCR editor featuring:
+*   **Retro 4:3 Viewfinder Cropper**: Overlay on the CRT screen enabling aspect-locked coordinates mapping back to the original image dimensions.
+*   **Lightroom Mobile split-screen UI**: Categories tab selector (`[ ADJUSTMENTS ] [ PRESETS ]`) which is active on mobile but hidden on desktop.
+*   **exifr dynamic OSD HUD**: Displays raw camera data (Model, TIME, DATE, F-stop, Shutter speed, ISO) with a `CCTV` fallback and `N/A` properties when EXIF headers are missing.
+*   **Tape Loader Transition**: Playback insertion sounds and visual CRT static warm-up progress bar during upload.
+*   **Proportional Offscreen Canvas Exporter**: Renders scanlines and block-grain proportionally based on the displayed bezel dimensions.
+*   **Device-aware Downloads**: Mobile browsers invoke `navigator.share` (Web Share API) allowing direct camera roll saving on iOS/Android, while desktop browsers download files directly.
+
 ### E. Scroll Distortion & Morphing
 *   Uses a custom SVG displacement filter (`#scrollDistortion`) to warp image frames during scroll actions.
 *   Uses a morphing SVG path (`#morphPath`) powered by GSAP to create liquid transitions between sections.
@@ -77,3 +88,6 @@ When modifying or adding features:
 2.  **Sound Integrations**: Use the global `window.vhsAudio` controller to play UI sounds (`window.vhsAudio.playMechanicalClick()`, `playMechanicalRelease()`, etc.) instead of native audio tags.
 3.  **Performances**: Ensure that GSAP animations and Lenis scroll instances are properly killed or updated on Astro page changes (`astro:before-preparation` and `astro:page-load`).
 4.  **No Placeholders**: Generate real designs and actual images matching the aesthetic, avoiding placeholder layouts.
+5.  **Proportional Scaling for Canvas Exports**: Ensure canvas-drawn overlay details (e.g. scanline thickness, chromatic aberration shift, film grain block size) calculate proportions relative to the actual displayed client width/height rather than hardcoding px values.
+6.  **Avoid Wiping Out Layout Classes**: When toggling presets or filters, strip only specific styling classes (e.g. `filter-`) instead of overwriting `.className` completely, ensuring core structural classes (like `.crt-screen-content`) are kept.
+7.  **Device-aware Web Sharing**: Only trigger the `navigator.share` sheet on mobile user agents (`/Android|iPhone|iPad/i.test(navigator.userAgent)`). Desktop computers must always bypass the share API and directly download file blobs.
