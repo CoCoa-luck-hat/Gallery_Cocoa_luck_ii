@@ -70,6 +70,8 @@ Located in [CassettePlayer.astro](file:///c:/Users/cocoa/Desktop/Project-2569/Pr
 Located in [develop.astro](file:///c:/Users/cocoa/Desktop/Project-2569/Project_Gallery/src/pages/develop.astro). An interactive VCR editor featuring:
 *   **Retro 4:3 Viewfinder Cropper**: Overlay on the CRT screen enabling aspect-locked coordinates mapping back to the original image dimensions.
 *   **Lightroom Mobile split-screen UI**: Categories tab selector (`[ ADJUSTMENTS ] [ PRESETS ]`) which is active on mobile but hidden on desktop.
+*   **Image Adjustments**: Precision Brightness and Contrast sliders (-100 to +100) affecting both the real-time previews and final canvas downloads.
+*   **Lightroom-style Color Grading**: Four-zone grading (Global, Shadows, Midtones, Highlights) with conic-gradient color wheels, draggable dots, 5 icon circular buttons, a swipeable carousel, and a separate multi-slider Luminance panel. Real-time overlay canvas processing is used for previews, and pixel-level math is applied to final canvas downloads.
 *   **exifr dynamic OSD HUD**: Displays raw camera data (Model, TIME, DATE, F-stop, Shutter speed, ISO) with a `CCTV` fallback and `N/A` properties when EXIF headers are missing.
 *   **Tape Loader Transition**: Playback insertion sounds and visual CRT static warm-up progress bar during upload.
 *   **Proportional Offscreen Canvas Exporter**: Renders scanlines and block-grain proportionally based on the displayed bezel dimensions.

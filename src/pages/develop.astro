@@ -75,6 +75,7 @@ import Footer from "../components/Footer.astro";
                 <canvas class="crt-canvas-overlay" id="previewScanlines"
                 ></canvas>
                 <canvas class="crt-canvas-overlay" id="previewGrain"></canvas>
+                <canvas class="crt-canvas-overlay" id="previewColorGrade"></canvas>
               </div>
 
               <!-- CCTV telemetry OSD Overlay HUD -->
@@ -290,6 +291,66 @@ import Footer from "../components/Footer.astro";
                       grain frequencies.
                     </p>
                     <div class="adjustments-wrapper">
+                      <!-- Image Adjustments -->
+                      <div class="overlays-section-title">IMAGE ADJUSTMENTS</div>
+                      
+                      <!-- Brightness -->
+                      <div class="slider-group">
+                        <div class="slider-label-row">
+                          <span class="slider-label-with-icon">
+                            <svg class="slider-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                              <circle cx="12" cy="12" r="5"></circle>
+                              <line x1="12" y1="1" x2="12" y2="3"></line>
+                              <line x1="12" y1="21" x2="12" y2="23"></line>
+                              <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+                              <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+                              <line x1="1" y1="12" x2="3" y2="12"></line>
+                              <line x1="21" y1="12" x2="23" y2="12"></line>
+                              <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+                              <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+                            </svg>
+                            <span>Brightness</span>
+                          </span>
+                          <div class="slider-controls-meta">
+                            <span class="slider-value" id="valBrightness">±0</span>
+                          </div>
+                        </div>
+                        <input
+                          type="range"
+                          id="sliderBrightness"
+                          min="-100"
+                          max="100"
+                          value="0"
+                          class="develop-slider"
+                        />
+                      </div>
+
+                      <!-- Contrast -->
+                      <div class="slider-group">
+                        <div class="slider-label-row">
+                          <span class="slider-label-with-icon">
+                            <svg class="slider-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                              <circle cx="12" cy="12" r="10"></circle>
+                              <path d="M12 2a10 10 0 0 0 0 20z" fill="currentColor"></path>
+                            </svg>
+                            <span>Contrast</span>
+                          </span>
+                          <div class="slider-controls-meta">
+                            <span class="slider-value" id="valContrast">±0</span>
+                          </div>
+                        </div>
+                        <input
+                          type="range"
+                          id="sliderContrast"
+                          min="-100"
+                          max="100"
+                          value="0"
+                          class="develop-slider"
+                        />
+                      </div>
+
+                      <div class="overlays-section-title">CRT EFFECTS</div>
+
                       <!-- Scanlines -->
                       <div class="slider-group">
                         <div class="slider-label-row">
@@ -460,6 +521,177 @@ import Footer from "../components/Footer.astro";
                         />
                       </div>
 
+                      <!-- Divider for Color Grading -->
+                      <div class="overlays-section-title">COLOR GRADING</div>
+                      <div class="color-grading-section">
+                        <!-- Icon Tabs (Lightroom Style) -->
+                        <div class="cg-icon-tabs" id="cgTabs">
+                          <!-- Global -->
+                          <button type="button" class="cg-tab-btn active" data-zone="global" title="Global" aria-label="Global Color Grading">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                              <circle cx="12" cy="12" r="10"></circle>
+                              <path d="M12 2a10 10 0 0 0 0 20z" fill="currentColor"></path>
+                            </svg>
+                          </button>
+                          <!-- Shadows -->
+                          <button type="button" class="cg-tab-btn" data-zone="shadows" title="Shadows" aria-label="Shadows Color Grading">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                              <circle cx="12" cy="12" r="10"></circle>
+                              <path d="M12 2v20A10 10 0 0 1 2 12A10 10 0 0 1 12 2z" fill="currentColor"></path>
+                            </svg>
+                          </button>
+                          <!-- Midtones -->
+                          <button type="button" class="cg-tab-btn" data-zone="midtones" title="Midtones" aria-label="Midtones Color Grading">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                              <circle cx="12" cy="12" r="10"></circle>
+                              <path d="M12 2v20A10 10 0 0 1 2 12A10 10 0 0 1 12 2z" fill="currentColor" opacity="0.5"></path>
+                            </svg>
+                          </button>
+                          <!-- Highlights -->
+                          <button type="button" class="cg-tab-btn" data-zone="highlights" title="Highlights" aria-label="Highlights Color Grading">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                              <circle cx="12" cy="12" r="10"></circle>
+                              <path d="M12 2a10 10 0 0 1 0 20z" fill="currentColor"></path>
+                            </svg>
+                          </button>
+                          <!-- Luminance Panel toggler -->
+                          <button type="button" class="cg-tab-btn" data-zone="luminance" title="Luminance" aria-label="Luminance Adjustments">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                              <line x1="8" y1="2" x2="8" y2="22"></line>
+                              <line x1="12" y1="2" x2="12" y2="22"></line>
+                              <line x1="16" y1="2" x2="16" y2="22"></line>
+                            </svg>
+                          </button>
+                        </div>
+
+                        <!-- Swipeable Wheel Carousel -->
+                        <div class="cg-carousel" id="cgCarousel">
+                          <div class="cg-carousel-track" id="cgCarouselTrack">
+                            
+                            <!-- Slide 1: Global -->
+                            <div class="cg-wheel-slide" data-slide-zone="global">
+                              <div class="cg-wheel-wrapper">
+                                <div class="cg-color-wheel" data-wheel-zone="global">
+                                  <div class="cg-wheel-dot" id="dotGlobal"></div>
+                                </div>
+                                <div class="cg-wheel-info">
+                                  <span class="cg-zone-label">โดยรวม (Global)</span>
+                                  <span class="cg-value-label" id="valGlobal">H: 0° S: 0%</span>
+                                </div>
+                              </div>
+                              <!-- Slider for Global Luminance -->
+                              <div class="slider-group cg-wheel-lum">
+                                <div class="slider-label-row">
+                                  <span class="slider-label-with-icon">Luminance</span>
+                                  <span class="slider-value" id="valGlobalLum">±0</span>
+                                </div>
+                                <input type="range" id="sliderGlobalLum" min="-100" max="100" value="0" class="develop-slider" />
+                              </div>
+                            </div>
+
+                            <!-- Slide 2: Shadows -->
+                            <div class="cg-wheel-slide" data-slide-zone="shadows">
+                              <div class="cg-wheel-wrapper">
+                                <div class="cg-color-wheel" data-wheel-zone="shadows">
+                                  <div class="cg-wheel-dot" id="dotShadows"></div>
+                                </div>
+                                <div class="cg-wheel-info">
+                                  <span class="cg-zone-label">เงา (Shadows)</span>
+                                  <span class="cg-value-label" id="valShadows">H: 0° S: 0%</span>
+                                </div>
+                              </div>
+                              <!-- Slider for Shadows Luminance -->
+                              <div class="slider-group cg-wheel-lum">
+                                <div class="slider-label-row">
+                                  <span class="slider-label-with-icon">Luminance</span>
+                                  <span class="slider-value" id="valShadowsLum">±0</span>
+                                </div>
+                                <input type="range" id="sliderShadowsLum" min="-100" max="100" value="0" class="develop-slider" />
+                              </div>
+                            </div>
+
+                            <!-- Slide 3: Midtones -->
+                            <div class="cg-wheel-slide" data-slide-zone="midtones">
+                              <div class="cg-wheel-wrapper">
+                                <div class="cg-color-wheel" data-wheel-zone="midtones">
+                                  <div class="cg-wheel-dot" id="dotMidtones"></div>
+                                </div>
+                                <div class="cg-wheel-info">
+                                  <span class="cg-zone-label">โทนกลาง (Midtones)</span>
+                                  <span class="cg-value-label" id="valMidtones">H: 0° S: 0%</span>
+                                </div>
+                              </div>
+                              <!-- Slider for Midtones Luminance -->
+                              <div class="slider-group cg-wheel-lum">
+                                <div class="slider-label-row">
+                                  <span class="slider-label-with-icon">Luminance</span>
+                                  <span class="slider-value" id="valMidtonesLum">±0</span>
+                                </div>
+                                <input type="range" id="sliderMidtonesLum" min="-100" max="100" value="0" class="develop-slider" />
+                              </div>
+                            </div>
+
+                            <!-- Slide 4: Highlights -->
+                            <div class="cg-wheel-slide" data-slide-zone="highlights">
+                              <div class="cg-wheel-wrapper">
+                                <div class="cg-color-wheel" data-wheel-zone="highlights">
+                                  <div class="cg-wheel-dot" id="dotHighlights"></div>
+                                </div>
+                                <div class="cg-wheel-info">
+                                  <span class="cg-zone-label">ไฮไลต์ (Highlights)</span>
+                                  <span class="cg-value-label" id="valHighlights">H: 0° S: 0%</span>
+                                </div>
+                              </div>
+                              <!-- Slider for Highlights Luminance -->
+                              <div class="slider-group cg-wheel-lum">
+                                <div class="slider-label-row">
+                                  <span class="slider-label-with-icon">Luminance</span>
+                                  <span class="slider-value" id="valHighlightsLum">±0</span>
+                                </div>
+                                <input type="range" id="sliderHighlightsLum" min="-100" max="100" value="0" class="develop-slider" />
+                              </div>
+                            </div>
+
+                          </div>
+                        </div>
+
+                        <!-- Luminance Panel (All Sliders) -->
+                        <div class="cg-lum-panel hidden" id="cgLumPanel">
+                          <!-- Global Lum -->
+                          <div class="slider-group">
+                            <div class="slider-label-row">
+                              <span class="slider-label-with-icon">Global Luminance</span>
+                              <span class="slider-value" id="valLumPanelGlobal">±0</span>
+                            </div>
+                            <input type="range" id="sliderPanelGlobalLum" min="-100" max="100" value="0" class="develop-slider" />
+                          </div>
+                          <!-- Shadows Lum -->
+                          <div class="slider-group">
+                            <div class="slider-label-row">
+                              <span class="slider-label-with-icon">Shadows Luminance</span>
+                              <span class="slider-value" id="valLumPanelShadows">±0</span>
+                            </div>
+                            <input type="range" id="sliderPanelShadowsLum" min="-100" max="100" value="0" class="develop-slider" />
+                          </div>
+                          <!-- Midtones Lum -->
+                          <div class="slider-group">
+                            <div class="slider-label-row">
+                              <span class="slider-label-with-icon">Midtones Luminance</span>
+                              <span class="slider-value" id="valLumPanelMidtones">±0</span>
+                            </div>
+                            <input type="range" id="sliderPanelMidtonesLum" min="-100" max="100" value="0" class="develop-slider" />
+                          </div>
+                          <!-- Highlights Lum -->
+                          <div class="slider-group">
+                            <div class="slider-label-row">
+                              <span class="slider-label-with-icon">Highlights Luminance</span>
+                              <span class="slider-value" id="valLumPanelHighlights">±0</span>
+                            </div>
+                            <input type="range" id="sliderPanelHighlightsLum" min="-100" max="100" value="0" class="develop-slider" />
+                          </div>
+                        </div>
+                      </div>
+
                       <!-- Divider for other overlays -->
                       <div class="overlays-section-title">
                         SIGNALS & OVERLAYS
@@ -581,8 +813,47 @@ import Footer from "../components/Footer.astro";
   let developListener: any = null;
   let bezelListeners: any[] = [];
   let cropListeners: any[] = [];
+  let colorGradingState = {
+    global: { hue: 0, sat: 0, lum: 0 },
+    shadows: { hue: 0, sat: 0, lum: 0 },
+    midtones: { hue: 0, sat: 0, lum: 0 },
+    highlights: { hue: 0, sat: 0, lum: 0 }
+  };
 
   function initDevelopPage() {
+    let cgTabs: HTMLElement | null = null;
+    let cgCarousel: HTMLElement | null = null;
+    let cgCarouselTrack: HTMLElement | null = null;
+    let cgLumPanel: HTMLElement | null = null;
+    let previewColorGrade: HTMLCanvasElement | null = null;
+
+    let sliderGlobalLum: HTMLInputElement | null = null;
+    let sliderShadowsLum: HTMLInputElement | null = null;
+    let sliderMidtonesLum: HTMLInputElement | null = null;
+    let sliderHighlightsLum: HTMLInputElement | null = null;
+
+    let valGlobalLum: HTMLElement | null = null;
+    let valShadowsLum: HTMLElement | null = null;
+    let valMidtonesLum: HTMLElement | null = null;
+    let valHighlightsLum: HTMLElement | null = null;
+
+    let sliderPanelGlobalLum: HTMLInputElement | null = null;
+    let sliderPanelShadowsLum: HTMLInputElement | null = null;
+    let sliderPanelMidtonesLum: HTMLInputElement | null = null;
+    let sliderPanelHighlightsLum: HTMLInputElement | null = null;
+
+    let valLumPanelGlobal: HTMLElement | null = null;
+    let valLumPanelShadows: HTMLElement | null = null;
+    let valLumPanelMidtones: HTMLElement | null = null;
+    let valLumPanelHighlights: HTMLElement | null = null;
+
+    let cgTabBtns: NodeListOf<Element> | null = null;
+    const zones = ["global", "shadows", "midtones", "highlights"];
+    let activeZoneIndex = 0;
+
+    let cgOffscreen: HTMLCanvasElement | null = null;
+    let cgOffscreenCtx: CanvasRenderingContext2D | null = null;
+
     const crtScreen = document.getElementById("crtScreen");
     const placeholderScreen = document.getElementById("placeholderScreen");
     const uploadZone = document.getElementById("uploadZone");
@@ -608,7 +879,13 @@ import Footer from "../components/Footer.astro";
     const hudTimecode = document.getElementById("hudTimecode");
     const hudDate = document.getElementById("hudDate");
 
-    // Sliders
+     // Sliders
+    const sliderBrightness = document.getElementById(
+      "sliderBrightness",
+    ) as HTMLInputElement;
+    const sliderContrast = document.getElementById(
+      "sliderContrast",
+    ) as HTMLInputElement;
     const sliderScanlines = document.getElementById(
       "sliderScanlines",
     ) as HTMLInputElement;
@@ -623,6 +900,8 @@ import Footer from "../components/Footer.astro";
     ) as HTMLInputElement;
 
     // Slider values indicators
+    const valBrightness = document.getElementById("valBrightness");
+    const valContrast = document.getElementById("valContrast");
     const valScanlines = document.getElementById("valScanlines");
     const valGrain = document.getElementById("valGrain");
     const valVignette = document.getElementById("valVignette");
@@ -1319,10 +1598,35 @@ import Footer from "../components/Footer.astro";
       renderPreviewGrain();
       renderPreviewVignette();
       renderPreviewGlare();
+      renderPreviewColorGrade();
+    }
+
+    function updateImageFilters() {
+      if (!sliderBrightness || !sliderContrast) return;
+      const bVal = parseInt(sliderBrightness.value);
+      const cVal = parseInt(sliderContrast.value);
+      const bCSS = 1 + (bVal / 100);
+      const cCSS = 1 + (cVal / 100);
+      const filterString = `brightness(${bCSS}) contrast(${cCSS})`;
+      if (processedPreviewR) processedPreviewR.style.filter = filterString;
+      if (processedPreviewG) processedPreviewG.style.filter = filterString;
+      if (processedPreviewB) processedPreviewB.style.filter = filterString;
     }
 
     // Slider inputs updating values and triggering canvas re-renders
     const sliders = [
+      {
+        el: sliderBrightness,
+        valEl: valBrightness,
+        unit: "",
+        render: updateImageFilters,
+      },
+      {
+        el: sliderContrast,
+        valEl: valContrast,
+        unit: "",
+        render: updateImageFilters,
+      },
       {
         el: sliderScanlines,
         valEl: valScanlines,
@@ -1357,7 +1661,22 @@ import Footer from "../components/Footer.astro";
 
       const updateSliderVal = () => {
         const val = slider.el.value;
-        slider.valEl!.textContent = `${val}${slider.unit}`;
+        let displayVal = `${val}${slider.unit}`;
+
+        if (slider.el === sliderBrightness || slider.el === sliderContrast) {
+          const num = parseInt(val);
+          if (num > 0) displayVal = `+${num}`;
+          else if (num === 0) displayVal = `±0`;
+          else displayVal = `${num}`;
+          
+          if (num !== 0) {
+            slider.valEl!.classList.add("highlighted");
+          } else {
+            slider.valEl!.classList.remove("highlighted");
+          }
+        }
+
+        slider.valEl!.textContent = displayVal;
 
         // Handle glitch / RGB channel split
         if (slider.el === sliderGlitch) {
@@ -1419,6 +1738,426 @@ import Footer from "../components/Footer.astro";
       };
       btn.addEventListener("click", clickHandler);
       presetsListeners.push({ el: btn, clickHandler });
+    });
+
+    // --- Lightroom Color Grading Implementation ---
+    // Helper HSL to RGB
+    function hslToRgb(h: number, s: number, l: number) {
+      h = h / 360;
+      s = s / 100;
+      l = l / 100;
+      let r = 0, g = 0, b = 0;
+      if (s === 0) {
+        r = g = b = l;
+      } else {
+        const hue2rgb = (p: number, q: number, t: number) => {
+          if (t < 0) t += 1;
+          if (t > 1) t -= 1;
+          if (t < 1/6) return p + (q - p) * 6 * t;
+          if (t < 1/2) return q;
+          if (t < 2/3) return p + (q - p) * (2/3 - t) * 6;
+          return p;
+        };
+        const q = l < 0.5 ? l * (1 + s) : l + s - l * s;
+        const p = 2 * l - q;
+        r = hue2rgb(p, q, h + 1/3);
+        g = hue2rgb(p, q, h);
+        b = hue2rgb(p, q, h - 1/3);
+      }
+      return { r: Math.round(r * 255), g: Math.round(g * 255), b: Math.round(b * 255) };
+    }
+
+    // Dom Elements
+    cgTabs = document.getElementById("cgTabs");
+    cgCarousel = document.getElementById("cgCarousel");
+    cgCarouselTrack = document.getElementById("cgCarouselTrack");
+    cgLumPanel = document.getElementById("cgLumPanel");
+    previewColorGrade = document.getElementById("previewColorGrade") as HTMLCanvasElement;
+    
+    // Sliders & Values
+    sliderGlobalLum = document.getElementById("sliderGlobalLum") as HTMLInputElement;
+    sliderShadowsLum = document.getElementById("sliderShadowsLum") as HTMLInputElement;
+    sliderMidtonesLum = document.getElementById("sliderMidtonesLum") as HTMLInputElement;
+    sliderHighlightsLum = document.getElementById("sliderHighlightsLum") as HTMLInputElement;
+
+    valGlobalLum = document.getElementById("valGlobalLum");
+    valShadowsLum = document.getElementById("valShadowsLum");
+    valMidtonesLum = document.getElementById("valMidtonesLum");
+    valHighlightsLum = document.getElementById("valHighlightsLum");
+
+    sliderPanelGlobalLum = document.getElementById("sliderPanelGlobalLum") as HTMLInputElement;
+    sliderPanelShadowsLum = document.getElementById("sliderPanelShadowsLum") as HTMLInputElement;
+    sliderPanelMidtonesLum = document.getElementById("sliderPanelMidtonesLum") as HTMLInputElement;
+    sliderPanelHighlightsLum = document.getElementById("sliderPanelHighlightsLum") as HTMLInputElement;
+
+    valLumPanelGlobal = document.getElementById("valLumPanelGlobal");
+    valLumPanelShadows = document.getElementById("valLumPanelShadows");
+    valLumPanelMidtones = document.getElementById("valLumPanelMidtones");
+    valLumPanelHighlights = document.getElementById("valLumPanelHighlights");
+
+    cgTabBtns = document.querySelectorAll("#cgTabs .cg-tab-btn");
+    activeZoneIndex = 0; // global
+
+    // Offscreen Canvas for caching/reading preview image pixels
+    cgOffscreen = document.createElement("canvas");
+    cgOffscreen.width = 160;
+    cgOffscreen.height = 120;
+    cgOffscreenCtx = cgOffscreen.getContext("2d");
+
+    // Real-time Canvas overlay generator for Color Grading
+    function renderPreviewColorGrade() {
+      if (!previewColorGrade || !cgOffscreenCtx) return;
+      const w = 160;
+      const h = 120;
+      if (previewColorGrade.width !== w || previewColorGrade.height !== h) {
+        previewColorGrade.width = w;
+        previewColorGrade.height = h;
+      }
+      const ctx = previewColorGrade.getContext("2d");
+      if (!ctx) return;
+
+      if (!processedPreviewR || !processedPreviewR.src) {
+        ctx.clearRect(0, 0, w, h);
+        return;
+      }
+
+      try {
+        cgOffscreenCtx.drawImage(processedPreviewR, 0, 0, w, h);
+      } catch (e) {
+        ctx.clearRect(0, 0, w, h);
+        return;
+      }
+
+      const imgData = cgOffscreenCtx.getImageData(0, 0, w, h);
+      const data = imgData.data;
+      const outData = ctx.createImageData(w, h);
+      const out = outData.data;
+
+      const g = colorGradingState.global;
+      const s = colorGradingState.shadows;
+      const m = colorGradingState.midtones;
+      const hl = colorGradingState.highlights;
+
+      // Hues to RGB tints
+      const gTint = hslToRgb(g.hue, 100, 50);
+      const sTint = hslToRgb(s.hue, 100, 50);
+      const mTint = hslToRgb(m.hue, 100, 50);
+      const hlTint = hslToRgb(hl.hue, 100, 50);
+
+      for (let i = 0; i < data.length; i += 4) {
+        const r = data[i];
+        const gCol = data[i + 1];
+        const b = data[i + 2];
+
+        // Luma
+        const y = 0.299 * r + 0.587 * gCol + 0.114 * b;
+
+        // Zone weights
+        const wS = Math.max(0, 1 - y / 128);
+        const wH = Math.max(0, (y - 128) / 128);
+        const wM = Math.max(0, 1 - Math.abs(y - 128) / 128);
+
+        // Opacity weight scale
+        let tr = 0, tg = 0, tb = 0, ta = 0;
+
+        if (g.sat > 0) {
+          const op = (g.sat / 100) * 0.45;
+          tr += gTint.r * op;
+          tg += gTint.g * op;
+          tb += gTint.b * op;
+          ta += op;
+        }
+        if (s.sat > 0) {
+          const op = (s.sat / 100) * 0.45 * wS;
+          tr += sTint.r * op;
+          tg += sTint.g * op;
+          tb += sTint.b * op;
+          ta += op;
+        }
+        if (m.sat > 0) {
+          const op = (m.sat / 100) * 0.45 * wM;
+          tr += mTint.r * op;
+          tg += mTint.g * op;
+          tb += mTint.b * op;
+          ta += op;
+        }
+        if (hl.sat > 0) {
+          const op = (hl.sat / 100) * 0.45 * wH;
+          tr += hlTint.r * op;
+          tg += hlTint.g * op;
+          tb += hlTint.b * op;
+          ta += op;
+        }
+
+        // Apply zone luminance adjustments (positive -> blend to white, negative -> blend to black)
+        const lChange = (g.lum * 1.0) + (s.lum * wS) + (m.lum * wM) + (hl.lum * wH);
+
+        if (ta > 0) {
+          const normR = tr / ta;
+          const normG = tg / ta;
+          const normB = tb / ta;
+          const maxAlpha = Math.min(0.85, ta);
+
+          out[i] = Math.round(normR);
+          out[i + 1] = Math.round(normG);
+          out[i + 2] = Math.round(normB);
+          out[i + 3] = Math.round(maxAlpha * 255);
+        } else {
+          out[i] = 0;
+          out[i + 1] = 0;
+          out[i + 2] = 0;
+          out[i + 3] = 0;
+        }
+
+        if (lChange !== 0) {
+          const lOp = Math.min(0.8, Math.abs(lChange) / 100) * 0.5;
+          const targetColor = lChange > 0 ? 255 : 0;
+          if (ta > 0) {
+            out[i] = Math.round(out[i] * (1 - lOp) + targetColor * lOp);
+            out[i + 1] = Math.round(out[i + 1] * (1 - lOp) + targetColor * lOp);
+            out[i + 2] = Math.round(out[i + 2] * (1 - lOp) + targetColor * lOp);
+            out[i + 3] = Math.max(out[i + 3], Math.round(lOp * 255));
+          } else {
+            out[i] = targetColor;
+            out[i + 1] = targetColor;
+            out[i + 2] = targetColor;
+            out[i + 3] = Math.round(lOp * 255);
+          }
+        }
+      }
+      ctx.putImageData(outData, 0, 0);
+    }
+
+    // Set tab index active
+    function setGradingTabActive(index: number, isLuminance: boolean = false) {
+      cgTabBtns.forEach((btn, idx) => {
+        if (isLuminance) {
+          if (btn.getAttribute("data-zone") === "luminance") btn.classList.add("active");
+          else btn.classList.remove("active");
+        } else {
+          if (idx === index) btn.classList.add("active");
+          else btn.classList.remove("active");
+        }
+      });
+
+      if (isLuminance) {
+        cgCarousel?.classList.add("hidden");
+        cgLumPanel?.classList.remove("hidden");
+      } else {
+        cgCarousel?.classList.remove("hidden");
+        cgLumPanel?.classList.add("hidden");
+        activeZoneIndex = index;
+        if (cgCarouselTrack) {
+          cgCarouselTrack.style.transform = `translateX(-${activeZoneIndex * 100}%)`;
+        }
+      }
+    }
+
+    // Bind Tab Click events
+    cgTabBtns.forEach((btn, idx) => {
+      btn.addEventListener("click", () => {
+        clickSound();
+        const zone = btn.getAttribute("data-zone");
+        if (zone === "luminance") {
+          setGradingTabActive(-1, true);
+        } else {
+          const zoneIdx = zones.indexOf(zone || "global");
+          if (zoneIdx !== -1) {
+            setGradingTabActive(zoneIdx, false);
+          }
+        }
+      });
+    });
+
+    // Touch/Mouse swipe carousel gesture logic
+    let startX = 0;
+    let currentX = 0;
+    let isDraggingTrack = false;
+    let trackTransformStart = 0;
+
+    if (cgCarousel && cgCarouselTrack) {
+      const getX = (e: MouseEvent | TouchEvent) => {
+        return "touches" in e ? e.touches[0].clientX : e.clientX;
+      };
+
+      const startSwipe = (e: MouseEvent | TouchEvent) => {
+        // Skip swipe if clicked inside a color wheel to allow dragging dot
+        const target = e.target as HTMLElement;
+        if (target.closest(".cg-color-wheel") || target.closest(".cg-wheel-dot")) return;
+
+        isDraggingTrack = true;
+        startX = getX(e);
+        trackTransformStart = -activeZoneIndex * cgCarousel.clientWidth;
+        cgCarouselTrack.style.transition = "none";
+
+        window.addEventListener("mousemove", moveSwipe);
+        window.addEventListener("mouseup", endSwipe);
+        window.addEventListener("touchmove", moveSwipe, { passive: true });
+        window.addEventListener("touchend", endSwipe, { passive: true });
+      };
+
+      const moveSwipe = (e: MouseEvent | TouchEvent) => {
+        if (!isDraggingTrack) return;
+        currentX = getX(e);
+        const diff = currentX - startX;
+        const transformX = trackTransformStart + diff;
+        cgCarouselTrack.style.transform = `translateX(${transformX}px)`;
+      };
+
+      const endSwipe = (e: MouseEvent | TouchEvent) => {
+        if (!isDraggingTrack) return;
+        isDraggingTrack = false;
+        cgCarouselTrack.style.transition = "";
+
+        window.removeEventListener("mousemove", moveSwipe);
+        window.removeEventListener("mouseup", endSwipe);
+        window.removeEventListener("touchmove", moveSwipe);
+        window.removeEventListener("touchend", endSwipe);
+        
+        const diff = currentX - startX;
+        const threshold = cgCarousel.clientWidth * 0.18; // 18% client width threshold to swipe
+        
+        if (diff < -threshold && activeZoneIndex < zones.length - 1) {
+          activeZoneIndex++;
+        } else if (diff > threshold && activeZoneIndex > 0) {
+          activeZoneIndex--;
+        }
+        
+        setGradingTabActive(activeZoneIndex);
+      };
+
+      cgCarousel.addEventListener("mousedown", startSwipe);
+      cgCarousel.addEventListener("touchstart", startSwipe, { passive: true });
+    }
+
+    // Setup drag logic for each color wheel
+    zones.forEach((zone) => {
+      const wheel = document.querySelector(`.cg-color-wheel[data-wheel-zone="${zone}"]`) as HTMLElement;
+      const dot = document.getElementById(`dot${zone.charAt(0).toUpperCase() + zone.slice(1)}`) as HTMLElement;
+      const valLabel = document.getElementById(`val${zone.charAt(0).toUpperCase() + zone.slice(1)}`);
+
+      if (!wheel || !dot) return;
+
+      let isDraggingDot = false;
+
+      const updateDotFromCoords = (clientX: number, clientY: number) => {
+        const rect = wheel.getBoundingClientRect();
+        const cx = rect.width / 2;
+        const cy = rect.height / 2;
+        
+        const x = clientX - rect.left - cx;
+        const y = clientY - rect.top - cy;
+        
+        let dist = Math.sqrt(x*x + y*y);
+        const radius = rect.width / 2;
+        
+        // Clamp inside wheel
+        let angle = Math.atan2(y, x) * (180 / Math.PI);
+        if (angle < 0) angle += 360;
+        
+        let sat = Math.min(100, Math.round((dist / radius) * 100));
+        let hue = Math.round((360 - angle + 90) % 360); // calibrated to match green top standard
+
+        // Clamp dot coordinates to radius
+        const dotDist = Math.min(radius, dist);
+        const rad = angle * (Math.PI / 180);
+        const dotX = Math.cos(rad) * dotDist;
+        const dotY = Math.sin(rad) * dotDist;
+
+        dot.style.transform = `translate(calc(-50% + ${dotX}px), calc(-50% + ${dotY}px))`;
+        
+        // Update state
+        colorGradingState[zone as keyof typeof colorGradingState].hue = hue;
+        colorGradingState[zone as keyof typeof colorGradingState].sat = sat;
+        
+        if (valLabel) {
+          valLabel.textContent = `H: ${hue}° S: ${sat}%`;
+        }
+
+        renderPreviewColorGrade();
+      };
+
+      const dragMove = (e: MouseEvent | TouchEvent) => {
+        if (!isDraggingDot) return;
+        const clientX = "touches" in e ? e.touches[0].clientX : e.clientX;
+        const clientY = "touches" in e ? e.touches[0].clientY : e.clientY;
+        updateDotFromCoords(clientX, clientY);
+      };
+
+      const dragEnd = () => {
+        if (isDraggingDot) {
+          isDraggingDot = false;
+          window.removeEventListener("mousemove", dragMove);
+          window.removeEventListener("mouseup", dragEnd);
+          window.removeEventListener("touchmove", dragMove);
+          window.removeEventListener("touchend", dragEnd);
+          clickSound();
+        }
+      };
+
+      const startDrag = (e: MouseEvent | TouchEvent) => {
+        e.stopPropagation();
+        isDraggingDot = true;
+        
+        window.addEventListener("mousemove", dragMove);
+        window.addEventListener("mouseup", dragEnd);
+        window.addEventListener("touchmove", dragMove, { passive: true });
+        window.addEventListener("touchend", dragEnd, { passive: true });
+
+        const clientX = "touches" in e ? e.touches[0].clientX : e.clientX;
+        const clientY = "touches" in e ? e.touches[0].clientY : e.clientY;
+        updateDotFromCoords(clientX, clientY);
+      };
+
+      wheel.addEventListener("mousedown", startDrag);
+      wheel.addEventListener("touchstart", startDrag, { passive: true });
+      window.addEventListener("touchend", dragEnd, { passive: true });
+    });
+
+    // Synchronize Luminance Sliders
+    const lumMapping = [
+      { inline: sliderGlobalLum, panel: sliderPanelGlobalLum, valInline: valGlobalLum, valPanel: valLumPanelGlobal, zone: "global" },
+      { inline: sliderShadowsLum, panel: sliderPanelShadowsLum, valInline: valShadowsLum, valPanel: valLumPanelShadows, zone: "shadows" },
+      { inline: sliderMidtonesLum, panel: sliderPanelMidtonesLum, valInline: valMidtonesLum, valPanel: valLumPanelMidtones, zone: "midtones" },
+      { inline: sliderHighlightsLum, panel: sliderPanelHighlightsLum, valInline: valHighlightsLum, valPanel: valLumPanelHighlights, zone: "highlights" }
+    ];
+
+    lumMapping.forEach((map) => {
+      const syncValues = (val: string) => {
+        const num = parseInt(val);
+        const display = num > 0 ? `+${num}` : (num === 0 ? "±0" : `${num}`);
+        
+        if (map.valInline) map.valInline.textContent = display;
+        if (map.valPanel) map.valPanel.textContent = display;
+
+        if (map.valInline) {
+          if (num !== 0) map.valInline.classList.add("highlighted");
+          else map.valInline.classList.remove("highlighted");
+        }
+        if (map.valPanel) {
+          if (num !== 0) map.valPanel.classList.add("highlighted");
+          else map.valPanel.classList.remove("highlighted");
+        }
+
+        colorGradingState[map.zone as keyof typeof colorGradingState].lum = num;
+        renderPreviewColorGrade();
+      };
+
+      if (map.inline) {
+        map.inline.addEventListener("input", () => {
+          if (map.panel) map.panel.value = map.inline.value;
+          syncValues(map.inline.value);
+        });
+        map.inline.addEventListener("change", () => clickSound());
+      }
+
+      if (map.panel) {
+        map.panel.addEventListener("input", () => {
+          if (map.inline) map.inline.value = map.panel.value;
+          syncValues(map.panel.value);
+        });
+        map.panel.addEventListener("change", () => clickSound());
+      }
     });
 
     // --- Retro 4:3 Cropper Implementation ---
@@ -1770,11 +2509,66 @@ import Footer from "../components/Footer.astro";
       sliderVignette.value = "85";
       sliderGlitch.value = "20";
 
+      // Reset Brightness & Contrast sliders
+      if (sliderBrightness) sliderBrightness.value = "0";
+      if (sliderContrast) sliderContrast.value = "0";
+
       // Trigger input event to update variables
       sliderScanlines.dispatchEvent(new Event("input"));
       sliderGrain.dispatchEvent(new Event("input"));
       sliderVignette.dispatchEvent(new Event("input"));
       sliderGlitch.dispatchEvent(new Event("input"));
+      if (sliderBrightness) sliderBrightness.dispatchEvent(new Event("input"));
+      if (sliderContrast) sliderContrast.dispatchEvent(new Event("input"));
+
+      // Reset Color Grading State
+      colorGradingState = {
+        global: { hue: 0, sat: 0, lum: 0 },
+        shadows: { hue: 0, sat: 0, lum: 0 },
+        midtones: { hue: 0, sat: 0, lum: 0 },
+        highlights: { hue: 0, sat: 0, lum: 0 }
+      };
+
+      // Reset wheel UI dots to center and label text
+      zones.forEach((zone) => {
+        const dot = document.getElementById(`dot${zone.charAt(0).toUpperCase() + zone.slice(1)}`);
+        if (dot) dot.style.transform = `translate(-50%, -50%)`;
+        const valLabel = document.getElementById(`val${zone.charAt(0).toUpperCase() + zone.slice(1)}`);
+        if (valLabel) valLabel.textContent = `H: 0° S: 0%`;
+      });
+
+      // Reset all Luminance sliders
+      const allLumInputs = [
+        sliderGlobalLum, sliderShadowsLum, sliderMidtonesLum, sliderHighlightsLum,
+        sliderPanelGlobalLum, sliderPanelShadowsLum, sliderPanelMidtonesLum, sliderPanelHighlightsLum
+      ];
+      allLumInputs.forEach((input) => {
+        if (input) {
+          input.value = "0";
+          // Trigger sync display values
+          const num = 0;
+          const display = "±0";
+          const valInline = document.getElementById(`val${input.id.replace("slider", "")}`);
+          const valPanel = document.getElementById(`valLumPanel${input.id.replace("slider", "").replace("Lum", "").replace("Panel", "")}`);
+          if (valInline) {
+            valInline.textContent = display;
+            valInline.classList.remove("highlighted");
+          }
+          if (valPanel) {
+            valPanel.textContent = display;
+            valPanel.classList.remove("highlighted");
+          }
+        }
+      });
+
+      // Clear Color Grading canvas preview
+      if (previewColorGrade) {
+        const gCtx = previewColorGrade.getContext("2d");
+        if (gCtx) gCtx.clearRect(0, 0, previewColorGrade.width, previewColorGrade.height);
+      }
+
+      // Reset to Global wheel tab slide
+      setGradingTabActive(0);
 
       // Reset preset
       const defaultPresetBtn = document.querySelector(
@@ -1915,9 +2709,18 @@ import Footer from "../components/Footer.astro";
         const offsetX = -(destW - exportWidth) / 2;
         const offsetY = -(destH - exportHeight) / 2;
 
+        const bVal = parseInt(sliderBrightness.value);
+        const cVal = parseInt(sliderContrast.value);
+        const bCSS = 1 + (bVal / 100);
+        const cCSS = 1 + (cVal / 100);
+        const filterString = `brightness(${bCSS}) contrast(${cCSS})`;
+
         if (!isRgbActive) {
           // If RGB channel glitch is toggled off, draw the image in one simple pass without chromatic aberration
+          ctx.save();
+          ctx.filter = filterString;
           ctx.drawImage(img, sx, sy, sw, sh, offsetX, offsetY, destW, destH);
+          ctx.restore();
         } else {
           // Calculate chromatic aberration shift matching the preview
           const glitchVal = parseFloat(sliderGlitch.value);
@@ -1930,20 +2733,23 @@ import Footer from "../components/Footer.astro";
           rCanvas.width = exportWidth;
           rCanvas.height = exportHeight;
           const rCtx = rCanvas.getContext("2d");
-          rCtx.drawImage(
-            img,
-            sx,
-            sy,
-            sw,
-            sh,
-            offsetX - shift,
-            offsetY,
-            destW,
-            destH,
-          );
-          rCtx.globalCompositeOperation = "multiply";
-          rCtx.fillStyle = "#ff0000";
-          rCtx.fillRect(0, 0, exportWidth, exportHeight);
+          if (rCtx) {
+            rCtx.filter = filterString;
+            rCtx.drawImage(
+              img,
+              sx,
+              sy,
+              sw,
+              sh,
+              offsetX - shift,
+              offsetY,
+              destW,
+              destH,
+            );
+            rCtx.globalCompositeOperation = "multiply";
+            rCtx.fillStyle = "#ff0000";
+            rCtx.fillRect(0, 0, exportWidth, exportHeight);
+          }
           ctx.drawImage(rCanvas, 0, 0);
 
           // 2. Draw GREEN channel (no shift, multiplied by green) and screen blend
@@ -1952,20 +2758,23 @@ import Footer from "../components/Footer.astro";
           gCanvas.width = exportWidth;
           gCanvas.height = exportHeight;
           const gCtx = gCanvas.getContext("2d");
-          gCtx.drawImage(
-            img,
-            sx,
-            sy,
-            sw,
-            sh,
-            offsetX - shift * 0.5,
-            offsetY + shift * 0.25,
-            destW,
-            destH,
-          );
-          gCtx.globalCompositeOperation = "multiply";
-          gCtx.fillStyle = "#00ff00";
-          gCtx.fillRect(0, 0, exportWidth, exportHeight);
+          if (gCtx) {
+            gCtx.filter = filterString;
+            gCtx.drawImage(
+              img,
+              sx,
+              sy,
+              sw,
+              sh,
+              offsetX - shift * 0.5,
+              offsetY + shift * 0.25,
+              destW,
+              destH,
+            );
+            gCtx.globalCompositeOperation = "multiply";
+            gCtx.fillStyle = "#00ff00";
+            gCtx.fillRect(0, 0, exportWidth, exportHeight);
+          }
           ctx.globalCompositeOperation = "screen";
           ctx.drawImage(gCanvas, 0, 0);
 
@@ -1975,20 +2784,23 @@ import Footer from "../components/Footer.astro";
           bCanvas.width = exportWidth;
           bCanvas.height = exportHeight;
           const bCtx = bCanvas.getContext("2d");
-          bCtx.drawImage(
-            img,
-            sx,
-            sy,
-            sw,
-            sh,
-            offsetX + shift,
-            offsetY,
-            destW,
-            destH,
-          );
-          bCtx.globalCompositeOperation = "multiply";
-          bCtx.fillStyle = "#0000ff";
-          bCtx.fillRect(0, 0, exportWidth, exportHeight);
+          if (bCtx) {
+            bCtx.filter = filterString;
+            bCtx.drawImage(
+              img,
+              sx,
+              sy,
+              sw,
+              sh,
+              offsetX + shift,
+              offsetY,
+              destW,
+              destH,
+            );
+            bCtx.globalCompositeOperation = "multiply";
+            bCtx.fillStyle = "#0000ff";
+            bCtx.fillRect(0, 0, exportWidth, exportHeight);
+          }
           ctx.globalCompositeOperation = "screen";
           ctx.drawImage(bCanvas, 0, 0);
         }
@@ -2000,6 +2812,9 @@ import Footer from "../components/Footer.astro";
         if (activePreset !== "default") {
           applyCanvasFilterPreset(ctx, exportWidth, exportHeight, activePreset);
         }
+
+        // Apply Lightroom-style Color Grading & Luminance adjustments
+        applyExportColorGrading(ctx, exportWidth, exportHeight);
 
         // 5. Draw Inset Box Vignette Shadow (matches CSS box-shadow: inset 0 0 50px rgba(0,0,0,0.85) exactly)
         const vignetteVal = parseFloat(sliderVignette.value);
@@ -2254,6 +3069,98 @@ import Footer from "../components/Footer.astro";
         data[i] = Math.max(0, Math.min(255, adjusted * rFact));
         data[i + 1] = Math.max(0, Math.min(255, adjusted * gFact));
         data[i + 2] = Math.max(0, Math.min(255, adjusted * bFact));
+      }
+      ctx.putImageData(imgData, 0, 0);
+    }
+
+    function applyExportColorGrading(
+      ctx: CanvasRenderingContext2D,
+      w: number,
+      h: number,
+    ) {
+      const g = colorGradingState.global;
+      const s = colorGradingState.shadows;
+      const m = colorGradingState.midtones;
+      const hl = colorGradingState.highlights;
+
+      if (g.sat === 0 && s.sat === 0 && m.sat === 0 && hl.sat === 0 &&
+          g.lum === 0 && s.lum === 0 && m.lum === 0 && hl.lum === 0) {
+        return;
+      }
+
+      const imgData = ctx.getImageData(0, 0, w, h);
+      const data = imgData.data;
+
+      const gTint = hslToRgb(g.hue, 100, 50);
+      const sTint = hslToRgb(s.hue, 100, 50);
+      const mTint = hslToRgb(m.hue, 100, 50);
+      const hlTint = hslToRgb(hl.hue, 100, 50);
+
+      for (let i = 0; i < data.length; i += 4) {
+        const r = data[i];
+        const gCol = data[i + 1];
+        const b = data[i + 2];
+
+        // Luma
+        const y = 0.299 * r + 0.587 * gCol + 0.114 * b;
+
+        // Zone weights
+        const wS = Math.max(0, 1 - y / 128);
+        const wH = Math.max(0, (y - 128) / 128);
+        const wM = Math.max(0, 1 - Math.abs(y - 128) / 128);
+
+        // Opacity weight scale
+        let tr = 0, tg = 0, tb = 0, ta = 0;
+
+        if (g.sat > 0) {
+          const op = (g.sat / 100) * 0.45;
+          tr += gTint.r * op;
+          tg += gTint.g * op;
+          tb += gTint.b * op;
+          ta += op;
+        }
+        if (s.sat > 0) {
+          const op = (s.sat / 100) * 0.45 * wS;
+          tr += sTint.r * op;
+          tg += sTint.g * op;
+          tb += sTint.b * op;
+          ta += op;
+        }
+        if (m.sat > 0) {
+          const op = (m.sat / 100) * 0.45 * wM;
+          tr += mTint.r * op;
+          tg += mTint.g * op;
+          tb += mTint.b * op;
+          ta += op;
+        }
+        if (hl.sat > 0) {
+          const op = (hl.sat / 100) * 0.45 * wH;
+          tr += hlTint.r * op;
+          tg += hlTint.g * op;
+          tb += hlTint.b * op;
+          ta += op;
+        }
+
+        const lChange = (g.lum * 1.0) + (s.lum * wS) + (m.lum * wM) + (hl.lum * wH);
+
+        if (ta > 0) {
+          const normR = tr / ta;
+          const normG = tg / ta;
+          const normB = tb / ta;
+          const maxAlpha = Math.min(0.85, ta);
+
+          data[i] = Math.round(data[i] * (1 - maxAlpha) + normR * maxAlpha);
+          data[i + 1] = Math.round(data[i + 1] * (1 - maxAlpha) + normG * maxAlpha);
+          data[i + 2] = Math.round(data[i + 2] * (1 - maxAlpha) + normB * maxAlpha);
+        }
+
+        if (lChange !== 0) {
+          const lOp = Math.min(0.8, Math.abs(lChange) / 100) * 0.5;
+          const targetColor = lChange > 0 ? 255 : 0;
+          data[i] = Math.round(data[i] * (1 - lOp) + targetColor * lOp);
+          data[i + 1] = Math.round(data[i + 1] * (1 - lOp) + targetColor * lOp);
+          data[i + 2] = Math.round(data[i + 2] * (1 - lOp) + targetColor * lOp);
+        }
       }
       ctx.putImageData(imgData, 0, 0);
     }
