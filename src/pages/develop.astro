@@ -1,0 +1,2212 @@
+---
+// src/pages/develop.astro
+import Layout from "../layouts/Layout.astro";
+import Footer from "../components/Footer.astro";
+---
+
+<Layout
+  title="Develop | Anomaly Film Lab"
+  description="Develop and edit your images into Retro VHS and CRT Analog Horror art"
+>
+  <div class="darkroom-bg-stamps" aria-hidden="true">
+    <div class="bg-stamp stamp-1">RESTRICTED EVIDENCE</div>
+    <div class="bg-stamp stamp-2">DARKROOM DEVELOPER</div>
+    <div class="bg-stamp stamp-3">TAPE T120 SECURE</div>
+    <div class="bg-stamp stamp-4">PROCESSED SIGNAL</div>
+  </div>
+
+  <section class="develop-section">
+    <div class="develop-container">
+      <div class="develop-grid">
+        <!-- Left Panel: CRT Monitor Box -->
+        <div class="develop-preview-panel">
+          <div class="crt-monitor-bezel">
+            <div class="crt-monitor-screen" id="crtScreen">
+              <!-- Placeholder: Blue screen when no image is uploaded -->
+              <div class="crt-placeholder-blue" id="placeholderScreen">
+                <div class="placeholder-vhs-title">SELECT IMAGE</div>
+                <div class="placeholder-vhs-subtitle">
+                  Drag and drop your image here to begin
+                </div>
+              </div>
+
+              <!-- Raw Original Image (shown only when Compare is checked) -->
+              <img
+                id="rawPreview"
+                class="crt-raw-preview hidden"
+                src=""
+                alt="Raw Original Preview"
+              />
+
+              <!-- Processed CRT Filter Image (copied from gallery screenContent) -->
+              <div class="crt-screen-content hidden" id="processedWrapper">
+                <div class="rgb-layer rgb-r" id="layerRed">
+                  <img
+                    id="processedPreviewR"
+                    src=""
+                    alt="Processed Preview Red"
+                  />
+                </div>
+                <div class="rgb-layer rgb-g" id="layerGreen">
+                  <img
+                    id="processedPreviewG"
+                    src=""
+                    alt="Processed Preview Green"
+                  />
+                </div>
+                <div class="rgb-layer rgb-b" id="layerBlue">
+                  <img
+                    id="processedPreviewB"
+                    src=""
+                    alt="Processed Preview Blue"
+                  />
+                </div>
+
+                <!-- Canvas-based effect overlays (matching download algorithm exactly) -->
+                <canvas class="crt-canvas-overlay" id="previewVignette"
+                ></canvas>
+                <canvas class="crt-canvas-overlay" id="previewGlare"></canvas>
+                <canvas class="crt-canvas-overlay" id="previewScanlines"
+                ></canvas>
+                <canvas class="crt-canvas-overlay" id="previewGrain"></canvas>
+              </div>
+
+              <!-- CCTV telemetry OSD Overlay HUD -->
+              <div class="develop-hud-overlay hidden" id="hudOverlay">
+                <div class="hud-corners">
+                  <span class="corner tl"></span>
+                  <span class="corner tr"></span>
+                  <span class="corner bl"></span>
+                  <span class="corner br"></span>
+                </div>
+                <div class="hud-item top-left" id="hudFeedName">
+                  CCTV FEED 99 · DEVELOP
+                </div>
+                <div class="hud-item top-right" id="recIndicator">
+                  <span class="hud-rec-dot">●</span> REC
+                </div>
+                <div class="hud-item bottom-left" id="hudTimecode">
+                  PLAY 0:00:00:00
+                </div>
+                <div class="hud-item bottom-right" id="hudExif">
+                  RAW 16b · F/2.8
+                </div>
+              </div>
+              
+              <!-- Crop Viewfinder Overlay (Draggable/Resizable 4:3 area) -->
+              <div class="crt-crop-overlay hidden" id="cropOverlay">
+                <div class="crop-box" id="cropBox">
+                  <div class="crop-viewfinder-brackets">
+                    <span class="crop-corner tl"></span>
+                    <span class="crop-corner tr"></span>
+                    <span class="crop-corner bl"></span>
+                    <span class="crop-corner br"></span>
+                  </div>
+                  <div class="crop-crosshair">+</div>
+                  <!-- Handles for resizing -->
+                  <div class="crop-handle tl" data-handle="tl"></div>
+                  <div class="crop-handle tr" data-handle="tr"></div>
+                  <div class="crop-handle bl" data-handle="bl"></div>
+                  <div class="crop-handle br" data-handle="br"></div>
+                </div>
+                <!-- Floating action buttons inside crop overlay -->
+                <div class="crop-actions">
+                  <button type="button" class="btn-crop-action btn-crop-apply" id="btnCropApply">
+                    APPLY
+                  </button>
+                  <button type="button" class="btn-crop-action btn-crop-cancel" id="btnCropCancel">
+                    CANCEL
+                  </button>
+                </div>
+              </div>
+            </div>
+            
+            <!-- CRT Bezel Control Bar -->
+            <div
+              class="crt-control-bar disabled-controls"
+              id="crtControlBar"
+              style="opacity: 0.3; pointer-events: none;"
+            >
+              <!-- BEFORE / toggle / AFTER comparison switch -->
+              <div class="bypass-toggle-row">
+                <span class="bypass-label bypass-label-before" id="labelBefore">BEFORE</span>
+                <label class="bypass-toggle">
+                  <input type="checkbox" id="btnBypass" checked />
+                  <span class="bypass-toggle-track">
+                    <span class="bypass-toggle-thumb"></span>
+                  </span>
+                </label>
+                <span class="bypass-label bypass-label-after active" id="labelAfter">AFTER</span>
+              </div>
+              
+              <!-- Retro Crop Button (Icon only, placed on the right of the control bar) -->
+              <button
+                type="button"
+                class="btn-retro-crop"
+                id="btnCropToggle"
+                title="Crop Image"
+              >
+                <svg
+                  class="crop-icon"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                  aria-hidden="true"
+                >
+                  <path d="M6 2v14a2 2 0 0 0 2 2h14" stroke-linecap="round" stroke-linejoin="round"/>
+                  <path d="M18 22V8a2 2 0 0 0-2-2H2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Panel: Settings Dashboard -->
+        <div class="develop-controls-panel">
+          <div class="panel-header-badge">DEVELOPER MODE</div>
+          <h2>Retro Image Processor</h2>
+          <p class="control-desc">
+            Drag and drop your image or click to upload to apply old CRT monitor
+            and VHS camcorder styles.
+          </p>
+
+          <!-- Drag Uploader Zone -->
+          <div class="uploader-wrapper">
+            <div class="uploader-dropzone" id="uploadZone">
+              <svg
+                class="upload-icon"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.5"
+              >
+                <path
+                  d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"></path>
+              </svg>
+              <div class="upload-text">Drag & Drop Image Here</div>
+              <div class="upload-hint">or click to browse local files</div>
+            </div>
+            <input type="file" id="fileInput" accept="image/*" class="hidden" />
+          </div>
+
+          <div
+            id="controlsGroup"
+            class="dim-on-focus disabled-controls"
+            style="opacity: 0.3; pointer-events: none;"
+          >
+            <div class="controls-accordion">
+              <!-- Accordion Item 1: Presets -->
+              <div class="accordion-item">
+                <button
+                  class="accordion-header active"
+                  type="button"
+                  aria-expanded="true"
+                  aria-controls="accordionPresets"
+                >
+                  <span class="accordion-title">01 // COLOR SIGNAL PRESETS</span
+                  >
+                  <span class="accordion-arrow">▼</span>
+                </button>
+                <div class="accordion-content expanded" id="accordionPresets">
+                  <div class="accordion-inner">
+                    <p class="accordion-desc">
+                      Select an analog color filter preset to shift the signal
+                      spectrum.
+                    </p>
+                    <div class="presets-grid">
+                      <button class="preset-button active" data-preset="default"
+                        >Default</button
+                      >
+                      <button class="preset-button" data-preset="mono"
+                        >Mono</button
+                      >
+                      <button class="preset-button" data-preset="green"
+                        >Green</button
+                      >
+                      <button class="preset-button" data-preset="amber"
+                        >Amber</button
+                      >
+                      <button class="preset-button" data-preset="sepia"
+                        >Sepia</button
+                      >
+                      <button class="preset-button" data-preset="teal"
+                        >Teal</button
+                      >
+                      <button class="preset-button" data-preset="pink"
+                        >Pink</button
+                      >
+                      <button class="preset-button" data-preset="horror"
+                        >Horror</button
+                      >
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Accordion Item 2: Adjustments -->
+              <div class="accordion-item">
+                <button
+                  class="accordion-header active"
+                  type="button"
+                  aria-expanded="true"
+                  aria-controls="accordionAdjust"
+                >
+                  <span class="accordion-title">02 // CRT ADJUSTMENTS</span>
+                  <span class="accordion-arrow">▼</span>
+                </button>
+                <div class="accordion-content expanded" id="accordionAdjust">
+                  <div class="accordion-inner">
+                    <p class="accordion-desc">
+                      Fine-tune the tube cathode rays, aberration levels, and
+                      grain frequencies.
+                    </p>
+                    <div class="adjustments-wrapper">
+                      <!-- Scanlines -->
+                      <div class="slider-group">
+                        <div class="slider-label-row">
+                          <span class="slider-label-with-icon">
+                            <svg
+                              class="slider-icon"
+                              viewBox="0 0 24 24"
+                              fill="none"
+                              stroke="currentColor"
+                              stroke-width="1.8"
+                              aria-hidden="true"
+                            >
+                              <line x1="3" y1="6" x2="21" y2="6"></line>
+                              <line x1="3" y1="12" x2="21" y2="12"></line>
+                              <line x1="3" y1="18" x2="21" y2="18"></line>
+                            </svg>
+                            <span>Scanlines</span>
+                          </span>
+                          <div class="slider-controls-meta">
+                            <!-- Toggle switch -->
+                            <label class="compact-toggle">
+                              <input
+                                type="checkbox"
+                                id="btnLayerScanlines"
+                                checked
+                              />
+                              <span class="compact-toggle-slider"></span>
+                            </label>
+                            <span class="slider-value" id="valScanlines"
+                              >70%</span
+                            >
+                          </div>
+                        </div>
+                        <input
+                          type="range"
+                          id="sliderScanlines"
+                          min="0"
+                          max="100"
+                          value="70"
+                          class="develop-slider"
+                        />
+                      </div>
+
+                      <!-- Film Grain -->
+                      <div class="slider-group">
+                        <div class="slider-label-row">
+                          <span class="slider-label-with-icon">
+                            <svg
+                              class="slider-icon"
+                              viewBox="0 0 24 24"
+                              fill="none"
+                              stroke="currentColor"
+                              stroke-width="1.8"
+                              aria-hidden="true"
+                            >
+                              <circle cx="5" cy="6" r="1"></circle>
+                              <circle cx="12" cy="5" r="1.2"></circle>
+                              <circle cx="19" cy="7" r="0.8"></circle>
+                              <circle cx="7" cy="13" r="1.5"></circle>
+                              <circle cx="15" cy="12" r="0.9"></circle>
+                              <circle cx="9" cy="19" r="1"></circle>
+                              <circle cx="17" cy="18" r="1.3"></circle>
+                            </svg>
+                            <span>Film Grain</span>
+                          </span>
+                          <div class="slider-controls-meta">
+                            <!-- Toggle switch -->
+                            <label class="compact-toggle">
+                              <input
+                                type="checkbox"
+                                id="btnLayerGrain"
+                                checked
+                              />
+                              <span class="compact-toggle-slider"></span>
+                            </label>
+                            <span class="slider-value" id="valGrain">40%</span>
+                          </div>
+                        </div>
+                        <input
+                          type="range"
+                          id="sliderGrain"
+                          min="0"
+                          max="100"
+                          value="40"
+                          class="develop-slider"
+                        />
+                      </div>
+
+                      <!-- Vignette -->
+                      <div class="slider-group">
+                        <div class="slider-label-row">
+                          <span class="slider-label-with-icon">
+                            <svg
+                              class="slider-icon"
+                              viewBox="0 0 24 24"
+                              fill="none"
+                              stroke="currentColor"
+                              stroke-width="1.8"
+                              aria-hidden="true"
+                            >
+                              <rect x="3" y="3" width="18" height="18" rx="2"
+                              ></rect>
+                              <circle
+                                cx="12"
+                                cy="12"
+                                r="6"
+                                stroke-dasharray="3 3"></circle>
+                            </svg>
+                            <span>Vignette</span>
+                          </span>
+                          <div class="slider-controls-meta">
+                            <!-- Toggle switch -->
+                            <label class="compact-toggle">
+                              <input
+                                type="checkbox"
+                                id="btnLayerVignette"
+                                checked
+                              />
+                              <span class="compact-toggle-slider"></span>
+                            </label>
+                            <span class="slider-value" id="valVignette"
+                              >85%</span
+                            >
+                          </div>
+                        </div>
+                        <input
+                          type="range"
+                          id="sliderVignette"
+                          min="0"
+                          max="100"
+                          value="85"
+                          class="develop-slider"
+                        />
+                      </div>
+
+                      <!-- Glitch -->
+                      <div class="slider-group">
+                        <div class="slider-label-row">
+                          <span class="slider-label-with-icon">
+                            <svg
+                              class="slider-icon"
+                              viewBox="0 0 24 24"
+                              fill="none"
+                              stroke="currentColor"
+                              stroke-width="1.8"
+                              aria-hidden="true"
+                            >
+                              <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"></path>
+                            </svg>
+                            <span>Glitch / Static</span>
+                          </span>
+                          <div class="slider-controls-meta">
+                            <!-- Toggle switch -->
+                            <label class="compact-toggle">
+                              <input type="checkbox" id="btnLayerRGB" checked />
+                              <span class="compact-toggle-slider"></span>
+                            </label>
+                            <span class="slider-value" id="valGlitch">20%</span>
+                          </div>
+                        </div>
+                        <input
+                          type="range"
+                          id="sliderGlitch"
+                          min="0"
+                          max="100"
+                          value="20"
+                          class="develop-slider"
+                        />
+                      </div>
+
+                      <!-- Divider for other overlays -->
+                      <div class="overlays-section-title">
+                        SIGNALS & OVERLAYS
+                      </div>
+
+                      <!-- Additional Overlays Group -->
+                      <div class="overlays-toggle-grid">
+                        <!-- Glare Toggle -->
+                        <div class="compact-toggle-row">
+                          <span class="overlay-toggle-label">
+                            <svg
+                              class="slider-icon"
+                              viewBox="0 0 24 24"
+                              fill="none"
+                              stroke="currentColor"
+                              stroke-width="1.8"
+                              aria-hidden="true"
+                            >
+                              <circle cx="12" cy="12" r="10"></circle>
+                              <path
+                                d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10"
+                              ></path>
+                            </svg>
+                            <span>Cathode Glare (GLR)</span>
+                          </span>
+                          <label class="compact-toggle">
+                            <input type="checkbox" id="btnLayerGlare" checked />
+                            <span class="compact-toggle-slider"></span>
+                          </label>
+                        </div>
+
+                        <!-- HUD Toggle -->
+                        <div class="compact-toggle-row">
+                          <span class="overlay-toggle-label">
+                            <svg
+                              class="slider-icon"
+                              viewBox="0 0 24 24"
+                              fill="none"
+                              stroke="currentColor"
+                              stroke-width="1.8"
+                              aria-hidden="true"
+                            >
+                              <rect
+                                x="2"
+                                y="2"
+                                width="20"
+                                height="20"
+                                rx="2.18"
+                                ry="2.18"></rect>
+                              <line x1="7" y1="2" x2="7" y2="22"></line>
+                              <line x1="17" y1="2" x2="17" y2="22"></line>
+                              <line x1="2" y1="12" x2="22" y2="12"></line>
+                            </svg>
+                            <span>OSD Camera HUD (HUD)</span>
+                          </span>
+                          <label class="compact-toggle">
+                            <input type="checkbox" id="btnLayerHUD" checked />
+                            <span class="compact-toggle-slider"></span>
+                          </label>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <hr class="control-divider" />
+
+            <!-- Action Buttons Row -->
+            <div class="action-buttons-row">
+              <button
+                class="develop-btn-primary"
+                id="btnDevelop"
+                style="flex: 1;"
+              >
+                <span>Download Image</span>
+              </button>
+              <button
+                class="develop-btn-reset"
+                id="btnReset"
+                title="Reset All Settings"
+                aria-label="Reset All Settings"
+              >
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                >
+                  <path
+                    d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"></path>
+                </svg>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <Footer />
+</Layout>
+
+<script>
+  let dragoverListener: any = null;
+  let dragleaveListener: any = null;
+  let dropListener: any = null;
+  let clickListener: any = null;
+  let changeListener: any = null;
+  let slidersListeners: any[] = [];
+  let presetsListeners: any[] = [];
+  let accordionListeners: any[] = [];
+  let resetListener: any = null;
+  let developListener: any = null;
+  let bezelListeners: any[] = [];
+  let cropListeners: any[] = [];
+
+  function initDevelopPage() {
+    const crtScreen = document.getElementById("crtScreen");
+    const placeholderScreen = document.getElementById("placeholderScreen");
+    const uploadZone = document.getElementById("uploadZone");
+    const fileInput = document.getElementById("fileInput") as HTMLInputElement;
+    const rawPreview = document.getElementById(
+      "rawPreview",
+    ) as HTMLImageElement;
+    const processedPreviewR = document.getElementById(
+      "processedPreviewR",
+    ) as HTMLImageElement;
+    const processedPreviewG = document.getElementById(
+      "processedPreviewG",
+    ) as HTMLImageElement;
+    const processedPreviewB = document.getElementById(
+      "processedPreviewB",
+    ) as HTMLImageElement;
+    const layerRed = document.getElementById("layerRed");
+    const layerGreen = document.getElementById("layerGreen");
+    const layerBlue = document.getElementById("layerBlue");
+    const processedWrapper = document.getElementById("processedWrapper");
+    const controlsGroup = document.getElementById("controlsGroup");
+    const hudOverlay = document.getElementById("hudOverlay");
+    const hudTimecode = document.getElementById("hudTimecode");
+    const hudDate = document.getElementById("hudDate");
+
+    // Sliders
+    const sliderScanlines = document.getElementById(
+      "sliderScanlines",
+    ) as HTMLInputElement;
+    const sliderGrain = document.getElementById(
+      "sliderGrain",
+    ) as HTMLInputElement;
+    const sliderVignette = document.getElementById(
+      "sliderVignette",
+    ) as HTMLInputElement;
+    const sliderGlitch = document.getElementById(
+      "sliderGlitch",
+    ) as HTMLInputElement;
+
+    // Slider values indicators
+    const valScanlines = document.getElementById("valScanlines");
+    const valGrain = document.getElementById("valGrain");
+    const valVignette = document.getElementById("valVignette");
+    const valGlitch = document.getElementById("valGlitch");
+
+    // Bezel Controls
+    const btnBypass = document.getElementById("btnBypass");
+    const btnLayerRGB = document.getElementById("btnLayerRGB");
+    const btnLayerScanlines = document.getElementById("btnLayerScanlines");
+    const btnLayerGrain = document.getElementById("btnLayerGrain");
+    const btnLayerVignette = document.getElementById("btnLayerVignette");
+    const btnLayerGlare = document.getElementById("btnLayerGlare");
+    const btnLayerHUD = document.getElementById("btnLayerHUD");
+
+    const btnReset = document.getElementById("btnReset");
+    const btnDevelop = document.getElementById(
+      "btnDevelop",
+    ) as HTMLButtonElement;
+    const presetButtons = document.querySelectorAll(".preset-button");
+
+    if (
+      !crtScreen ||
+      !uploadZone ||
+      !fileInput ||
+      !rawPreview ||
+      !processedPreviewR ||
+      !processedPreviewG ||
+      !processedPreviewB ||
+      !controlsGroup ||
+      !btnBypass
+    )
+      return;
+
+    let isBypassActive = false;
+    let isRgbActive = true;
+    let isScnActive = true;
+    let isGrnActive = true;
+    let isVgnActive = true;
+    let isGlrActive = true;
+    let isHudActive = true;
+
+    // Accordion Toggle Implementation
+    const accordionItems = document.querySelectorAll(".accordion-item");
+    accordionItems.forEach((item) => {
+      const header = item.querySelector(".accordion-header");
+      const content = item.querySelector(".accordion-content");
+      const arrow = item.querySelector(".accordion-arrow");
+      if (header && content && arrow) {
+        const toggleHandler = () => {
+          clickSound();
+          const isExpanded = content.classList.contains("expanded");
+          if (isExpanded) {
+            content.classList.remove("expanded");
+            header.classList.remove("active");
+            header.setAttribute("aria-expanded", "false");
+            arrow.textContent = "▶";
+          } else {
+            content.classList.add("expanded");
+            header.classList.add("active");
+            header.setAttribute("aria-expanded", "true");
+            arrow.textContent = "▼";
+          }
+        };
+        header.addEventListener("click", toggleHandler);
+        accordionListeners.push({ el: header, handler: toggleHandler });
+      }
+    });
+
+    let activePreset = "default";
+    let loadedImageSrc = "";
+    let originalUploadedSrc = "";
+    let timecodeInterval: any = null;
+    let loadedImageFile: File | null = null;
+
+    // Helper: Play mechanical click sound
+    function clickSound() {
+      if ((window as any).vhsAudio) {
+        (window as any).vhsAudio.playMechanicalClick();
+      }
+    }
+
+    // Helper: Play mechanical release sound
+    function releaseSound() {
+      if ((window as any).vhsAudio) {
+        (window as any).vhsAudio.playMechanicalRelease();
+      }
+    }
+
+    // Initialize HUD Clock and Date
+    function startHUDClock() {
+      if (timecodeInterval) clearInterval(timecodeInterval);
+      const startMs = Date.now();
+
+      // Set fixed retro date
+      if (hudDate) {
+        hudDate.textContent = "12 SEP 1996";
+      }
+
+      timecodeInterval = setInterval(() => {
+        if (!hudTimecode) return;
+        const elapsed = Date.now() - startMs;
+        const ms = Math.floor((elapsed % 1000) / 10)
+          .toString()
+          .padStart(2, "0");
+        const secs = Math.floor((elapsed / 1000) % 60)
+          .toString()
+          .padStart(2, "0");
+        const mins = Math.floor((elapsed / 60000) % 60)
+          .toString()
+          .padStart(2, "0");
+        hudTimecode.textContent = `PLAY 0:${mins}:${secs}:${ms}`;
+      }, 33);
+    }
+
+    function stopHUDClock() {
+      if (timecodeInterval) {
+        clearInterval(timecodeInterval);
+        timecodeInterval = null;
+      }
+    }
+
+    // Drag-and-drop listeners
+    dragoverListener = (e: DragEvent) => {
+      e.preventDefault();
+      uploadZone.classList.add("dragover");
+    };
+    uploadZone.addEventListener("dragover", dragoverListener);
+
+    dragleaveListener = (e: DragEvent) => {
+      e.preventDefault();
+      uploadZone.classList.remove("dragover");
+    };
+    uploadZone.addEventListener("dragleave", dragleaveListener);
+
+    dropListener = (e: DragEvent) => {
+      e.preventDefault();
+      uploadZone.classList.remove("dragover");
+      if (e.dataTransfer && e.dataTransfer.files.length > 0) {
+        const file = e.dataTransfer.files[0];
+        if (file.type.startsWith("image/")) {
+          handleImageUpload(file);
+        }
+      }
+    };
+    uploadZone.addEventListener("drop", dropListener);
+
+    clickListener = () => {
+      fileInput.click();
+    };
+    uploadZone.addEventListener("click", clickListener);
+
+    changeListener = (e: Event) => {
+      if (fileInput.files && fileInput.files.length > 0) {
+        handleImageUpload(fileInput.files[0]);
+      }
+    };
+    fileInput.addEventListener("change", changeListener);
+
+    // Image loading
+    function handleImageUpload(file: File) {
+      loadedImageFile = file;
+      const reader = new FileReader();
+
+      reader.onload = (e) => {
+        if (e.target && typeof e.target.result === "string") {
+          loadedImageSrc = e.target.result;
+          originalUploadedSrc = loadedImageSrc;
+          rawPreview.src = loadedImageSrc;
+          processedPreviewR.src = loadedImageSrc;
+          processedPreviewG.src = loadedImageSrc;
+          processedPreviewB.src = loadedImageSrc;
+          deactivateCropMode();
+
+          // Sound effect for tape insertion
+          if ((window as any).vhsAudio) {
+            (window as any).vhsAudio.playTapeInsert();
+            // Start optical scanner whine shortly after to feel like processing
+            setTimeout(() => {
+              (window as any).vhsAudio.playScannerWhine();
+            }, 600);
+          }
+
+          // Transition screens
+          if (placeholderScreen) placeholderScreen.classList.add("hidden");
+          if (processedWrapper) processedWrapper.classList.remove("hidden");
+
+          // Re-apply layer visual states based on switcher toggles
+          if (isScnActive)
+            document
+              .getElementById("previewScanlines")
+              ?.classList.remove("hidden");
+          else
+            document
+              .getElementById("previewScanlines")
+              ?.classList.add("hidden");
+
+          if (isGrnActive)
+            document.getElementById("previewGrain")?.classList.remove("hidden");
+          else document.getElementById("previewGrain")?.classList.add("hidden");
+
+          if (isVgnActive)
+            document
+              .getElementById("previewVignette")
+              ?.classList.remove("hidden");
+          else
+            document.getElementById("previewVignette")?.classList.add("hidden");
+
+          if (isGlrActive)
+            document.getElementById("previewGlare")?.classList.remove("hidden");
+          else document.getElementById("previewGlare")?.classList.add("hidden");
+
+          if (isHudActive) {
+            hudOverlay?.classList.remove("hidden");
+          } else {
+            hudOverlay?.classList.add("hidden");
+          }
+
+          // Enable controls dashboard
+          controlsGroup.classList.remove("disabled-controls");
+          controlsGroup.style.opacity = "1";
+          controlsGroup.style.pointerEvents = "auto";
+
+          // Enable Bezel Control Bar
+          const crtControlBar = document.getElementById("crtControlBar");
+          if (crtControlBar) {
+            crtControlBar.classList.remove("disabled-controls");
+            crtControlBar.style.opacity = "1";
+            crtControlBar.style.pointerEvents = "auto";
+          }
+
+          // Reset Compare/Bypass state to AFTER mode
+          isBypassActive = false;
+          if (btnBypass) (btnBypass as HTMLInputElement).checked = true;
+          const labelBeforeEl = document.getElementById("labelBefore");
+          const labelAfterEl = document.getElementById("labelAfter");
+          if (labelBeforeEl) labelBeforeEl.classList.remove("active");
+          if (labelAfterEl) labelAfterEl.classList.add("active");
+          processedWrapper?.classList.remove("hidden");
+          rawPreview?.classList.remove("hidden");
+          processedWrapper?.classList.remove("bypass-hidden");
+          rawPreview?.classList.remove("bypass-visible");
+
+          startHUDClock();
+        }
+      };
+
+      reader.readAsDataURL(file);
+    }
+
+    // Bezel Bypass Toggle listener (checkbox-based)
+    const labelBefore = document.getElementById("labelBefore");
+    const labelAfter = document.getElementById("labelAfter");
+
+    const toggleBypassHandler = () => {
+      clickSound();
+      // checked = AFTER (processed), unchecked = BEFORE (original)
+      const isAfterMode = (btnBypass as HTMLInputElement).checked;
+      isBypassActive = !isAfterMode;
+
+      // Update labels
+      if (labelBefore && labelAfter) {
+        labelBefore.classList.toggle("active", !isAfterMode);
+        labelAfter.classList.toggle("active", isAfterMode);
+      }
+
+      // Play VHS glitch flash on the CRT screen
+      if (crtScreen) {
+        crtScreen.classList.remove("bypass-glitch-flash");
+        void crtScreen.offsetWidth; // Force reflow to restart animation
+        crtScreen.classList.add("bypass-glitch-flash");
+        setTimeout(() => crtScreen.classList.remove("bypass-glitch-flash"), 350);
+      }
+
+      // Enable transition on processedWrapper
+      processedWrapper?.classList.add("bypass-fading");
+
+      if (isBypassActive) {
+        // Crossfade: hide processed, show raw
+        processedWrapper?.classList.add("bypass-hidden");
+        rawPreview?.classList.add("bypass-visible");
+        hudOverlay?.classList.add("hidden");
+      } else {
+        // Crossfade: show processed, hide raw
+        processedWrapper?.classList.remove("bypass-hidden");
+        rawPreview?.classList.remove("bypass-visible");
+        if (isHudActive && loadedImageSrc) {
+          hudOverlay?.classList.remove("hidden");
+        }
+      }
+    };
+    btnBypass.addEventListener("change", toggleBypassHandler);
+    bezelListeners.push({ el: btnBypass, event: "change", handler: toggleBypassHandler });
+
+    // Setup helper for layer checkbox toggles
+    function setupLayerToggle(
+      checkbox: HTMLInputElement | null,
+      elementToToggle: HTMLElement | null,
+      setFlag: (val: boolean) => void,
+      onToggle?: (active: boolean) => void,
+    ) {
+      if (!checkbox) return;
+      const handler = () => {
+        clickSound();
+        const active = checkbox.checked;
+        setFlag(active);
+
+        if (active) {
+          elementToToggle?.classList.remove("hidden");
+        } else {
+          elementToToggle?.classList.add("hidden");
+        }
+
+        if (onToggle) onToggle(active);
+      };
+      checkbox.addEventListener("change", handler);
+      bezelListeners.push({ el: checkbox, event: "change", handler });
+    }
+
+    // Bind each layer toggle button
+    setupLayerToggle(
+      btnLayerRGB as HTMLInputElement,
+      null,
+      (val) => {
+        isRgbActive = val;
+      },
+      (active) => {
+        // Trigger glitch slider to update preview translates
+        sliderGlitch.dispatchEvent(new Event("input"));
+      },
+    );
+
+    setupLayerToggle(
+      btnLayerScanlines as HTMLInputElement,
+      document.getElementById("previewScanlines"),
+      (val) => {
+        isScnActive = val;
+      },
+    );
+    setupLayerToggle(
+      btnLayerGrain as HTMLInputElement,
+      document.getElementById("previewGrain"),
+      (val) => {
+        isGrnActive = val;
+      },
+    );
+    setupLayerToggle(
+      btnLayerVignette as HTMLInputElement,
+      document.getElementById("previewVignette"),
+      (val) => {
+        isVgnActive = val;
+      },
+    );
+    setupLayerToggle(
+      btnLayerGlare as HTMLInputElement,
+      document.getElementById("previewGlare"),
+      (val) => {
+        isGlrActive = val;
+      },
+    );
+    setupLayerToggle(
+      btnLayerHUD as HTMLInputElement,
+      document.getElementById("hudOverlay"),
+      (val) => {
+        isHudActive = val;
+      },
+    );
+
+    // --- Canvas-based preview rendering (matches download algorithm exactly) ---
+    const canvasGrain = document.getElementById(
+      "previewGrain",
+    ) as HTMLCanvasElement;
+    const canvasScanlines = document.getElementById(
+      "previewScanlines",
+    ) as HTMLCanvasElement;
+    const canvasVignette = document.getElementById(
+      "previewVignette",
+    ) as HTMLCanvasElement;
+    const canvasGlare = document.getElementById(
+      "previewGlare",
+    ) as HTMLCanvasElement;
+
+    // Get the preview screen dimensions for canvas sizing
+    function getPreviewSize(): { w: number; h: number } {
+      const screen = document.getElementById("crtScreen");
+      if (!screen) return { w: 600, h: 450 };
+      return { w: screen.clientWidth, h: screen.clientHeight };
+    }
+
+    function resizeCanvas(canvas: HTMLCanvasElement, w: number, h: number) {
+      if (canvas.width !== w || canvas.height !== h) {
+        canvas.width = w;
+        canvas.height = h;
+      }
+    }
+
+    // Draw scanlines on preview canvas (same algorithm as export)
+    function renderPreviewScanlines() {
+      if (!canvasScanlines) return;
+      const { w, h } = getPreviewSize();
+      resizeCanvas(canvasScanlines, w, h);
+      const ctx = canvasScanlines.getContext("2d");
+      if (!ctx) return;
+      ctx.clearRect(0, 0, w, h);
+
+      const scanlineVal = parseFloat(sliderScanlines.value);
+      if (scanlineVal <= 0) return;
+
+      const scanlineOpacity = (scanlineVal / 100) * 0.38;
+      const gap = Math.max(2, Math.round(h / 280));
+      const thickness = Math.max(1, Math.round(gap * 0.5));
+      ctx.fillStyle = `rgba(0, 0, 0, ${scanlineOpacity})`;
+      for (let y = 0; y < h; y += gap) {
+        ctx.fillRect(0, y, w, thickness);
+      }
+    }
+
+    // Draw film grain on preview canvas (matching export pixel noise algorithm)
+    // Export adds noise directly to pixel values: data[i] += (random*2-1)*255*grainOpacity
+    // Preview overlays a transparent canvas, so we simulate additive noise with
+    // bright/dark semi-transparent pixels that approximate the same visual result.
+    function renderPreviewGrain() {
+      if (!canvasGrain) return;
+      const { w, h } = getPreviewSize();
+      resizeCanvas(canvasGrain, w, h);
+      const ctx = canvasGrain.getContext("2d");
+      if (!ctx) return;
+      ctx.clearRect(0, 0, w, h);
+
+      const grainVal = parseFloat(sliderGrain.value);
+      if (grainVal <= 0) return;
+
+      const grainOpacity = (grainVal / 100) * 0.18;
+      const imgData = ctx.createImageData(w, h);
+      const data = imgData.data;
+      for (let i = 0; i < data.length; i += 4) {
+        if (Math.random() < 0.8) {
+          // Generate per-channel noise matching export formula
+          const rNoise = (Math.random() * 2 - 1) * grainOpacity;
+          const gNoise = (Math.random() * 2 - 1) * grainOpacity;
+          const bNoise = (Math.random() * 2 - 1) * grainOpacity;
+          // Average noise magnitude determines alpha (visibility)
+          const avgAbs = (Math.abs(rNoise) + Math.abs(gNoise) + Math.abs(bNoise)) / 3;
+          const alpha = Math.min(255, Math.round(avgAbs * 255 * 2.2));
+          // Positive noise = bright pixel, negative = dark pixel
+          data[i]     = rNoise > 0 ? 255 : 0;
+          data[i + 1] = gNoise > 0 ? 255 : 0;
+          data[i + 2] = bNoise > 0 ? 255 : 0;
+          data[i + 3] = alpha;
+        }
+      }
+      ctx.putImageData(imgData, 0, 0);
+    }
+
+    // Draw vignette on preview canvas (same box-shadow inset algorithm as export)
+    function renderPreviewVignette() {
+      if (!canvasVignette) return;
+      const { w, h } = getPreviewSize();
+      resizeCanvas(canvasVignette, w, h);
+      const ctx = canvasVignette.getContext("2d");
+      if (!ctx) return;
+      ctx.clearRect(0, 0, w, h);
+
+      const vignetteVal = parseFloat(sliderVignette.value);
+      if (vignetteVal <= 0) return;
+
+      const vignetteOpacity = (vignetteVal / 100) * 0.85;
+      ctx.save();
+      ctx.shadowColor = `rgba(0, 0, 0, ${vignetteOpacity})`;
+      ctx.shadowBlur = Math.round(Math.min(w, h) * 0.1);
+      ctx.strokeStyle = `rgba(0, 0, 0, ${vignetteOpacity})`;
+      const borderSize = Math.round(Math.min(w, h) * 0.08);
+      ctx.lineWidth = borderSize;
+      ctx.strokeRect(
+        -borderSize / 2,
+        -borderSize / 2,
+        w + borderSize,
+        h + borderSize,
+      );
+      ctx.restore();
+    }
+
+    // Draw glare on preview canvas (same radial gradient algorithm as export)
+    function renderPreviewGlare() {
+      if (!canvasGlare) return;
+      const { w, h } = getPreviewSize();
+      resizeCanvas(canvasGlare, w, h);
+      const ctx = canvasGlare.getContext("2d");
+      if (!ctx) return;
+      ctx.clearRect(0, 0, w, h);
+
+      const vignetteVal = parseFloat(sliderVignette.value);
+      if (vignetteVal <= 0) return;
+
+      const cx = w / 2;
+      const glareOpacity = (vignetteVal / 100) * 0.18;
+      ctx.save();
+      ctx.globalCompositeOperation = "screen";
+      const glareGrad = ctx.createRadialGradient(
+        cx,
+        h * 0.12,
+        0,
+        cx,
+        h * 0.12,
+        Math.max(w, h) * 0.65,
+      );
+      glareGrad.addColorStop(0, `rgba(255, 255, 255, ${glareOpacity})`);
+      glareGrad.addColorStop(1, "rgba(255, 255, 255, 0)");
+      ctx.fillStyle = glareGrad;
+      ctx.fillRect(0, 0, w, h);
+      ctx.restore();
+    }
+
+    // Re-render all canvas overlays
+    function renderAllPreviews() {
+      renderPreviewScanlines();
+      renderPreviewGrain();
+      renderPreviewVignette();
+      renderPreviewGlare();
+    }
+
+    // Slider inputs updating values and triggering canvas re-renders
+    const sliders = [
+      {
+        el: sliderScanlines,
+        valEl: valScanlines,
+        unit: "%",
+        render: renderPreviewScanlines,
+      },
+      {
+        el: sliderGrain,
+        valEl: valGrain,
+        unit: "%",
+        render: renderPreviewGrain,
+      },
+      {
+        el: sliderVignette,
+        valEl: valVignette,
+        unit: "%",
+        render: () => {
+          renderPreviewVignette();
+          renderPreviewGlare();
+        },
+      },
+      {
+        el: sliderGlitch,
+        valEl: valGlitch,
+        unit: "%",
+        render: null as (() => void) | null,
+      },
+    ];
+
+    sliders.forEach((slider) => {
+      if (!slider.el || !slider.valEl) return;
+
+      const updateSliderVal = () => {
+        const val = slider.el.value;
+        slider.valEl!.textContent = `${val}${slider.unit}`;
+
+        // Handle glitch / RGB channel split
+        if (slider.el === sliderGlitch) {
+          const glitchVal = isRgbActive ? parseFloat(val) : 0;
+          const shiftVal = glitchVal * 0.15;
+          if (layerRed && layerBlue) {
+            layerRed.style.transform = `translateX(${-shiftVal}px) scale(1.02)`;
+            layerBlue.style.transform = `translateX(${shiftVal}px) scale(1.02)`;
+            if (layerGreen) {
+              layerGreen.style.transform = `translate(${shiftVal * -0.5}px, ${shiftVal * 0.25}px) scale(1.02)`;
+            }
+          }
+        }
+
+        // Re-render the corresponding canvas
+        if (slider.render) slider.render();
+      };
+
+      const inputHandler = () => {
+        updateSliderVal();
+      };
+
+      const changeHandler = () => {
+        clickSound();
+      };
+
+      slider.el.addEventListener("input", inputHandler);
+      slider.el.addEventListener("change", changeHandler);
+
+      // Store reference to clean up
+      slidersListeners.push({ el: slider.el, inputHandler, changeHandler });
+
+      // Init
+      updateSliderVal();
+    });
+
+    // Initial render of all canvas overlays
+    renderAllPreviews();
+
+    // Preset color buttons
+    presetButtons.forEach((btn) => {
+      const clickHandler = () => {
+        clickSound();
+        presetButtons.forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        activePreset = btn.getAttribute("data-preset") || "default";
+
+        // Remove existing filter classes
+        if (processedWrapper) {
+          processedWrapper.className = "split-image-wrapper image-processed";
+          if (activePreset !== "default") {
+            processedWrapper.classList.add(`filter-${activePreset}`);
+          }
+        }
+      };
+      btn.addEventListener("click", clickHandler);
+      presetsListeners.push({ el: btn, clickHandler });
+    });
+
+    // --- Retro 4:3 Cropper Implementation ---
+    const btnCropToggle = document.getElementById("btnCropToggle");
+    const cropOverlay = document.getElementById("cropOverlay");
+    const cropBox = document.getElementById("cropBox");
+    const btnCropApply = document.getElementById("btnCropApply");
+    const btnCropCancel = document.getElementById("btnCropCancel");
+
+    let isCropModeActive = false;
+
+    // Viewport box coordinates (in pixels relative to crtScreen)
+    let cropBoxLeft = 0;
+    let cropBoxTop = 0;
+    let cropBoxWidth = 0;
+    let cropBoxHeight = 0;
+
+    // Interaction variables
+    let isDraggingBox = false;
+    let isResizingBox = false;
+    let resizeHandle = "";
+    let dragStartX = 0;
+    let dragStartY = 0;
+    let initialBoxLeft = 0;
+    let initialBoxTop = 0;
+    let initialBoxWidth = 0;
+    let initialBoxHeight = 0;
+
+    // Helper to calculate the bounds of the image inside crtScreen when styled with object-fit: contain
+    const getContainImageBounds = () => {
+      const cw = crtScreen.clientWidth;
+      const ch = crtScreen.clientHeight;
+      const iw = rawPreview.naturalWidth || cw;
+      const ih = rawPreview.naturalHeight || ch;
+
+      const s = Math.min(cw / iw, ch / ih);
+      const dw = iw * s;
+      const dh = ih * s;
+      const ox = (cw - dw) / 2;
+      const oy = (ch - dh) / 2;
+
+      return {
+        x: Math.round(ox),
+        y: Math.round(oy),
+        w: Math.round(dw),
+        h: Math.round(dh),
+        scale: s
+      };
+    };
+
+    // Toggle crop mode
+    const toggleCropMode = () => {
+      if (!loadedImageSrc) return;
+      clickSound();
+      isCropModeActive = !isCropModeActive;
+
+      if (isCropModeActive) {
+        btnCropToggle?.classList.add("active");
+        cropOverlay?.classList.remove("hidden");
+        
+        // Hide normal HUD overlay during crop so it doesn't distract
+        hudOverlay?.classList.add("hidden");
+
+        // Turn on contain mode for the preview image
+        rawPreview?.classList.add("crop-contain-mode");
+        processedWrapper?.classList.add("bypass-hidden");
+
+        // Get bounds of the contained image
+        const bounds = getContainImageBounds();
+
+        // Size crop box to 80% of the CONTAINED image area
+        cropBoxWidth = Math.round(bounds.w * 0.8);
+        cropBoxHeight = Math.round(cropBoxWidth * (3/4));
+        
+        // If 4:3 box height exceeds image height, shrink it to fit image height
+        if (cropBoxHeight > bounds.h) {
+          cropBoxHeight = Math.round(bounds.h * 0.9);
+          cropBoxWidth = Math.round(cropBoxHeight * (4/3));
+        }
+
+        cropBoxLeft = Math.round(bounds.x + (bounds.w - cropBoxWidth) / 2);
+        cropBoxTop = Math.round(bounds.y + (bounds.h - cropBoxHeight) / 2);
+
+        updateCropBoxDOM();
+      } else {
+        deactivateCropMode();
+      }
+    };
+
+    const deactivateCropMode = () => {
+      isCropModeActive = false;
+      btnCropToggle?.classList.remove("active");
+      cropOverlay?.classList.add("hidden");
+      
+      // Remove contain mode
+      rawPreview?.classList.remove("crop-contain-mode");
+      if (!isBypassActive) {
+        processedWrapper?.classList.remove("bypass-hidden");
+      }
+
+      // Restore HUD overlay if active
+      if (isHudActive && loadedImageSrc && !isBypassActive) {
+        hudOverlay?.classList.remove("hidden");
+      }
+    };
+
+    const updateCropBoxDOM = () => {
+      if (!cropBox) return;
+      cropBox.style.left = `${cropBoxLeft}px`;
+      cropBox.style.top = `${cropBoxTop}px`;
+      cropBox.style.width = `${cropBoxWidth}px`;
+      cropBox.style.height = `${cropBoxHeight}px`;
+    };
+
+    // Crop box dragging and resizing mouse/touch handlers
+    const onMouseDown = (e: MouseEvent | TouchEvent) => {
+      if (!isCropModeActive) return;
+      const clientX = 'touches' in e ? e.touches[0].clientX : e.clientX;
+      const clientY = 'touches' in e ? e.touches[0].clientY : e.clientY;
+      const target = e.target as HTMLElement;
+
+      if (target.classList.contains("crop-handle")) {
+        // Start resizing
+        isResizingBox = true;
+        resizeHandle = target.getAttribute("data-handle") || "";
+        dragStartX = clientX;
+        dragStartY = clientY;
+        initialBoxLeft = cropBoxLeft;
+        initialBoxTop = cropBoxTop;
+        initialBoxWidth = cropBoxWidth;
+        initialBoxHeight = cropBoxHeight;
+        e.preventDefault();
+        e.stopPropagation();
+      } else if (target === cropBox || cropBox.contains(target)) {
+        // Start dragging the selection box
+        isDraggingBox = true;
+        dragStartX = clientX;
+        dragStartY = clientY;
+        initialBoxLeft = cropBoxLeft;
+        initialBoxTop = cropBoxTop;
+        e.preventDefault();
+      }
+    };
+
+    const onMouseMove = (e: MouseEvent | TouchEvent) => {
+      if (!isCropModeActive) return;
+      const clientX = 'touches' in e ? e.touches[0].clientX : e.clientX;
+      const clientY = 'touches' in e ? e.touches[0].clientY : e.clientY;
+
+      // Get contain image bounds
+      const bounds = getContainImageBounds();
+
+      if (isDraggingBox) {
+        const dx = clientX - dragStartX;
+        const dy = clientY - dragStartY;
+
+        let newLeft = initialBoxLeft + dx;
+        let newTop = initialBoxTop + dy;
+
+        // Constraint within image boundaries (bounds.x to bounds.x + bounds.w, etc.)
+        newLeft = Math.max(bounds.x, Math.min(bounds.x + bounds.w - cropBoxWidth, newLeft));
+        newTop = Math.max(bounds.y, Math.min(bounds.y + bounds.h - cropBoxHeight, newTop));
+
+        cropBoxLeft = newLeft;
+        cropBoxTop = newTop;
+        updateCropBoxDOM();
+      } else if (isResizingBox) {
+        const dx = clientX - dragStartX;
+        const dy = clientY - dragStartY;
+        const minSize = 40;
+        let newWidth = initialBoxWidth;
+        let newHeight = initialBoxHeight;
+        let newLeft = initialBoxLeft;
+        let newTop = initialBoxTop;
+
+        if (resizeHandle === "br") {
+          // Bottom-Right Corner
+          let maxW = (bounds.x + bounds.w) - initialBoxLeft;
+          let maxH = (bounds.y + bounds.h) - initialBoxTop;
+          maxW = Math.min(maxW, maxH * (4 / 3));
+
+          newWidth = initialBoxWidth + dx;
+          newWidth = Math.max(minSize, Math.min(maxW, newWidth));
+          newHeight = newWidth * (3 / 4);
+          newLeft = initialBoxLeft;
+          newTop = initialBoxTop;
+        } else if (resizeHandle === "bl") {
+          // Bottom-Left Corner
+          let maxW = initialBoxLeft + initialBoxWidth - bounds.x;
+          let maxH = (bounds.y + bounds.h) - initialBoxTop;
+          maxW = Math.min(maxW, maxH * (4 / 3));
+
+          newWidth = initialBoxWidth - dx;
+          newWidth = Math.max(minSize, Math.min(maxW, newWidth));
+          newHeight = newWidth * (3 / 4);
+          newLeft = (initialBoxLeft + initialBoxWidth) - newWidth;
+          newTop = initialBoxTop;
+        } else if (resizeHandle === "tr") {
+          // Top-Right Corner
+          let maxH = initialBoxTop + initialBoxHeight - bounds.y;
+          let maxW = (bounds.x + bounds.w) - initialBoxLeft;
+          maxH = Math.min(maxH, maxW * (3 / 4));
+
+          newHeight = initialBoxHeight - dy;
+          newHeight = Math.max(minSize * (3 / 4), Math.min(maxH, newHeight));
+          newWidth = newHeight * (4 / 3);
+          newLeft = initialBoxLeft;
+          newTop = (initialBoxTop + initialBoxHeight) - newHeight;
+        } else if (resizeHandle === "tl") {
+          // Top-Left Corner
+          let maxW = initialBoxLeft + initialBoxWidth - bounds.x;
+          let maxH = initialBoxTop + initialBoxHeight - bounds.y;
+
+          if (maxW / (4 / 3) > maxH) {
+            maxW = maxH * (4 / 3);
+          } else {
+            maxH = maxW * (3 / 4);
+          }
+
+          newWidth = initialBoxWidth - dx;
+          newWidth = Math.max(minSize, Math.min(maxW, newWidth));
+          newHeight = newWidth * (3 / 4);
+          newLeft = (initialBoxLeft + initialBoxWidth) - newWidth;
+          newTop = (initialBoxTop + initialBoxHeight) - newHeight;
+        }
+
+        cropBoxLeft = Math.round(newLeft);
+        cropBoxTop = Math.round(newTop);
+        cropBoxWidth = Math.round(newWidth);
+        cropBoxHeight = Math.round(newHeight);
+        updateCropBoxDOM();
+      }
+    };
+
+    const onMouseUp = () => {
+      isDraggingBox = false;
+      isResizingBox = false;
+    };
+
+    // Attach crop listeners
+    btnCropToggle?.addEventListener("click", toggleCropMode);
+    cropListeners.push({ el: btnCropToggle, event: "click", handler: toggleCropMode });
+
+    cropOverlay?.addEventListener("mousedown", onMouseDown);
+    cropListeners.push({ el: cropOverlay, event: "mousedown", handler: onMouseDown });
+
+    cropOverlay?.addEventListener("touchstart", onMouseDown, { passive: false });
+    cropListeners.push({ el: cropOverlay, event: "touchstart", handler: onMouseDown });
+
+    window.addEventListener("mousemove", onMouseMove);
+    cropListeners.push({ el: window, event: "mousemove", handler: onMouseMove });
+
+    window.addEventListener("touchmove", onMouseMove, { passive: false });
+    cropListeners.push({ el: window, event: "touchmove", handler: onMouseMove });
+
+    window.addEventListener("mouseup", onMouseUp);
+    cropListeners.push({ el: window, event: "mouseup", handler: onMouseUp });
+
+    window.addEventListener("touchend", onMouseUp);
+    cropListeners.push({ el: window, event: "touchend", handler: onMouseUp });
+
+    // Cancel Crop Action
+    const cancelCropHandler = () => {
+      clickSound();
+      deactivateCropMode();
+    };
+    btnCropCancel?.addEventListener("click", cancelCropHandler);
+    cropListeners.push({ el: btnCropCancel, event: "click", handler: cancelCropHandler });
+
+    // Apply Crop Action (pixel crop using temporary canvas)
+    const applyCropHandler = () => {
+      if (!loadedImageSrc) return;
+      clickSound();
+
+      const img = new Image();
+      img.onload = () => {
+        const iw = img.naturalWidth;
+        const ih = img.naturalHeight;
+        const cw = crtScreen.clientWidth;
+        const ch = crtScreen.clientHeight;
+
+        // Since we are in contain mode during crop, scale factor is Math.min!
+        const s = Math.min(cw / iw, ch / ih);
+        const dw = iw * s;
+        const dh = ih * s;
+        const ox = (cw - dw) / 2;
+        const oy = (ch - dh) / 2;
+
+        // Map crop box bounds in container to original image coordinates
+        let rx = (cropBoxLeft - ox) / s;
+        let ry = (cropBoxTop - oy) / s;
+        let rw = cropBoxWidth / s;
+        let rh = cropBoxHeight / s;
+
+        // Clamp crop bounds to original image boundaries
+        rx = Math.max(0, Math.min(iw, rx));
+        ry = Math.max(0, Math.min(ih, ry));
+        rw = Math.max(10, Math.min(iw - rx, rw));
+        rh = Math.max(10, Math.min(ih - ry, rh));
+
+        // Create a temporary canvas to draw the cropped image
+        const tempCanvas = document.createElement("canvas");
+        tempCanvas.width = rw;
+        tempCanvas.height = rh;
+        const tempCtx = tempCanvas.getContext("2d");
+        if (tempCtx) {
+          tempCtx.drawImage(img, rx, ry, rw, rh, 0, 0, rw, rh);
+          const croppedBase64 = tempCanvas.toDataURL("image/webp", 0.95);
+
+          // Set the cropped image as the active loadedImageSrc
+          loadedImageSrc = croppedBase64;
+          rawPreview.src = loadedImageSrc;
+          processedPreviewR.src = loadedImageSrc;
+          processedPreviewG.src = loadedImageSrc;
+          processedPreviewB.src = loadedImageSrc;
+
+          // Re-render all canvas previews with the new cropped size!
+          renderAllPreviews();
+        }
+
+        deactivateCropMode();
+      };
+      img.src = loadedImageSrc;
+    };
+    btnCropApply?.addEventListener("click", applyCropHandler);
+    cropListeners.push({ el: btnCropApply, event: "click", handler: applyCropHandler });
+
+    // Reset button
+    resetListener = () => {
+      releaseSound();
+
+      // Reset cropping
+      deactivateCropMode();
+      if (originalUploadedSrc) {
+        loadedImageSrc = originalUploadedSrc;
+        rawPreview.src = loadedImageSrc;
+        processedPreviewR.src = loadedImageSrc;
+        processedPreviewG.src = loadedImageSrc;
+        processedPreviewB.src = loadedImageSrc;
+        renderAllPreviews();
+      }
+
+      // Reset sliders to defaults
+      sliderScanlines.value = "70";
+      sliderGrain.value = "40";
+      sliderVignette.value = "85";
+      sliderGlitch.value = "20";
+
+      // Trigger input event to update variables
+      sliderScanlines.dispatchEvent(new Event("input"));
+      sliderGrain.dispatchEvent(new Event("input"));
+      sliderVignette.dispatchEvent(new Event("input"));
+      sliderGlitch.dispatchEvent(new Event("input"));
+
+      // Reset preset
+      const defaultPresetBtn = document.querySelector(
+        '.preset-button[data-preset="default"]',
+      );
+      if (defaultPresetBtn) {
+        (defaultPresetBtn as HTMLButtonElement).click();
+      }
+
+      // Reset Bezel Controls — set to AFTER mode (checked)
+      isBypassActive = false;
+      if (btnBypass) (btnBypass as HTMLInputElement).checked = true;
+      if (labelBefore) labelBefore.classList.remove("active");
+      if (labelAfter) labelAfter.classList.add("active");
+      processedWrapper?.classList.remove("hidden");
+      rawPreview?.classList.remove("hidden");
+      processedWrapper?.classList.remove("bypass-hidden");
+      rawPreview?.classList.remove("bypass-visible");
+
+      // Reset Layer Toggles to active
+      isRgbActive = true;
+      isScnActive = true;
+      isGrnActive = true;
+      isVgnActive = true;
+      isGlrActive = true;
+      isHudActive = true;
+
+      const layerCheckboxes = [
+        btnLayerRGB,
+        btnLayerScanlines,
+        btnLayerGrain,
+        btnLayerVignette,
+        btnLayerGlare,
+        btnLayerHUD,
+      ] as HTMLInputElement[];
+      layerCheckboxes.forEach((cb) => {
+        if (cb) cb.checked = true;
+      });
+
+      // Show all preview overlay elements
+      document.getElementById("previewScanlines")?.classList.remove("hidden");
+      document.getElementById("previewGrain")?.classList.remove("hidden");
+      document.getElementById("previewVignette")?.classList.remove("hidden");
+      document.getElementById("previewGlare")?.classList.remove("hidden");
+      if (loadedImageSrc) {
+        hudOverlay?.classList.remove("hidden");
+      }
+
+      // Re-trigger glitch to restore RGB translations
+      sliderGlitch.dispatchEvent(new Event("input"));
+    };
+    btnReset?.addEventListener("click", resetListener);
+    // Develop & Download Button (Exporting to Canvas)
+    developListener = () => {
+      if (!loadedImageSrc) return;
+
+      // Play photocopier whine sound
+      if ((window as any).vhsAudio) {
+        (window as any).vhsAudio.playScannerWhine();
+        setTimeout(() => {
+          if ((window as any).vhsAudio)
+            (window as any).vhsAudio.playMechanicalClick();
+        }, 1200);
+      }
+
+      btnDevelop.disabled = true;
+      const originalText = btnDevelop.innerHTML;
+      btnDevelop.innerHTML = `<span class="develop-spinner"></span> <span>Developing...</span>`;
+
+      // Create an image object to draw to Canvas
+      const img = new Image();
+      img.crossOrigin = "anonymous";
+      img.src = loadedImageSrc;
+
+      img.onload = () => {
+        // Force 4:3 Aspect Ratio (exactly matching the live CRT screen)
+        const targetAspectRatio = 4 / 3;
+        let exportWidth = img.naturalWidth;
+        let exportHeight = img.naturalHeight;
+
+        if (exportWidth / exportHeight > targetAspectRatio) {
+          exportWidth = Math.round(exportHeight * targetAspectRatio);
+        } else {
+          exportHeight = Math.round(exportWidth / targetAspectRatio);
+        }
+
+        // Capped export size to prevent memory crashes on mobile
+        const maxDimension = 2000;
+        if (exportWidth > maxDimension || exportHeight > maxDimension) {
+          if (exportWidth > exportHeight) {
+            exportHeight = Math.round(
+              (exportHeight * maxDimension) / exportWidth,
+            );
+            exportWidth = maxDimension;
+          } else {
+            exportWidth = Math.round(
+              (exportWidth * maxDimension) / exportHeight,
+            );
+            exportHeight = maxDimension;
+          }
+        }
+
+        // Setup offscreen canvas
+        const canvas = document.createElement("canvas");
+        canvas.width = exportWidth;
+        canvas.height = exportHeight;
+        const ctx = canvas.getContext("2d");
+        if (!ctx) {
+          resetBtnState();
+          return;
+        }
+
+        // Fill background with #000088 (VHS Blue fallback matching the CRT monitor screen background)
+        ctx.fillStyle = "#000088";
+        ctx.fillRect(0, 0, exportWidth, exportHeight);
+
+        // Calculate source crop dimensions for object-fit: cover
+        let sx = 0;
+        let sy = 0;
+        let sw = img.naturalWidth;
+        let sh = img.naturalHeight;
+        if (sw / sh > targetAspectRatio) {
+          const targetWidth = sh * targetAspectRatio;
+          sx = Math.round((sw - targetWidth) / 2);
+          sw = Math.round(targetWidth);
+        } else {
+          const targetHeight = sw / targetAspectRatio;
+          sy = Math.round((sh - targetHeight) / 2);
+          sh = Math.round(targetHeight);
+        }
+
+        ctx.save();
+
+        // Pre-calculate destination sizes scaled by 1.02 (matching the CSS scale(1.02) to crop out edge gaps)
+        const scale = 1.02;
+        const destW = exportWidth * scale;
+        const destH = exportHeight * scale;
+        const offsetX = -(destW - exportWidth) / 2;
+        const offsetY = -(destH - exportHeight) / 2;
+
+        if (!isRgbActive) {
+          // If RGB channel glitch is toggled off, draw the image in one simple pass without chromatic aberration
+          ctx.drawImage(img, sx, sy, sw, sh, offsetX, offsetY, destW, destH);
+        } else {
+          // Calculate chromatic aberration shift matching the preview
+          const glitchVal = parseFloat(sliderGlitch.value);
+          // Proportional shift based on canvas size vs nominal 500px screen preview
+          const shift = Math.round(((glitchVal * 0.15) / 500) * exportWidth);
+
+          // 1. Draw RED channel (shifted left, multiplied by red)
+          const rCanvas = document.createElement("canvas");
+          rCanvas.width = exportWidth;
+          rCanvas.height = exportHeight;
+          const rCtx = rCanvas.getContext("2d");
+          rCtx.drawImage(
+            img,
+            sx,
+            sy,
+            sw,
+            sh,
+            offsetX - shift,
+            offsetY,
+            destW,
+            destH,
+          );
+          rCtx.globalCompositeOperation = "multiply";
+          rCtx.fillStyle = "#ff0000";
+          rCtx.fillRect(0, 0, exportWidth, exportHeight);
+          ctx.drawImage(rCanvas, 0, 0);
+
+          // 2. Draw GREEN channel (no shift, multiplied by green) and screen blend
+          // CSS Green uses translate(-0.5 * shiftVal, 0.25 * shiftVal)
+          const gCanvas = document.createElement("canvas");
+          gCanvas.width = exportWidth;
+          gCanvas.height = exportHeight;
+          const gCtx = gCanvas.getContext("2d");
+          gCtx.drawImage(
+            img,
+            sx,
+            sy,
+            sw,
+            sh,
+            offsetX - shift * 0.5,
+            offsetY + shift * 0.25,
+            destW,
+            destH,
+          );
+          gCtx.globalCompositeOperation = "multiply";
+          gCtx.fillStyle = "#00ff00";
+          gCtx.fillRect(0, 0, exportWidth, exportHeight);
+          ctx.globalCompositeOperation = "screen";
+          ctx.drawImage(gCanvas, 0, 0);
+
+          // 3. Draw BLUE channel (shifted right, multiplied by blue) and screen blend
+          // CSS Blue uses translate(shiftVal, 0)
+          const bCanvas = document.createElement("canvas");
+          bCanvas.width = exportWidth;
+          bCanvas.height = exportHeight;
+          const bCtx = bCanvas.getContext("2d");
+          bCtx.drawImage(
+            img,
+            sx,
+            sy,
+            sw,
+            sh,
+            offsetX + shift,
+            offsetY,
+            destW,
+            destH,
+          );
+          bCtx.globalCompositeOperation = "multiply";
+          bCtx.fillStyle = "#0000ff";
+          bCtx.fillRect(0, 0, exportWidth, exportHeight);
+          ctx.globalCompositeOperation = "screen";
+          ctx.drawImage(bCanvas, 0, 0);
+        }
+
+        // Reset to normal composite mode for vignettes, glare, scanlines, noise, and HUD
+        ctx.globalCompositeOperation = "source-over";
+
+        // 4. Apply Color presets (Gray-tints and blends)
+        if (activePreset !== "default") {
+          applyCanvasFilterPreset(ctx, exportWidth, exportHeight, activePreset);
+        }
+
+        // 5. Draw Inset Box Vignette Shadow (matches CSS box-shadow: inset 0 0 50px rgba(0,0,0,0.85) exactly)
+        const vignetteVal = parseFloat(sliderVignette.value);
+        if (vignetteVal > 0 && isVgnActive) {
+          const vignetteOpacity = (vignetteVal / 100) * 0.85;
+          ctx.save();
+          ctx.shadowColor = `rgba(0, 0, 0, ${vignetteOpacity})`;
+          ctx.shadowBlur = Math.round(
+            Math.min(exportWidth, exportHeight) * 0.1,
+          ); // proportional shadow blur
+          ctx.strokeStyle = `rgba(0, 0, 0, ${vignetteOpacity})`;
+
+          // Draw a stroke rect slightly outside canvas boundary so only the inner shadow falls inside
+          const borderSize = Math.round(
+            Math.min(exportWidth, exportHeight) * 0.08,
+          );
+          ctx.lineWidth = borderSize;
+          ctx.strokeRect(
+            -borderSize / 2,
+            -borderSize / 2,
+            exportWidth + borderSize,
+            exportHeight + borderSize,
+          );
+          ctx.restore();
+        }
+
+        // 6. Draw Scanlines (50% duty cycle matching CSS gradient)
+        const scanlineVal = parseFloat(sliderScanlines.value);
+        if (scanlineVal > 0 && isScnActive) {
+          const scanlineOpacity = (scanlineVal / 100) * 0.38; // matching CSS opacity
+          const gap = Math.max(4, Math.round(exportHeight / 280));
+          const thickness = Math.max(1, Math.round(gap * 0.5));
+          ctx.fillStyle = `rgba(0, 0, 0, ${scanlineOpacity})`;
+          for (let y = 0; y < exportHeight; y += gap) {
+            ctx.fillRect(0, y, exportWidth, thickness);
+          }
+        }
+
+        // 7. Draw Color Film Grain (analog color chroma noise matching SVG turbulence)
+        const grainVal = parseFloat(sliderGrain.value);
+        if (grainVal > 0 && isGrnActive) {
+          const grainOpacity = (grainVal / 100) * 0.18;
+          const imgData = ctx.getImageData(0, 0, exportWidth, exportHeight);
+          const data = imgData.data;
+          for (let i = 0; i < data.length; i += 4) {
+            if (Math.random() < 0.8) {
+              const rNoise = (Math.random() * 2 - 1) * 255 * grainOpacity;
+              const gNoise = (Math.random() * 2 - 1) * 255 * grainOpacity;
+              const bNoise = (Math.random() * 2 - 1) * 255 * grainOpacity;
+              data[i] = Math.max(0, Math.min(255, data[i] + rNoise));
+              data[i + 1] = Math.max(0, Math.min(255, data[i + 1] + gNoise));
+              data[i + 2] = Math.max(0, Math.min(255, data[i + 2] + bNoise));
+            }
+          }
+          ctx.putImageData(imgData, 0, 0);
+        }
+
+        // 8. Draw CRT Glass Glare (using screen blend mode on top of scanlines/grain)
+        if (vignetteVal > 0 && isGlrActive) {
+          const cx = exportWidth / 2;
+          const glareOpacity = (vignetteVal / 100) * 0.18;
+
+          ctx.save();
+          ctx.globalCompositeOperation = "screen";
+          const glareGrad = ctx.createRadialGradient(
+            cx,
+            exportHeight * 0.12,
+            0,
+            cx,
+            exportHeight * 0.12,
+            Math.max(exportWidth, exportHeight) * 0.65,
+          );
+          glareGrad.addColorStop(0, `rgba(255, 255, 255, ${glareOpacity})`);
+          glareGrad.addColorStop(1, "rgba(255, 255, 255, 0)");
+          ctx.fillStyle = glareGrad;
+          ctx.fillRect(0, 0, exportWidth, exportHeight);
+          ctx.restore();
+        }
+
+        // 9. Draw Camcorder HUD Overlay (within screen clip)
+        if (isHudActive) {
+          drawCanvasHUD(ctx, exportWidth, exportHeight);
+        }
+
+        ctx.restore(); // Restore state
+
+        // 10. Trigger File Download
+        setTimeout(() => {
+          try {
+            const dataUrl = canvas.toDataURL("image/png");
+            const downloadLink = document.createElement("a");
+            let baseName = "developed-vhs";
+            if (loadedImageFile) {
+              const dotIdx = loadedImageFile.name.lastIndexOf(".");
+              baseName =
+                dotIdx !== -1
+                  ? loadedImageFile.name.slice(0, dotIdx)
+                  : loadedImageFile.name;
+            }
+            downloadLink.download = `${baseName}-vhs.png`;
+            downloadLink.href = dataUrl;
+            document.body.appendChild(downloadLink);
+            downloadLink.click();
+            document.body.removeChild(downloadLink);
+          } catch (e) {
+            console.error("Export download failed: ", e);
+          } finally {
+            resetBtnState();
+            if ((window as any).vhsAudio) {
+              (window as any).vhsAudio.playMechanicalRelease();
+            }
+          }
+        }, 600);
+      };
+
+      img.onerror = () => {
+        resetBtnState();
+      };
+
+      // Reset Button State Helper
+      function resetBtnState() {
+        btnDevelop.disabled = false;
+        btnDevelop.innerHTML = originalText;
+      }
+    };
+    btnDevelop.addEventListener("click", developListener);
+
+    // Canvas Processing Helpers
+    function applyCanvasFilterPreset(
+      ctx: CanvasRenderingContext2D,
+      w: number,
+      h: number,
+      preset: string,
+    ) {
+      const imgData = ctx.getImageData(0, 0, w, h);
+      const data = imgData.data;
+
+      let contrast = 1.0;
+      let brightness = 1.0;
+      let rFact = 1.0,
+        gFact = 1.0,
+        bFact = 1.0;
+
+      switch (preset) {
+        case "mono":
+          contrast = 1.1;
+          break;
+        case "green":
+          contrast = 1.15;
+          brightness = 0.95;
+          rFact = 0.0;
+          gFact = 1.0;
+          bFact = 0.4;
+          break;
+        case "amber":
+          contrast = 1.12;
+          rFact = 1.0;
+          gFact = 0.666;
+          bFact = 0.0;
+          break;
+        case "sepia":
+          contrast = 1.1;
+          rFact = 0.823;
+          gFact = 0.706;
+          bFact = 0.549;
+          break;
+        case "teal":
+          contrast = 1.1;
+          rFact = 0.0;
+          gFact = 0.941;
+          bFact = 1.0;
+          break;
+        case "pink":
+          contrast = 1.1;
+          rFact = 1.0;
+          gFact = 0.467;
+          bFact = 0.666;
+          break;
+        case "horror":
+          contrast = 1.3;
+          brightness = 0.85;
+          rFact = 0.8;
+          gFact = 0.0;
+          bFact = 0.0;
+          break;
+      }
+
+      for (let i = 0; i < data.length; i += 4) {
+        const r = data[i];
+        const g = data[i + 1];
+        const b = data[i + 2];
+
+        const grayscale = 0.299 * r + 0.587 * g + 0.114 * b;
+        let adjusted = grayscale;
+        if (contrast !== 1.0) {
+          adjusted = (adjusted - 127.5) * contrast + 127.5;
+        }
+        adjusted = adjusted * brightness;
+        adjusted = Math.max(0, Math.min(255, adjusted));
+
+        data[i] = Math.max(0, Math.min(255, adjusted * rFact));
+        data[i + 1] = Math.max(0, Math.min(255, adjusted * gFact));
+        data[i + 2] = Math.max(0, Math.min(255, adjusted * bFact));
+      }
+      ctx.putImageData(imgData, 0, 0);
+    }
+
+    function drawCanvasHUD(
+      ctx: CanvasRenderingContext2D,
+      w: number,
+      h: number,
+    ) {
+      ctx.save();
+      // HUD Font size relative to resolution
+      const fontSize = Math.max(16, Math.round(h * 0.032));
+
+      // Use Space Grotesk matching the preview overlay font-family
+      ctx.font = `500 ${fontSize}px "Space Grotesk", "Courier New", Courier, monospace`;
+
+      // Texts in CSS have opacity: 0.65
+      ctx.fillStyle = "rgba(255, 255, 255, 0.65)";
+
+      // Text shadow matching CSS text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.8)
+      ctx.shadowColor = "rgba(0, 0, 0, 0.8)";
+      ctx.shadowBlur = Math.round(fontSize * 0.15);
+      ctx.shadowOffsetX = Math.round(fontSize * 0.08);
+      ctx.shadowOffsetY = Math.round(fontSize * 0.08);
+
+      // Pad text and corner brackets (copied from CSS proportions)
+      const bracketPadding = Math.round(w * 0.022); // corner lines padding
+      const textPadding = Math.round(w * 0.032); // text padding
+
+      // Draw Viewfinder Brackets (CSS corner borders have opacity 0.4)
+      const bracketLen = Math.round(fontSize * 1.2);
+      const bracketThick = Math.max(1.5, Math.round(fontSize * 0.08));
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.4)";
+      ctx.lineWidth = bracketThick;
+      ctx.lineCap = "square";
+
+      // Disable shadow for brackets to match CSS exactly
+      ctx.shadowColor = "transparent";
+      ctx.shadowBlur = 0;
+      ctx.shadowOffsetX = 0;
+      ctx.shadowOffsetY = 0;
+
+      // Top-Left corner
+      ctx.beginPath();
+      ctx.moveTo(bracketPadding, bracketPadding + bracketLen);
+      ctx.lineTo(bracketPadding, bracketPadding);
+      ctx.lineTo(bracketPadding + bracketLen, bracketPadding);
+      ctx.stroke();
+
+      // Top-Right corner
+      ctx.beginPath();
+      ctx.moveTo(w - bracketPadding, bracketPadding + bracketLen);
+      ctx.lineTo(w - bracketPadding, bracketPadding);
+      ctx.lineTo(w - bracketPadding - bracketLen, bracketPadding);
+      ctx.stroke();
+
+      // Bottom-Left corner
+      ctx.beginPath();
+      ctx.moveTo(bracketPadding, h - bracketPadding - bracketLen);
+      ctx.lineTo(bracketPadding, h - bracketPadding);
+      ctx.lineTo(bracketPadding + bracketLen, h - bracketPadding);
+      ctx.stroke();
+
+      // Bottom-Right corner
+      ctx.beginPath();
+      ctx.moveTo(w - bracketPadding, h - bracketPadding - bracketLen);
+      ctx.lineTo(w - bracketPadding, h - bracketPadding);
+      ctx.lineTo(w - bracketPadding - bracketLen, h - bracketPadding);
+      ctx.stroke();
+
+      // Re-enable text shadow for actual texts
+      ctx.shadowColor = "rgba(0, 0, 0, 0.8)";
+      ctx.shadowBlur = Math.round(fontSize * 0.15);
+      ctx.shadowOffsetX = Math.round(fontSize * 0.08);
+      ctx.shadowOffsetY = Math.round(fontSize * 0.08);
+
+      // Set text baseline to top for top OSD lines to align properly
+      ctx.textBaseline = "top";
+
+      // Draw OSD CCTV texts
+      // Top-Left: CCTV FEED name
+      const feedNameStr = "CCTV FEED 99 · DEVELOP";
+      ctx.fillText(feedNameStr, textPadding, textPadding);
+
+      // Top-Right: ● REC
+      const recText = "● ";
+      const recLabel = "REC";
+      const recWidth = ctx.measureText(recLabel).width;
+      const dotWidth = ctx.measureText(recText).width;
+      const trX = w - textPadding - recWidth - dotWidth;
+      const trY = textPadding;
+
+      ctx.fillStyle = "rgba(255, 51, 51, 0.85)"; // Red dot matching CSS rec-dot inside opacity-0.65 container
+      ctx.fillText(recText, trX, trY);
+      ctx.fillStyle = "rgba(255, 255, 255, 0.65)"; // Reset to white-ish OSD text
+      ctx.fillText(recLabel, trX + dotWidth, trY);
+
+      // Set text baseline to bottom for bottom OSD lines
+      ctx.textBaseline = "bottom";
+
+      // Bottom-Left: Timecode
+      let timeStr = "PLAY 0:00:24:12";
+      if (hudTimecode && hudTimecode.textContent) {
+        timeStr = hudTimecode.textContent;
+      }
+      ctx.fillText(timeStr, textPadding, h - textPadding);
+
+      // Bottom-Right: EXIF Data
+      const exifStr = "RAW 16b · F/2.8";
+      const exifWidth = ctx.measureText(exifStr).width;
+      ctx.fillText(exifStr, w - textPadding - exifWidth, h - textPadding);
+
+      ctx.restore();
+    }
+
+    // Expose handleImageUpload to window for testing automation
+    (window as any).handleImageUpload = handleImageUpload;
+  }
+
+  function destroyDevelopPage() {
+    stopAllHUDClocks();
+
+    // Remove listeners
+    const uploadZone = document.getElementById("uploadZone");
+    const fileInput = document.getElementById("fileInput");
+    const btnReset = document.getElementById("btnReset");
+    const btnDevelop = document.getElementById("btnDevelop");
+    const toggleHud = document.getElementById("toggleHud");
+
+    if (uploadZone) {
+      if (dragoverListener)
+        uploadZone.removeEventListener("dragover", dragoverListener);
+      if (dragleaveListener)
+        uploadZone.removeEventListener("dragleave", dragleaveListener);
+      if (dropListener) uploadZone.removeEventListener("drop", dropListener);
+      if (clickListener) uploadZone.removeEventListener("click", clickListener);
+    }
+    if (fileInput && changeListener) {
+      fileInput.removeEventListener("change", changeListener);
+    }
+
+    slidersListeners.forEach((s) => {
+      s.el.removeEventListener("input", s.inputHandler);
+      s.el.removeEventListener("change", s.changeHandler);
+    });
+    slidersListeners = [];
+
+    presetsListeners.forEach((p) => {
+      p.el.removeEventListener("click", p.clickHandler);
+    });
+    presetsListeners = [];
+
+    if (toggleHud && toggleHudListener) {
+      toggleHud.removeEventListener("change", toggleHudListener);
+    }
+    const toggleCompare = document.getElementById("toggleCompare");
+    if (toggleCompare && toggleCompareListener) {
+      toggleCompare.removeEventListener("change", toggleCompareListener);
+    }
+    if (btnReset && resetListener) {
+      btnReset.removeEventListener("click", resetListener);
+    }
+    if (btnDevelop && developListener) {
+      btnDevelop.removeEventListener("click", developListener);
+    }
+
+    accordionListeners.forEach((a) => {
+      a.el.removeEventListener("click", a.handler);
+    });
+    accordionListeners = [];
+
+    bezelListeners.forEach((a) => {
+      const eventName = a.event || "click";
+      a.el.removeEventListener(eventName, a.handler);
+    });
+    bezelListeners = [];
+
+    cropListeners.forEach((c) => {
+      const eventName = c.event || "click";
+      c.el.removeEventListener(eventName, c.handler);
+    });
+    cropListeners = [];
+  }
+
+  function stopAllHUDClocks() {
+    // Clear page-wide intervals
+    const crtScreen = document.getElementById("crtScreen");
+    if (crtScreen) {
+      // Find and stop interval
+      const timerAttr = crtScreen.getAttribute("data-timer-id");
+      if (timerAttr) {
+        clearInterval(parseInt(timerAttr));
+      }
+    }
+  }
+
+  // Astro page loading event lifecycle hook
+  document.addEventListener("astro:page-load", () => {
+    initDevelopPage();
+
+    // Auto-load sample image for testing if ?autoLoad=true is present
+    if (
+      new URLSearchParams(window.location.search).get("autoLoad") === "true"
+    ) {
+      fetch(
+        "/images/Cinematic/651495969_18019297031648530_5482996086584754333_n.webp",
+      )
+        .then((res) => res.blob())
+        .then((blob) => {
+          const file = new File([blob], "target.webp", { type: "image/webp" });
+          if ((window as any).handleImageUpload) {
+            (window as any).handleImageUpload(file);
+          }
+        });
+    }
+  });
+
+  document.addEventListener("astro:before-preparation", () => {
+    destroyDevelopPage();
+  });
+</script>
