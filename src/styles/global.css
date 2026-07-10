@@ -445,10 +445,14 @@ body.focus-active .dim-on-focus {
     top: 80px; /* Default below floating nav header */
     z-index: 1000;
     background: #000000;
-    padding: 12px 0 16px;
+    margin-left: -24px;
+    margin-right: -24px;
+    padding: 12px 24px 16px;
     margin-top: 0;
     border-bottom: 1px solid rgba(255, 255, 255, 0.05);
     transition: top 0.3s cubic-bezier(0.32, 0.72, 0, 1);
+    min-width: 0;
+    box-sizing: border-box;
   }
 
   /* Slide up when navbar is hidden to save vertical space */
@@ -533,6 +537,10 @@ body.focus-active .dim-on-focus {
     display: block !important;
   }
 
+  .controls-accordion.show-color-grading #accordionCG {
+    display: block !important;
+  }
+
   /* Make OSD preview text responsive & prevent wrapping on mobile screens */
   .develop-hud-overlay {
     padding: 8px !important;
@@ -558,6 +566,7 @@ body.focus-active .dim-on-focus {
   .develop-controls-panel {
     padding: 16px !important;
     border-radius: 16px !important;
+    min-width: 0;
   }
 
   .accordion-inner {
@@ -2105,6 +2114,9 @@ input:checked + .toggle-slider:before {
   padding: 16px;
   margin-top: 12px;
   box-sizing: border-box;
+  width: 100%;
+  max-width: 100%;
+  overflow: hidden;
 }
 
 .cg-icon-tabs {
@@ -2156,6 +2168,7 @@ input:checked + .toggle-slider:before {
 .cg-carousel {
   overflow: hidden;
   width: 100%;
+  max-width: 100%;
   touch-action: pan-y;
   position: relative;
   cursor: grab;

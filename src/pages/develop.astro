@@ -223,6 +223,7 @@ import Footer from "../components/Footer.astro";
               <div class="develop-tab-bar" style="display: none;">
                 <button type="button" class="tab-btn active" data-tab="adjustments">Adjustments</button>
                 <button type="button" class="tab-btn" data-tab="presets">Presets</button>
+                <button type="button" class="tab-btn" data-tab="color-grading">Color Grading</button>
               </div>
               
               <!-- Accordion Item 1: Presets -->
@@ -521,176 +522,6 @@ import Footer from "../components/Footer.astro";
                         />
                       </div>
 
-                      <!-- Divider for Color Grading -->
-                      <div class="overlays-section-title">COLOR GRADING</div>
-                      <div class="color-grading-section">
-                        <!-- Icon Tabs (Lightroom Style) -->
-                        <div class="cg-icon-tabs" id="cgTabs">
-                          <!-- Global -->
-                          <button type="button" class="cg-tab-btn active" data-zone="global" title="Global" aria-label="Global Color Grading">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                              <circle cx="12" cy="12" r="10"></circle>
-                              <path d="M12 2a10 10 0 0 0 0 20z" fill="currentColor"></path>
-                            </svg>
-                          </button>
-                          <!-- Shadows -->
-                          <button type="button" class="cg-tab-btn" data-zone="shadows" title="Shadows" aria-label="Shadows Color Grading">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                              <circle cx="12" cy="12" r="10"></circle>
-                              <path d="M12 2v20A10 10 0 0 1 2 12A10 10 0 0 1 12 2z" fill="currentColor"></path>
-                            </svg>
-                          </button>
-                          <!-- Midtones -->
-                          <button type="button" class="cg-tab-btn" data-zone="midtones" title="Midtones" aria-label="Midtones Color Grading">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                              <circle cx="12" cy="12" r="10"></circle>
-                              <path d="M12 2v20A10 10 0 0 1 2 12A10 10 0 0 1 12 2z" fill="currentColor" opacity="0.5"></path>
-                            </svg>
-                          </button>
-                          <!-- Highlights -->
-                          <button type="button" class="cg-tab-btn" data-zone="highlights" title="Highlights" aria-label="Highlights Color Grading">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                              <circle cx="12" cy="12" r="10"></circle>
-                              <path d="M12 2a10 10 0 0 1 0 20z" fill="currentColor"></path>
-                            </svg>
-                          </button>
-                          <!-- Luminance Panel toggler -->
-                          <button type="button" class="cg-tab-btn" data-zone="luminance" title="Luminance" aria-label="Luminance Adjustments">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                              <line x1="8" y1="2" x2="8" y2="22"></line>
-                              <line x1="12" y1="2" x2="12" y2="22"></line>
-                              <line x1="16" y1="2" x2="16" y2="22"></line>
-                            </svg>
-                          </button>
-                        </div>
-
-                        <!-- Swipeable Wheel Carousel -->
-                        <div class="cg-carousel" id="cgCarousel">
-                          <div class="cg-carousel-track" id="cgCarouselTrack">
-                            
-                            <!-- Slide 1: Global -->
-                            <div class="cg-wheel-slide" data-slide-zone="global">
-                              <div class="cg-wheel-wrapper">
-                                <div class="cg-color-wheel" data-wheel-zone="global">
-                                  <div class="cg-wheel-dot" id="dotGlobal"></div>
-                                </div>
-                                <div class="cg-wheel-info">
-                                  <span class="cg-zone-label">โดยรวม (Global)</span>
-                                  <span class="cg-value-label" id="valGlobal">H: 0° S: 0%</span>
-                                </div>
-                              </div>
-                              <!-- Slider for Global Luminance -->
-                              <div class="slider-group cg-wheel-lum">
-                                <div class="slider-label-row">
-                                  <span class="slider-label-with-icon">Luminance</span>
-                                  <span class="slider-value" id="valGlobalLum">±0</span>
-                                </div>
-                                <input type="range" id="sliderGlobalLum" min="-100" max="100" value="0" class="develop-slider" />
-                              </div>
-                            </div>
-
-                            <!-- Slide 2: Shadows -->
-                            <div class="cg-wheel-slide" data-slide-zone="shadows">
-                              <div class="cg-wheel-wrapper">
-                                <div class="cg-color-wheel" data-wheel-zone="shadows">
-                                  <div class="cg-wheel-dot" id="dotShadows"></div>
-                                </div>
-                                <div class="cg-wheel-info">
-                                  <span class="cg-zone-label">เงา (Shadows)</span>
-                                  <span class="cg-value-label" id="valShadows">H: 0° S: 0%</span>
-                                </div>
-                              </div>
-                              <!-- Slider for Shadows Luminance -->
-                              <div class="slider-group cg-wheel-lum">
-                                <div class="slider-label-row">
-                                  <span class="slider-label-with-icon">Luminance</span>
-                                  <span class="slider-value" id="valShadowsLum">±0</span>
-                                </div>
-                                <input type="range" id="sliderShadowsLum" min="-100" max="100" value="0" class="develop-slider" />
-                              </div>
-                            </div>
-
-                            <!-- Slide 3: Midtones -->
-                            <div class="cg-wheel-slide" data-slide-zone="midtones">
-                              <div class="cg-wheel-wrapper">
-                                <div class="cg-color-wheel" data-wheel-zone="midtones">
-                                  <div class="cg-wheel-dot" id="dotMidtones"></div>
-                                </div>
-                                <div class="cg-wheel-info">
-                                  <span class="cg-zone-label">โทนกลาง (Midtones)</span>
-                                  <span class="cg-value-label" id="valMidtones">H: 0° S: 0%</span>
-                                </div>
-                              </div>
-                              <!-- Slider for Midtones Luminance -->
-                              <div class="slider-group cg-wheel-lum">
-                                <div class="slider-label-row">
-                                  <span class="slider-label-with-icon">Luminance</span>
-                                  <span class="slider-value" id="valMidtonesLum">±0</span>
-                                </div>
-                                <input type="range" id="sliderMidtonesLum" min="-100" max="100" value="0" class="develop-slider" />
-                              </div>
-                            </div>
-
-                            <!-- Slide 4: Highlights -->
-                            <div class="cg-wheel-slide" data-slide-zone="highlights">
-                              <div class="cg-wheel-wrapper">
-                                <div class="cg-color-wheel" data-wheel-zone="highlights">
-                                  <div class="cg-wheel-dot" id="dotHighlights"></div>
-                                </div>
-                                <div class="cg-wheel-info">
-                                  <span class="cg-zone-label">ไฮไลต์ (Highlights)</span>
-                                  <span class="cg-value-label" id="valHighlights">H: 0° S: 0%</span>
-                                </div>
-                              </div>
-                              <!-- Slider for Highlights Luminance -->
-                              <div class="slider-group cg-wheel-lum">
-                                <div class="slider-label-row">
-                                  <span class="slider-label-with-icon">Luminance</span>
-                                  <span class="slider-value" id="valHighlightsLum">±0</span>
-                                </div>
-                                <input type="range" id="sliderHighlightsLum" min="-100" max="100" value="0" class="develop-slider" />
-                              </div>
-                            </div>
-
-                          </div>
-                        </div>
-
-                        <!-- Luminance Panel (All Sliders) -->
-                        <div class="cg-lum-panel hidden" id="cgLumPanel">
-                          <!-- Global Lum -->
-                          <div class="slider-group">
-                            <div class="slider-label-row">
-                              <span class="slider-label-with-icon">Global Luminance</span>
-                              <span class="slider-value" id="valLumPanelGlobal">±0</span>
-                            </div>
-                            <input type="range" id="sliderPanelGlobalLum" min="-100" max="100" value="0" class="develop-slider" />
-                          </div>
-                          <!-- Shadows Lum -->
-                          <div class="slider-group">
-                            <div class="slider-label-row">
-                              <span class="slider-label-with-icon">Shadows Luminance</span>
-                              <span class="slider-value" id="valLumPanelShadows">±0</span>
-                            </div>
-                            <input type="range" id="sliderPanelShadowsLum" min="-100" max="100" value="0" class="develop-slider" />
-                          </div>
-                          <!-- Midtones Lum -->
-                          <div class="slider-group">
-                            <div class="slider-label-row">
-                              <span class="slider-label-with-icon">Midtones Luminance</span>
-                              <span class="slider-value" id="valLumPanelMidtones">±0</span>
-                            </div>
-                            <input type="range" id="sliderPanelMidtonesLum" min="-100" max="100" value="0" class="develop-slider" />
-                          </div>
-                          <!-- Highlights Lum -->
-                          <div class="slider-group">
-                            <div class="slider-label-row">
-                              <span class="slider-label-with-icon">Highlights Luminance</span>
-                              <span class="slider-value" id="valLumPanelHighlights">±0</span>
-                            </div>
-                            <input type="range" id="sliderPanelHighlightsLum" min="-100" max="100" value="0" class="develop-slider" />
-                          </div>
-                        </div>
-                      </div>
 
                       <!-- Divider for other overlays -->
                       <div class="overlays-section-title">
@@ -751,6 +582,194 @@ import Footer from "../components/Footer.astro";
                             <input type="checkbox" id="btnLayerHUD" checked />
                             <span class="compact-toggle-slider"></span>
                           </label>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Accordion Item 3: Color Grading -->
+              <div class="accordion-item">
+                <button
+                  class="accordion-header active"
+                  type="button"
+                  aria-expanded="true"
+                  aria-controls="accordionCG"
+                >
+                  <span class="accordion-title">03 // COLOR GRADING</span>
+                  <span class="accordion-arrow">▼</span>
+                </button>
+                <div class="accordion-content expanded" id="accordionCG">
+                  <div class="accordion-inner">
+                    <p class="accordion-desc">
+                      Lightroom-style color grading with zone-based hue, saturation, and luminance controls.
+                    </p>
+                    <div class="color-grading-section">
+                      <!-- Icon Tabs (Lightroom Style) -->
+                      <div class="cg-icon-tabs" id="cgTabs">
+                        <!-- Global -->
+                        <button type="button" class="cg-tab-btn active" data-zone="global" title="Global" aria-label="Global Color Grading">
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="12" r="10"></circle>
+                            <path d="M12 2a10 10 0 0 0 0 20z" fill="currentColor"></path>
+                          </svg>
+                        </button>
+                        <!-- Shadows -->
+                        <button type="button" class="cg-tab-btn" data-zone="shadows" title="Shadows" aria-label="Shadows Color Grading">
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="12" r="10"></circle>
+                            <path d="M12 2v20A10 10 0 0 1 2 12A10 10 0 0 1 12 2z" fill="currentColor"></path>
+                          </svg>
+                        </button>
+                        <!-- Midtones -->
+                        <button type="button" class="cg-tab-btn" data-zone="midtones" title="Midtones" aria-label="Midtones Color Grading">
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="12" r="10"></circle>
+                            <path d="M12 2v20A10 10 0 0 1 2 12A10 10 0 0 1 12 2z" fill="currentColor" opacity="0.5"></path>
+                          </svg>
+                        </button>
+                        <!-- Highlights -->
+                        <button type="button" class="cg-tab-btn" data-zone="highlights" title="Highlights" aria-label="Highlights Color Grading">
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="12" r="10"></circle>
+                            <path d="M12 2a10 10 0 0 1 0 20z" fill="currentColor"></path>
+                          </svg>
+                        </button>
+                        <!-- Luminance Panel toggler -->
+                        <button type="button" class="cg-tab-btn" data-zone="luminance" title="Luminance" aria-label="Luminance Adjustments">
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <line x1="8" y1="2" x2="8" y2="22"></line>
+                            <line x1="12" y1="2" x2="12" y2="22"></line>
+                            <line x1="16" y1="2" x2="16" y2="22"></line>
+                          </svg>
+                        </button>
+                      </div>
+
+                      <!-- Swipeable Wheel Carousel -->
+                      <div class="cg-carousel" id="cgCarousel">
+                        <div class="cg-carousel-track" id="cgCarouselTrack">
+                          
+                          <!-- Slide 1: Global -->
+                          <div class="cg-wheel-slide" data-slide-zone="global">
+                            <div class="cg-wheel-wrapper">
+                              <div class="cg-color-wheel" data-wheel-zone="global">
+                                <div class="cg-wheel-dot" id="dotGlobal"></div>
+                              </div>
+                              <div class="cg-wheel-info">
+                                <span class="cg-zone-label">โดยรวม (Global)</span>
+                                <span class="cg-value-label" id="valGlobal">H: 0° S: 0%</span>
+                              </div>
+                            </div>
+                            <!-- Slider for Global Luminance -->
+                            <div class="slider-group cg-wheel-lum">
+                              <div class="slider-label-row">
+                                <span class="slider-label-with-icon">Luminance</span>
+                                <span class="slider-value" id="valGlobalLum">±0</span>
+                              </div>
+                              <input type="range" id="sliderGlobalLum" min="-100" max="100" value="0" class="develop-slider" />
+                            </div>
+                          </div>
+
+                          <!-- Slide 2: Shadows -->
+                          <div class="cg-wheel-slide" data-slide-zone="shadows">
+                            <div class="cg-wheel-wrapper">
+                              <div class="cg-color-wheel" data-wheel-zone="shadows">
+                                <div class="cg-wheel-dot" id="dotShadows"></div>
+                              </div>
+                              <div class="cg-wheel-info">
+                                <span class="cg-zone-label">เงา (Shadows)</span>
+                                <span class="cg-value-label" id="valShadows">H: 0° S: 0%</span>
+                              </div>
+                            </div>
+                            <!-- Slider for Shadows Luminance -->
+                            <div class="slider-group cg-wheel-lum">
+                              <div class="slider-label-row">
+                                <span class="slider-label-with-icon">Luminance</span>
+                                <span class="slider-value" id="valShadowsLum">±0</span>
+                              </div>
+                              <input type="range" id="sliderShadowsLum" min="-100" max="100" value="0" class="develop-slider" />
+                            </div>
+                          </div>
+
+                          <!-- Slide 3: Midtones -->
+                          <div class="cg-wheel-slide" data-slide-zone="midtones">
+                            <div class="cg-wheel-wrapper">
+                              <div class="cg-color-wheel" data-wheel-zone="midtones">
+                                <div class="cg-wheel-dot" id="dotMidtones"></div>
+                              </div>
+                              <div class="cg-wheel-info">
+                                <span class="cg-zone-label">โทนกลาง (Midtones)</span>
+                                <span class="cg-value-label" id="valMidtones">H: 0° S: 0%</span>
+                              </div>
+                            </div>
+                            <!-- Slider for Midtones Luminance -->
+                            <div class="slider-group cg-wheel-lum">
+                              <div class="slider-label-row">
+                                <span class="slider-label-with-icon">Luminance</span>
+                                <span class="slider-value" id="valMidtonesLum">±0</span>
+                              </div>
+                              <input type="range" id="sliderMidtonesLum" min="-100" max="100" value="0" class="develop-slider" />
+                            </div>
+                          </div>
+
+                          <!-- Slide 4: Highlights -->
+                          <div class="cg-wheel-slide" data-slide-zone="highlights">
+                            <div class="cg-wheel-wrapper">
+                              <div class="cg-color-wheel" data-wheel-zone="highlights">
+                                <div class="cg-wheel-dot" id="dotHighlights"></div>
+                              </div>
+                              <div class="cg-wheel-info">
+                                <span class="cg-zone-label">ไฮไลต์ (Highlights)</span>
+                                <span class="cg-value-label" id="valHighlights">H: 0° S: 0%</span>
+                              </div>
+                            </div>
+                            <!-- Slider for Highlights Luminance -->
+                            <div class="slider-group cg-wheel-lum">
+                              <div class="slider-label-row">
+                                <span class="slider-label-with-icon">Luminance</span>
+                                <span class="slider-value" id="valHighlightsLum">±0</span>
+                              </div>
+                              <input type="range" id="sliderHighlightsLum" min="-100" max="100" value="0" class="develop-slider" />
+                            </div>
+                          </div>
+
+                        </div>
+                      </div>
+
+                      <!-- Luminance Panel (All Sliders) -->
+                      <div class="cg-lum-panel hidden" id="cgLumPanel">
+                        <!-- Global Lum -->
+                        <div class="slider-group">
+                          <div class="slider-label-row">
+                            <span class="slider-label-with-icon">Global Luminance</span>
+                            <span class="slider-value" id="valLumPanelGlobal">±0</span>
+                          </div>
+                          <input type="range" id="sliderPanelGlobalLum" min="-100" max="100" value="0" class="develop-slider" />
+                        </div>
+                        <!-- Shadows Lum -->
+                        <div class="slider-group">
+                          <div class="slider-label-row">
+                            <span class="slider-label-with-icon">Shadows Luminance</span>
+                            <span class="slider-value" id="valLumPanelShadows">±0</span>
+                          </div>
+                          <input type="range" id="sliderPanelShadowsLum" min="-100" max="100" value="0" class="develop-slider" />
+                        </div>
+                        <!-- Midtones Lum -->
+                        <div class="slider-group">
+                          <div class="slider-label-row">
+                            <span class="slider-label-with-icon">Midtones Luminance</span>
+                            <span class="slider-value" id="valLumPanelMidtones">±0</span>
+                          </div>
+                          <input type="range" id="sliderPanelMidtonesLum" min="-100" max="100" value="0" class="develop-slider" />
+                        </div>
+                        <!-- Highlights Lum -->
+                        <div class="slider-group">
+                          <div class="slider-label-row">
+                            <span class="slider-label-with-icon">Highlights Luminance</span>
+                            <span class="slider-value" id="valLumPanelHighlights">±0</span>
+                          </div>
+                          <input type="range" id="sliderPanelHighlightsLum" min="-100" max="100" value="0" class="develop-slider" />
                         </div>
                       </div>
                     </div>
@@ -821,38 +840,39 @@ import Footer from "../components/Footer.astro";
   };
 
   function initDevelopPage() {
-    let cgTabs: HTMLElement | null = null;
-    let cgCarousel: HTMLElement | null = null;
-    let cgCarouselTrack: HTMLElement | null = null;
-    let cgLumPanel: HTMLElement | null = null;
-    let previewColorGrade: HTMLCanvasElement | null = null;
+    if (!window.location.pathname.includes('/develop')) return;
+    var cgTabs: HTMLElement | null = null;
+    var cgCarousel: HTMLElement | null = null;
+    var cgCarouselTrack: HTMLElement | null = null;
+    var cgLumPanel: HTMLElement | null = null;
+    var previewColorGrade: HTMLCanvasElement | null = null;
 
-    let sliderGlobalLum: HTMLInputElement | null = null;
-    let sliderShadowsLum: HTMLInputElement | null = null;
-    let sliderMidtonesLum: HTMLInputElement | null = null;
-    let sliderHighlightsLum: HTMLInputElement | null = null;
+    var sliderGlobalLum: HTMLInputElement | null = null;
+    var sliderShadowsLum: HTMLInputElement | null = null;
+    var sliderMidtonesLum: HTMLInputElement | null = null;
+    var sliderHighlightsLum: HTMLInputElement | null = null;
 
-    let valGlobalLum: HTMLElement | null = null;
-    let valShadowsLum: HTMLElement | null = null;
-    let valMidtonesLum: HTMLElement | null = null;
-    let valHighlightsLum: HTMLElement | null = null;
+    var valGlobalLum: HTMLElement | null = null;
+    var valShadowsLum: HTMLElement | null = null;
+    var valMidtonesLum: HTMLElement | null = null;
+    var valHighlightsLum: HTMLElement | null = null;
 
-    let sliderPanelGlobalLum: HTMLInputElement | null = null;
-    let sliderPanelShadowsLum: HTMLInputElement | null = null;
-    let sliderPanelMidtonesLum: HTMLInputElement | null = null;
-    let sliderPanelHighlightsLum: HTMLInputElement | null = null;
+    var sliderPanelGlobalLum: HTMLInputElement | null = null;
+    var sliderPanelShadowsLum: HTMLInputElement | null = null;
+    var sliderPanelMidtonesLum: HTMLInputElement | null = null;
+    var sliderPanelHighlightsLum: HTMLInputElement | null = null;
 
-    let valLumPanelGlobal: HTMLElement | null = null;
-    let valLumPanelShadows: HTMLElement | null = null;
-    let valLumPanelMidtones: HTMLElement | null = null;
-    let valLumPanelHighlights: HTMLElement | null = null;
+    var valLumPanelGlobal: HTMLElement | null = null;
+    var valLumPanelShadows: HTMLElement | null = null;
+    var valLumPanelMidtones: HTMLElement | null = null;
+    var valLumPanelHighlights: HTMLElement | null = null;
 
-    let cgTabBtns: NodeListOf<Element> | null = null;
+    var cgTabBtns: NodeListOf<Element> | null = null;
     const zones = ["global", "shadows", "midtones", "highlights"];
-    let activeZoneIndex = 0;
+    var activeZoneIndex = 0;
 
-    let cgOffscreen: HTMLCanvasElement | null = null;
-    let cgOffscreenCtx: CanvasRenderingContext2D | null = null;
+    var cgOffscreen: HTMLCanvasElement | null = null;
+    var cgOffscreenCtx: CanvasRenderingContext2D | null = null;
 
     const crtScreen = document.getElementById("crtScreen");
     const placeholderScreen = document.getElementById("placeholderScreen");
@@ -982,11 +1002,12 @@ import Footer from "../components/Footer.astro";
 
         const tab = btn.getAttribute("data-tab");
         if (controlsAccordion) {
+          controlsAccordion.classList.remove("show-presets", "show-adjustments", "show-color-grading");
           if (tab === "presets") {
             controlsAccordion.classList.add("show-presets");
-            controlsAccordion.classList.remove("show-adjustments");
+          } else if (tab === "color-grading") {
+            controlsAccordion.classList.add("show-color-grading");
           } else {
-            controlsAccordion.classList.remove("show-presets");
             controlsAccordion.classList.add("show-adjustments");
           }
         }
@@ -3394,6 +3415,7 @@ import Footer from "../components/Footer.astro";
 
   // Astro page loading event lifecycle hook
   document.addEventListener("astro:page-load", () => {
+    if (!window.location.pathname.includes('/develop')) return;
     initDevelopPage();
     handleGlitchFxEnter();
 
@@ -3415,6 +3437,7 @@ import Footer from "../components/Footer.astro";
   });
 
   document.addEventListener("astro:before-preparation", () => {
+    if (!window.location.pathname.includes('/develop')) return;
     destroyDevelopPage();
     handleGlitchFxExit();
   });
